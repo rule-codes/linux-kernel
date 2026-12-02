@@ -15,6 +15,8 @@
     import Linux_Kernel_Futex_Standard
     import Linux_Kernel_Memory_Standard
     import ISO_9945_Kernel_File
+    import ISO_9945_Kernel_Socket
+    import ISO_9945_Kernel_Socket_Address
 
     #if canImport(Glibc)
         import Glibc
@@ -176,7 +178,7 @@
             unsafe entry.unlinkat(
                 target: .registered(2),
                 path: path,
-                flags: Kernel.File.At.Options(rawValue: Int32(bitPattern: UInt32(0x200))),
+                flags: ISO.`9945`.Kernel.File.At.Options(rawValue: Int32(bitPattern: UInt32(0x200))),
                 data: data
             )
             #expect(entry.opcode == .file.unlinkat)
@@ -205,10 +207,10 @@
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
             let data: Kernel.IO.Uring.Operation.Data = 60
             entry.socket(
-                domain: Kernel.Socket.Address.Family(rawValue: 2),
-                kind: Kernel.Socket.Kind(rawValue: 1),
+                domain: ISO.`9945`.Kernel.Socket.Address.Family(rawValue: 2),
+                kind: ISO.`9945`.Kernel.Socket.Kind(rawValue: 1),
                 protocol: SocketProtocol(rawValue: 6),
-                flags: Kernel.Socket.Options(rawValue: 0),
+                flags: ISO.`9945`.Kernel.Socket.Options(rawValue: 0),
                 data: data
             )
             #expect(entry.opcode == .socket.create)
@@ -398,7 +400,7 @@
                 target: .registered(30),
                 offset: .zero,
                 length: 0,
-                advice: Kernel.File.Advice(rawValue: 2),
+                advice: ISO.`9945`.Kernel.File.Advice(rawValue: 2),
                 data: data
             )
             #expect(entry.opcode == .file.fadvise)

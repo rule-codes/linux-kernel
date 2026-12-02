@@ -318,6 +318,8 @@ let package = Package(
                 .product(name: "Error", package: "error"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "ISO 9945 Kernel System", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Socket", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Socket Address", package: "iso-9945"),
             ]
         ),
     ],

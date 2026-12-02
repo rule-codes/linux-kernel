@@ -33,7 +33,7 @@
 
                 @Test
                 func `Offset from File.Offset`() {
-                    let offset = Kernel.IO.Uring.Offset(Kernel.File.Offset(4096))
+                    let offset = Kernel.IO.Uring.Offset(ISO.`9945`.Kernel.File.Offset(4096))
                     #expect(offset == 4096)
                 }
 
@@ -51,7 +51,7 @@
 
                 @Test
                 func `numeric offset description`() {
-                    let offset = Kernel.IO.Uring.Offset(Kernel.File.Offset(4096))
+                    let offset = Kernel.IO.Uring.Offset(ISO.`9945`.Kernel.File.Offset(4096))
                     #expect(offset.description == "4096")
                 }
 
@@ -63,9 +63,9 @@
 
                 @Test
                 func `Offset is Equatable`() {
-                    let a = Kernel.IO.Uring.Offset(Kernel.File.Offset(100))
-                    let b = Kernel.IO.Uring.Offset(Kernel.File.Offset(100))
-                    let c = Kernel.IO.Uring.Offset(Kernel.File.Offset(200))
+                    let a = Kernel.IO.Uring.Offset(ISO.`9945`.Kernel.File.Offset(100))
+                    let b = Kernel.IO.Uring.Offset(ISO.`9945`.Kernel.File.Offset(100))
+                    let c = Kernel.IO.Uring.Offset(ISO.`9945`.Kernel.File.Offset(200))
                     #expect(a == b)
                     #expect(a != c)
                 }
@@ -75,28 +75,28 @@
                     var set = Set<Kernel.IO.Uring.Offset>()
                     set.insert(.zero)
                     set.insert(.current)
-                    set.insert(Kernel.IO.Uring.Offset(Kernel.File.Offset(100)))
+                    set.insert(Kernel.IO.Uring.Offset(ISO.`9945`.Kernel.File.Offset(100)))
                     set.insert(.zero)
                     #expect(set.count == 3)
                 }
 
                 @Test
                 func `Offset from positive File.Offset`() {
-                    let fileOffset = Kernel.File.Offset(1000)
+                    let fileOffset = ISO.`9945`.Kernel.File.Offset(1000)
                     let offset = Kernel.IO.Uring.Offset(fileOffset)
                     #expect(offset == 1000)
                 }
 
                 @Test
                 func `Offset from zero File.Offset`() {
-                    let fileOffset = Kernel.File.Offset(0)
+                    let fileOffset = ISO.`9945`.Kernel.File.Offset(0)
                     let offset = Kernel.IO.Uring.Offset(fileOffset)
                     #expect(offset == 0)
                 }
 
                 @Test
                 func `Offset from negative File.Offset becomes current`() {
-                    let fileOffset = Kernel.File.Offset(-1)
+                    let fileOffset = ISO.`9945`.Kernel.File.Offset(-1)
                     let offset = Kernel.IO.Uring.Offset(fileOffset)
                     #expect(offset == .current)
                 }
