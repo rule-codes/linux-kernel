@@ -10,7 +10,7 @@
 
     extension Linux.Kernel.IO.Uring {
 
-        public typealias Offset = Space::Coordinate.X<Space>.Value<UInt64>
+        public typealias Offset = Space::Space.Coordinate.X<Space>.Value<UInt64>
     }
 
     extension Linux.Kernel.IO.Uring.Offset {

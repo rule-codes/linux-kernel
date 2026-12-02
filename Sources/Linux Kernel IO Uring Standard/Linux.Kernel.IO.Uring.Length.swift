@@ -9,7 +9,7 @@
 
     extension Linux.Kernel.IO.Uring {
 
-        public typealias Length = Space::Magnitude<Space>.Value<UInt32>
+        public typealias Length = Space::Space.Magnitude<Space>.Value<UInt32>
     }
 
     extension Linux.Kernel.IO.Uring.Length {
