@@ -1,0 +1,1 @@
+public enum Linux: Sendable {}
