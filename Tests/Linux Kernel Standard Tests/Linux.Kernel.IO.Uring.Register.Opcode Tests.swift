@@ -5,8 +5,8 @@
     import Memory
     @testable import Linux_Kernel_IO_Uring_Standard
 
-    import ISO_9945_Core
-    import Linux_Standard_Core
+    import ISO_9945
+    import Linux_Kernel
     private typealias Kernel = Linux.Kernel
 
     extension Kernel.IO.Uring.Register.Opcode {

@@ -1,5 +1,5 @@
 #if os(Linux)
-    public import Linux_Standard_Core
+    public import Linux_Kernel
     import Error
 
     extension Linux.Kernel.Event {

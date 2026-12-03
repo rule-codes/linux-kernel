@@ -11,7 +11,7 @@
     import Memory
     @testable import Linux_Kernel_Event_Standard
 
-    import Linux_Standard_Core
+    import Linux_Kernel
     private typealias Kernel = Linux.Kernel
 
     extension Kernel.Event.Poll.Error {

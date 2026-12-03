@@ -1,6 +1,6 @@
 #if os(Linux)
 
-    public import ISO_9945_Core
+    public import ISO_9945
     import ISO_9945_Kernel_File
     import Error
     import Memory

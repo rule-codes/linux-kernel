@@ -1,11 +1,11 @@
 #if os(Linux)
 
-    public import Linux_Standard_Core
+    public import Linux_Kernel
     public import Linux_Kernel_IO_Standard
     public import Difference
     public import Cardinal
 
-    public import ISO_9945_Core
+    public import ISO_9945
     public import Memory
 
     #if canImport(Glibc)

@@ -1,7 +1,7 @@
 #if os(Linux)
 
     internal import Error
-    import Linux_Standard_Core
+    import Linux_Kernel
     #if canImport(Glibc)
         internal import Glibc
     #elseif canImport(Musl)

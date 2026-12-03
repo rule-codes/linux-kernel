@@ -1,7 +1,7 @@
 #if os(Linux)
 
-    public import Linux_Standard_Core
-    @_spi(Syscall) public import ISO_9945_Core
+    public import Linux_Kernel
+    @_spi(Syscall) public import ISO_9945
     import ISO_9945_Kernel_File
     public import Path
     import Error

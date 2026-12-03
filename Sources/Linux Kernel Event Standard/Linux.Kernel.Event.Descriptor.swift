@@ -1,7 +1,7 @@
 #if os(Linux)
 
-    @_spi(Syscall) public import ISO_9945_Core
-    public import Linux_Standard_Core
+    @_spi(Syscall) public import ISO_9945
+    public import Linux_Kernel
     import Error
 
     #if canImport(Glibc)

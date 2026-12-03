@@ -1,5 +1,5 @@
 public import Error
-public import Linux_Standard_Core
+public import Linux_Kernel
 
 extension Linux.Kernel.Copy {
 

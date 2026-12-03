@@ -12,6 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
+        .library(name: "Linux Kernel", targets: ["Linux Kernel"]),
 
         .library(name: "Linux Kernel File Standard", targets: ["Linux Kernel File Standard"]),
         .library(name: "Linux Kernel Pipe Standard", targets: ["Linux Kernel Pipe Standard"]),
@@ -90,9 +91,9 @@ let package = Package(
     targets: [
 
         .target(
-            name: "Linux Standard Core",
+            name: "Linux Kernel",
             dependencies: [
-                .product(name: "ISO 9945 Core", package: "iso-9945")
+                .product(name: "ISO 9945", package: "iso-9945")
             ]
         ),
 
@@ -117,7 +118,7 @@ let package = Package(
         .target(
             name: "Linux Kernel File Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Error", package: "error"),
                 .product(name: "Path", package: "path"),
@@ -128,7 +129,7 @@ let package = Package(
         .target(
             name: "Linux Kernel Pipe Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Error", package: "error"),
                 .product(name: "Memory", package: "memory"),
@@ -141,7 +142,7 @@ let package = Package(
         .target(
             name: "Linux Kernel Socket Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .product(name: "ISO 9945 Kernel Socket Address", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Socket", package: "iso-9945"),
             ]
@@ -150,7 +151,7 @@ let package = Package(
         .target(
             name: "Linux Kernel Memory Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "ISO 9945 Kernel Memory", package: "iso-9945"),
                 .product(name: "Error", package: "error"),
@@ -162,7 +163,7 @@ let package = Package(
         .target(
             name: "Linux Kernel Descriptor Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Error", package: "error"),
                 .product(name: "Memory", package: "memory"),
@@ -174,7 +175,7 @@ let package = Package(
         .target(
             name: "Linux Kernel Futex Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .product(name: "Error", package: "error"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Random", package: "random"),
@@ -186,7 +187,7 @@ let package = Package(
             name: "Linux Kernel System Standard",
             dependencies: [
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "CPU", package: "cpu"),
                 .product(name: "ISO 9945 Kernel Signal", package: "iso-9945"),
@@ -203,7 +204,7 @@ let package = Package(
         .target(
             name: "Linux Kernel Event Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Error", package: "error"),
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945"),
@@ -213,7 +214,7 @@ let package = Package(
         .target(
             name: "Linux Kernel Process Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Error", package: "error"),
                 .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
@@ -223,7 +224,7 @@ let package = Package(
         .target(
             name: "Linux Kernel Timer Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Error", package: "error"),
             ]
@@ -232,7 +233,7 @@ let package = Package(
         .target(
             name: "Linux Kernel Signal Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Error", package: "error"),
                 .product(name: "ISO 9945 Kernel Signal", package: "iso-9945"),
@@ -242,7 +243,7 @@ let package = Package(
         .target(
             name: "Linux Kernel IO Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel File Standard"),
                 .target(name: "Linux Kernel Descriptor Standard"),
                 .product(name: "Error", package: "error"),
@@ -272,7 +273,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(name: "CPU", package: "cpu"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
-                .product(name: "ISO 9945 Core", package: "iso-9945", condition: .when(platforms: [.linux])),
+                .product(name: "ISO 9945", package: "iso-9945", condition: .when(platforms: [.linux])),
                 .product(name: "Difference", package: "difference", condition: .when(platforms: [.linux])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(platforms: [.linux])),
             ],
@@ -282,11 +283,11 @@ let package = Package(
         .target(
             name: "Linux Loader Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Loader Vocabulary", package: "loader-vocabulary", condition: .when(traits: ["Loader"])),
                 .product(name: "String", package: "string", condition: .when(traits: ["Loader"])),
-                .product(name: "ISO 9945 Core", package: "iso-9945", condition: .when(traits: ["Loader"])),
+                .product(name: "ISO 9945", package: "iso-9945", condition: .when(traits: ["Loader"])),
                 .product(name: "ISO 9945 Loader", package: "iso-9945", condition: .when(traits: ["Loader"])),
             ]
         ),
@@ -294,7 +295,7 @@ let package = Package(
         .target(
             name: "Linux Memory Standard",
             dependencies: [
-                .target(name: "Linux Standard Core"),
+                .target(name: "Linux Kernel"),
                 .target(name: "Linux Memory Shims", condition: .when(platforms: [.linux])),
             ]
         ),

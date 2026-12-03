@@ -1,9 +1,9 @@
 #if os(Linux)
     public import Standard_Library_Extensions_Span
 
-    public import Linux_Standard_Core
+    public import Linux_Kernel
     public import Linux_Kernel_IO_Standard
-    public import ISO_9945_Core
+    public import ISO_9945
     import ISO_9945_Kernel_File
     import Binary
 

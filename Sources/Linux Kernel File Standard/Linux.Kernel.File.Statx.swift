@@ -1,7 +1,7 @@
 #if os(Linux)
 
-    public import Linux_Standard_Core
-    public import ISO_9945_Core
+    public import Linux_Kernel
+    public import ISO_9945
     import ISO_9945_Kernel_File
     #if canImport(Linux_Kernel_Shims)
         internal import Linux_Kernel_Shims

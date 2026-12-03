@@ -1,4 +1,4 @@
-public import Linux_Standard_Core
+public import Linux_Kernel
 
 extension Linux.Kernel.File {
     public enum Clone: Sendable {}
@@ -6,7 +6,7 @@ extension Linux.Kernel.File {
 
 #if os(Linux)
 
-    @_spi(Syscall) public import ISO_9945_Core
+    @_spi(Syscall) public import ISO_9945
     import ISO_9945_Kernel_File
     import Error
     import Path

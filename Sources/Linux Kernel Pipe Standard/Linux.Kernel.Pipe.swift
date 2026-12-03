@@ -1,4 +1,4 @@
-public import Linux_Standard_Core
+public import Linux_Kernel
 
 extension Linux.Kernel {
 
@@ -7,7 +7,7 @@ extension Linux.Kernel {
 
 #if os(Linux)
 
-    @_spi(Syscall) public import ISO_9945_Core
+    @_spi(Syscall) public import ISO_9945
     import Error
     public import Pair
 

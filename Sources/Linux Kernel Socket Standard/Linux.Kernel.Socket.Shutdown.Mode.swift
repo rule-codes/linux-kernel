@@ -1,6 +1,6 @@
 #if os(Linux)
 
-    public import Linux_Standard_Core
+    public import Linux_Kernel
 
     #if canImport(Glibc)
         internal import Glibc

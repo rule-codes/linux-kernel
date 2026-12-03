@@ -1,7 +1,7 @@
 #if os(Linux)
 
-    public import Linux_Standard_Core
-    import ISO_9945_Core
+    public import Linux_Kernel
+    import ISO_9945
     import Error
     import Memory
     import Path

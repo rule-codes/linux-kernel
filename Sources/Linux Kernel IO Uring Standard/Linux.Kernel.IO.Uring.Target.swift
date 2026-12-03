@@ -1,8 +1,8 @@
 #if os(Linux)
 
-    public import Linux_Standard_Core
+    public import Linux_Kernel
     public import Linux_Kernel_IO_Standard
-    @_spi(Syscall) public import ISO_9945_Core
+    @_spi(Syscall) public import ISO_9945
     #if canImport(Linux_Kernel_Shims)
         internal import Linux_Kernel_Shims
     #endif

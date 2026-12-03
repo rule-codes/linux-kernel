@@ -1,6 +1,6 @@
 #if os(Linux)
 
-    public import Linux_Standard_Core
+    public import Linux_Kernel
     public import Linux_Kernel_IO_Standard
     public import ISO_9945_Kernel_Socket_Address
     import ISO_9945_Kernel_Socket
@@ -14,7 +14,7 @@
     import Linux_Kernel_Memory_Standard
     public import ISO_9945_Kernel_File
     public import ISO_9945_Kernel_Process
-    @_spi(Syscall) public import ISO_9945_Core
+    @_spi(Syscall) public import ISO_9945
 
     #if canImport(Glibc)
         internal import Glibc

@@ -1,6 +1,6 @@
 #if os(Linux)
 
-    public import ISO_9945_Core
+    public import ISO_9945
 
     extension ISO.`9945`.Kernel.File.System.Kind {
 

@@ -1,22 +1,22 @@
 #if Loader
     #if os(Linux) || os(FreeBSD) || os(OpenBSD) || os(Android)
 
-        public import Linux_Standard_Core
+        public import Linux_Kernel
         public import Loader_Vocabulary
 
-        extension Linux_Standard_Core::Linux.Loader {
+        extension Linux_Kernel::Linux.Loader {
 
             public enum Section: Sendable {}
         }
 
-        extension Linux_Standard_Core::Linux.Loader.Section {
+        extension Linux_Kernel::Linux.Loader.Section {
 
             public typealias Name = Loader.Section.Name
 
             public typealias Bounds = Loader.Section.Bounds
         }
 
-        extension Linux_Standard_Core::Linux.Loader.Section {
+        extension Linux_Kernel::Linux.Loader.Section {
 
             public static func all(_ name: Name) -> [Bounds] {
                 guard let sectionName = name.elf else {
@@ -47,7 +47,7 @@
             }
         }
 
-        extension Linux_Standard_Core::Linux.Loader.Section {
+        extension Linux_Kernel::Linux.Loader.Section {
 
             /// A range of `swift::MetadataSections`, the record the Swift runtime keeps for each loaded ELF image:
             /// four words (version, base address, two unused), then one (start, length) pair of words per section.

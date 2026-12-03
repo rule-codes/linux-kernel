@@ -1,6 +1,6 @@
 #if os(Linux)
 
-    public import Linux_Standard_Core
+    public import Linux_Kernel
     public import Linux_Kernel_IO_Standard
     public import ISO_9945_Kernel_Process
     public import ISO_9945_Kernel_Socket_Address
@@ -16,7 +16,7 @@
     import Linux_Kernel_Memory_Standard
     public import ISO_9945_Kernel_File
     public import ISO_9945_Kernel_Signal
-    public import ISO_9945_Core
+    public import ISO_9945
 
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
 

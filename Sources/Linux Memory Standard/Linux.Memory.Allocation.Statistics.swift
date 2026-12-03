@@ -1,4 +1,4 @@
-public import Linux_Standard_Core
+public import Linux_Kernel
 
 #if os(Linux)
     import Linux_Memory_Shims
