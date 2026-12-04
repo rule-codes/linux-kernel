@@ -14,6 +14,7 @@ let package = Package(
     products: [
         .library(name: "Linux Kernel", targets: ["Linux Kernel"]),
         .library(name: "Linux Kernel Loader", targets: ["Linux Kernel Loader"]),
+        .library(name: "Linux Memory Standard", targets: ["Linux Memory Standard"]),
     ],
     traits: [
         .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym)")
@@ -71,7 +72,6 @@ let package = Package(
             name: "Linux Kernel",
             dependencies: [
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
-                .target(name: "Linux Kernel Memory Shims", condition: .when(platforms: [.linux])),
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Memory", package: "iso-9945"),
@@ -113,7 +113,15 @@ let package = Package(
             dependencies: [.target(name: "Linux Kernel Shims")]
         ),
         .target(
-            name: "Linux Kernel Memory Shims",
+            name: "Linux Memory Standard",
+            dependencies: [
+                .target(name: "Linux Kernel"),
+                .target(name: "Linux Memory Shims", condition: .when(platforms: [.linux])),
+                .product(name: "Cardinal", package: "cardinal"),
+            ]
+        ),
+        .target(
+            name: "Linux Memory Shims",
             linkerSettings: [.linkedLibrary("dl", .when(platforms: [.linux]))]
         ),
         .testTarget(
