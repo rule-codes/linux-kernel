@@ -15,7 +15,7 @@
 
     extension Linux.Kernel.IO.Uring.Submission.Queue.Mask {
         @inlinable
-        public func slot(for counter: UInt32) -> Int {
+        package func slot(for counter: UInt32) -> Int {
             Int(counter & rawValue)
         }
     }

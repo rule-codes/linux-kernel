@@ -34,7 +34,7 @@
             value: UInt32 = 0,
             flags: Flags = .cloexec
         ) throws(Linux.Kernel.Event.Descriptor.Error) -> Linux.Kernel.Event.Descriptor {
-            let fd = eventfd(value, flags.rawValue)
+            let fd = eventfd(value, Int32(flags))
             guard fd >= 0 else {
                 throw .create(.posix(errno))
             }

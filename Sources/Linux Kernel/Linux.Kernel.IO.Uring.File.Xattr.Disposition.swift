@@ -11,11 +11,6 @@
         internal import Musl
     #endif
 
-    extension Linux.Kernel.IO.Uring.File {
-
-        public enum Xattr {}
-    }
-
     extension Linux.Kernel.IO.Uring.File.Xattr {
 
         public enum Disposition: Sendable, Hashable {

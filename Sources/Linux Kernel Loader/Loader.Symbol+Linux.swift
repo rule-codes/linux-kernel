@@ -16,7 +16,7 @@
             fileprivate var dlsymHandle: UnsafeMutableRawPointer? {
                 switch unsafe self {
                 case .handle(let h):
-                    return unsafe h.rawValue
+                    return unsafe UnsafeMutableRawPointer(h)
 
                 case .default:
                     return unsafe swift_RTLD_DEFAULT()

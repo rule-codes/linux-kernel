@@ -6,7 +6,6 @@
     @testable import Linux_Kernel
 
     import ISO_9945
-    import Linux_Kernel
     private typealias Kernel = Linux.Kernel
 
     extension Kernel.IO.Uring.Submission.Queue.Offsets {

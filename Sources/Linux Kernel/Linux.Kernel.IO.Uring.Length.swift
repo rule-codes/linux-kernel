@@ -14,10 +14,6 @@
 
         public static let zero: Self = .init(UInt32(0))
 
-        public init(_ count: Int) {
-            self.init(UInt32(clamping: count))
-        }
-
         @unsafe
         public init(_ buffer: UnsafeRawBufferPointer) {
             self.init(UInt32(clamping: buffer.count))

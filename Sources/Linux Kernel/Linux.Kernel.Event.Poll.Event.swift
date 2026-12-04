@@ -16,6 +16,9 @@
     extension Linux.Kernel.Event.Poll {
 
         @safe
+        // swift-linter:disable:next unchecked sendable without reason
+        // REASON: `epoll_event` is a value copied whole; its `epoll_data_t` union carries a pointer that this type
+        // stores as an opaque token for the caller and never dereferences.
         public struct Event: @unchecked Sendable {
 
             internal var cValue: epoll_event
@@ -32,7 +35,7 @@
 
         public var events: Linux.Kernel.Event.Poll.Events {
             get { unsafe Linux.Kernel.Event.Poll.Events(rawValue: cValue.events) }
-            set { unsafe cValue.events = newValue.rawValue }
+            set { unsafe cValue.events = .init(newValue) }
         }
 
         public var data: Linux.Kernel.Event.Poll.Data {

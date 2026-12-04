@@ -6,11 +6,10 @@
 
     #if canImport(Glibc)
         internal import Glibc
-        internal import Linux_Kernel_Shims
     #elseif canImport(Musl)
         internal import Musl
-        internal import Linux_Kernel_Shims
     #endif
+    internal import Linux_Kernel_Shims
 
     extension Linux.Kernel.Copy {
 

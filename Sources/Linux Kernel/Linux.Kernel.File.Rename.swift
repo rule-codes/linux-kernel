@@ -34,7 +34,7 @@
                 oldPath,
                 newDirFD,
                 newPath,
-                flags.rawValue
+                .init(flags)
             )
 
             guard result == 0 else {

@@ -2,7 +2,7 @@
     import Testing
     import Linux_Kernel_Reference_Shims
 
-    enum `Linux Kernel UAPI Layout` {
+    @Suite struct `Layout Tests` {
         struct Entry: Equatable, CustomStringConvertible {
             let name: String
             let value: UInt64
@@ -33,16 +33,16 @@
         @Suite struct Unit {}
     }
 
-    extension `Linux Kernel UAPI Layout`.Unit {
+    extension `Layout Tests`.Unit {
         @Test
         func `every declared size offset and constant is listed`() {
-            #expect(`Linux Kernel UAPI Layout`.declared.count == 126)
+            #expect(`Layout Tests`.declared.count == 126)
         }
 
         @Test
         func `declared sizes match the kernel ABI`() {
             let sizes = Dictionary(
-                uniqueKeysWithValues: `Linux Kernel UAPI Layout`.declared.map { ($0.name, $0.value) }
+                uniqueKeysWithValues: `Layout Tests`.declared.map { ($0.name, $0.value) }
             )
             #expect(sizes["sizeof(struct io_uring_sqe)"] == 64)
             #expect(sizes["sizeof(struct io_uring_cqe)"] == 16)
@@ -56,9 +56,9 @@
             #expect(sizes["offsetof(struct io_uring_sqe, addr3)"] == 48)
         }
 
-        @Test(.enabled(if: !`Linux Kernel UAPI Layout`.kernel.isEmpty, "needs the kernel's UAPI headers"))
+        @Test(.enabled(if: !`Layout Tests`.kernel.isEmpty, "needs the kernel's UAPI headers"))
         func `declared layouts and constants equal the kernel UAPI headers`() {
-            #expect(`Linux Kernel UAPI Layout`.declared == `Linux Kernel UAPI Layout`.kernel)
+            #expect(`Layout Tests`.declared == `Layout Tests`.kernel)
         }
     }
 #endif

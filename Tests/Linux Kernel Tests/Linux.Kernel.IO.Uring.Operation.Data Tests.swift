@@ -5,7 +5,6 @@
     @testable import Linux_Kernel
 
     import ISO_9945
-    import Linux_Kernel
     private typealias Kernel = Linux.Kernel
 
     #if canImport(Glibc)
@@ -19,7 +18,7 @@
     #endif
 
     extension Kernel.IO.Uring.Operation {
-        enum DataTest {
+        @Suite struct `Data Tests` {
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
             @Suite struct Integration {}
@@ -27,7 +26,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.Operation.DataTest.Unit {
+    extension Kernel.IO.Uring.Operation.`Data Tests`.Unit {
         @Test
         func `Data literal construction`() {
             let data: Kernel.IO.Uring.Operation.Data = 42
@@ -103,7 +102,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.Operation.DataTest.`Edge Case` {
+    extension Kernel.IO.Uring.Operation.`Data Tests`.`Edge Case` {
         @Test
         func `Data UInt64.max value`() {
             let data = Kernel.IO.Uring.Operation.Data(_unchecked: UInt64.max)

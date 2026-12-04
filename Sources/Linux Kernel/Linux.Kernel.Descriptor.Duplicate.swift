@@ -23,7 +23,7 @@
             destinationFd: Int32,
             flags: Options
         ) throws(ISO.`9945`.Kernel.Descriptor.Duplicate.Error) {
-            let result = swift_dup3(sourceFd, destinationFd, flags.rawValue)
+            let result = swift_dup3(sourceFd, destinationFd, .init(flags))
 
             guard result >= 0 else {
                 let e = errno

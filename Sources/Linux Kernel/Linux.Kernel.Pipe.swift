@@ -11,11 +11,10 @@ extension Linux.Kernel {
 
     #if canImport(Glibc)
         internal import Glibc
-        internal import Linux_Kernel_Shims
     #elseif canImport(Musl)
         internal import Musl
-        internal import Linux_Kernel_Shims
     #endif
+    internal import Linux_Kernel_Shims
 
     extension Linux.Kernel.Pipe {
         internal static func pipe2(
@@ -25,7 +24,7 @@ extension Linux.Kernel {
 
             let result = withUnsafeMutablePointer(to: &fds) { ptr in
                 unsafe ptr.withMemoryRebound(to: Int32.self, capacity: 2) { fdPtr in
-                    unsafe swift_pipe2(fdPtr, flags.rawValue)
+                    unsafe swift_pipe2(fdPtr, .init(flags))
                 }
             }
 

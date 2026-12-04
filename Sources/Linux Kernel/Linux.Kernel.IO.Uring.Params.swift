@@ -68,7 +68,7 @@
 
         internal var cValue: io_uring_params {
             var params = io_uring_params()
-            params.flags = flags.rawValue
+            params.flags = .init(flags)
             params.sq_thread_cpu = submission.thread.cCpu
             params.sq_thread_idle = submission.thread.cIdle
             return params

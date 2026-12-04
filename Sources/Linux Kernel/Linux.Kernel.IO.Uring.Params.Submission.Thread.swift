@@ -1,17 +1,18 @@
 #if os(Linux)
 
     public import ISO_9945
+    public import CPU
 
     extension Linux.Kernel.IO.Uring.Params.Submission {
 
         public struct Thread: Sendable, Equatable {
 
-            public var cpu: Int
+            public var cpu: CPU.Logical.ID
 
             public var idle: Duration
 
             public init(
-                cpu: Int = 0,
+                cpu: CPU.Logical.ID = CPU.Logical.ID(_unchecked: .zero),
                 idle: Duration = .zero
             ) {
                 self.cpu = cpu
@@ -23,15 +24,12 @@
     extension Linux.Kernel.IO.Uring.Params.Submission.Thread {
 
         internal init(cCpu: UInt32, cIdle: UInt32) {
-            guard let cpu = Int(exactly: cCpu) else {
-                preconditionFailure("CPU identifier is not representable as Int")
-            }
-            self.cpu = cpu
+            self.cpu = CPU.Logical.ID(_unchecked: Ordinal(UInt(cCpu)))
             self.idle = .milliseconds(Int(cIdle))
         }
 
         internal var cCpu: UInt32 {
-            guard let value = UInt32(exactly: cpu) else {
+            guard let value = UInt32(exactly: Int(bitPattern: cpu)) else {
                 preconditionFailure("CPU identifier must be representable as UInt32")
             }
             return value

@@ -1,10 +1,5 @@
 #if os(Linux)
 
-    extension Linux.Kernel {
-
-        public enum Time: Sendable {}
-    }
-
     extension Linux.Kernel.Time {
 
         public struct Specification: Sendable, Equatable, Hashable {

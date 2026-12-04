@@ -7,40 +7,14 @@
 
     #if canImport(Glibc)
         internal import Glibc
-        internal import Linux_Kernel_Shims
     #elseif canImport(Musl)
         internal import Musl
-        internal import Linux_Kernel_Shims
     #endif
+    internal import Linux_Kernel_Shims
 
     extension Linux.Kernel.File.Attributes {
 
         public enum Extended {}
-    }
-
-    extension Linux.Kernel.File.Attributes.Extended {
-
-        public struct Error: Swift::Error, Sendable {
-            public let code: Error::Error.Code
-
-            public init(code: Error::Error.Code) {
-                self.code = code
-            }
-        }
-    }
-
-    extension Linux.Kernel.File.Attributes.Extended.Error {
-
-        public static let notFound = Error(code: .posix(ENODATA))
-
-        public static let noSpace = Error(code: .posix(ENOSPC))
-
-        public static let permissionDenied = Error(code: .posix(EACCES))
-
-        @usableFromInline
-        internal static func current() -> Self {
-            Self(code: .posix(errno))
-        }
     }
 
     extension Linux.Kernel.File.Attributes.Extended {
@@ -101,11 +75,11 @@
 
         public static func list(
             path: borrowing Path.Borrowed,
-            followSymlinks: Bool = true
+            resolution: Resolution = .follow
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) -> [Swift::String] {
             let buffer = try unsafe withCPath(path) { cPath throws(Linux.Kernel.File.Attributes.Extended.Error) in
                 try unsafe probed { (buffer: UnsafeMutablePointer<CChar>?, size) in
-                    followSymlinks
+                    resolution == .follow
                         ? unsafe listxattr(cPath, buffer, size)
                         : unsafe llistxattr(cPath, buffer, size)
                 }
@@ -116,12 +90,12 @@
         public static func get(
             name: Swift::String,
             path: borrowing Path.Borrowed,
-            followSymlinks: Bool = true
+            resolution: Resolution = .follow
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) -> [UInt8] {
             try unsafe withCName(name) { cName throws(Linux.Kernel.File.Attributes.Extended.Error) in
                 try unsafe withCPath(path) { cPath throws(Linux.Kernel.File.Attributes.Extended.Error) in
                     try unsafe probed { (buffer: UnsafeMutablePointer<UInt8>?, size) in
-                        followSymlinks
+                        resolution == .follow
                             ? unsafe getxattr(cPath, cName, buffer, size)
                             : unsafe lgetxattr(cPath, cName, buffer, size)
                     }
@@ -133,12 +107,12 @@
             name: Swift::String,
             value: UnsafeRawBufferPointer,
             path: borrowing Path.Borrowed,
-            followSymlinks: Bool = true
+            resolution: Resolution = .follow
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) {
             try unsafe withCName(name) { cName throws(Linux.Kernel.File.Attributes.Extended.Error) in
                 try unsafe withCPath(path) { cPath throws(Linux.Kernel.File.Attributes.Extended.Error) in
                     let result =
-                        followSymlinks
+                        resolution == .follow
                         ? unsafe setxattr(cPath, cName, value.baseAddress, value.count, 0)
                         : unsafe lsetxattr(cPath, cName, value.baseAddress, value.count, 0)
                     guard result == 0 else { throw .current() }
@@ -149,12 +123,12 @@
         public static func remove(
             name: Swift::String,
             path: borrowing Path.Borrowed,
-            followSymlinks: Bool = true
+            resolution: Resolution = .follow
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) {
             try unsafe withCName(name) { cName throws(Linux.Kernel.File.Attributes.Extended.Error) in
                 try unsafe withCPath(path) { cPath throws(Linux.Kernel.File.Attributes.Extended.Error) in
                     let result =
-                        followSymlinks
+                        resolution == .follow
                         ? unsafe removexattr(cPath, cName)
                         : unsafe lremovexattr(cPath, cName)
                     guard result == 0 else { throw .current() }

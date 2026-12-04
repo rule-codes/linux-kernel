@@ -17,7 +17,7 @@
         public var index: Linux.Kernel.IO.Uring.Buffer.Index? {
             guard entry.flags.contains(.buffer) else { return nil }
             return Linux.Kernel.IO.Uring.Buffer.Index(
-                rawValue: UInt16(truncatingIfNeeded: entry.flags.rawValue >> 16)
+                rawValue: UInt16(truncatingIfNeeded: UInt32(entry.flags) >> 16)
             )
         }
     }

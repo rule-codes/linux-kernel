@@ -8,7 +8,7 @@
 
     extension Linux.Kernel.File.Statx {
 
-        public struct Timestamp: @unchecked Sendable, Equatable {
+        public struct Timestamp: Sendable, Equatable {
             internal var cValue: statx_timestamp
 
             internal init(_ cValue: statx_timestamp) {

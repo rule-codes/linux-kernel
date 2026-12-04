@@ -5,7 +5,6 @@
     @testable import Linux_Kernel
 
     import ISO_9945
-    import Linux_Kernel
     private typealias Kernel = Linux.Kernel
 
     #if canImport(Glibc)
@@ -19,7 +18,7 @@
     #endif
 
     extension Kernel.IO.Uring {
-        enum LengthTest {
+        @Suite struct `Length Tests` {
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
             @Suite struct Integration {}
@@ -27,7 +26,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.LengthTest.Unit {
+    extension Kernel.IO.Uring.`Length Tests`.Unit {
         @Test
         func `Length from Int`() {
             let length = Kernel.IO.Uring.Length(1024)
@@ -81,7 +80,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.LengthTest.`Edge Case` {
+    extension Kernel.IO.Uring.`Length Tests`.`Edge Case` {
         @Test
         func `Length max UInt32 value`() {
             let length = Kernel.IO.Uring.Length(_unchecked: UInt32.max)
@@ -93,12 +92,6 @@
             let zero = Kernel.IO.Uring.Length.zero
             let nonZero = Kernel.IO.Uring.Length(1)
             #expect(zero < nonZero)
-        }
-
-        @Test
-        func `Length clamping large Int values`() {
-            let length = Kernel.IO.Uring.Length(Int(UInt32.max) + 1000)
-            #expect(length.underlying == UInt32.max)
         }
 
         @Test

@@ -5,7 +5,6 @@
     @testable import Linux_Kernel
 
     import ISO_9945
-    import Linux_Kernel
     private typealias Kernel = Linux.Kernel
 
     #if canImport(Glibc)

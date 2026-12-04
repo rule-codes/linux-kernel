@@ -13,25 +13,23 @@
 
     extension Linux.Kernel.IO.Uring.File {
 
-        public enum Allocate: Sendable {
-            public enum Mode: Sendable, Hashable {
+        public enum Allocate: Sendable, Hashable {
 
-                case allocate(keepSize: Bool = false)
+            case allocate(keepSize: Bool = false)
 
-                case punch
+            case punch
 
-                case collapse
+            case collapse
 
-                case zero(keepSize: Bool = false)
+            case zero(keepSize: Bool = false)
 
-                case insert
+            case insert
 
-                case unshare
-            }
+            case unshare
         }
     }
 
-    extension Linux.Kernel.IO.Uring.File.Allocate.Mode {
+    extension Linux.Kernel.IO.Uring.File.Allocate {
 
         @usableFromInline
         var rawBits: Int32 {

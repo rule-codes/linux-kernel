@@ -1,5 +1,6 @@
 #if os(Linux)
 
+    public import Cardinal
     public import ISO_9945_Kernel_Time
     @_spi(Syscall) public import ISO_9945
     import Error
@@ -22,7 +23,7 @@
             @_spi(Syscall)
             public let descriptor: ISO.`9945`.Kernel.Descriptor
 
-            public init(flags: Create.Flags = .cloexec) throws(Error) {
+            public init(flags: Create.Options = .cloexec) throws(Error) {
                 self.descriptor = try Self.create(flags: flags)
             }
         }
@@ -53,8 +54,8 @@
         public func poll(
             events: inout [Event],
             timeout: Duration?
-        ) throws(Error) -> Int {
-            try Self.wait(self, events: &events, timeout: timeout)
+        ) throws(Error) -> Cardinal {
+            Cardinal(UInt(try Self.wait(self, events: &events, timeout: timeout)))
         }
 
         public func wakeup(
@@ -72,9 +73,9 @@
     extension Linux.Kernel.Event.Poll {
 
         package static func create(
-            flags: Create.Flags = .cloexec
+            flags: Create.Options = .cloexec
         ) throws(Linux.Kernel.Event.Poll.Error) -> ISO.`9945`.Kernel.Descriptor {
-            let epfd = epoll_create1(flags.rawValue)
+            let epfd = epoll_create1(.init(flags))
             guard epfd >= 0 else {
                 throw .create(.posix(errno))
             }

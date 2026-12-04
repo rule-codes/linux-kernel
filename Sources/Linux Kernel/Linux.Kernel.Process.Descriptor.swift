@@ -35,7 +35,7 @@
             pid: ISO.`9945`.Kernel.Process.ID,
             flags: UInt32 = 0
         ) throws(Linux.Kernel.Process.Descriptor.Error) -> Linux.Kernel.Process.Descriptor {
-            let fd = swift_pidfd_open(pid.rawValue, flags)
+            let fd = swift_pidfd_open(.init(pid), flags)
             guard fd >= 0 else {
                 throw .create(.posix(errno))
             }

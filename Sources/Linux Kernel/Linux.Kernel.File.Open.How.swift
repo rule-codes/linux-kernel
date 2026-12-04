@@ -8,14 +8,14 @@
 
     extension Linux.Kernel.File.Open {
 
-        public struct How: @unchecked Sendable {
+        public struct How: Sendable {
             internal var cValue: open_how
 
             public init(
                 access: ISO.`9945`.Kernel.File.Open.Access = .readOnly,
-                options: ISO.`9945`.Kernel.File.Open.Options = [],
                 mode: ISO.`9945`.Kernel.File.Permissions = .none,
-                resolve: Linux.Kernel.File.Open.Resolve = []
+                resolve: Linux.Kernel.File.Open.Resolve = [],
+                options: ISO.`9945`.Kernel.File.Open.Options = []
             ) {
                 self.cValue = open_how()
                 self.cValue.flags = UInt64(access.rawValue | options.rawValue)
@@ -36,25 +36,25 @@
                 }
             }
             set {
-                cValue.flags = (cValue.flags & ~0x3) | UInt64(newValue.rawValue)
+                cValue.flags = (cValue.flags & ~0x3) | UInt64(Int32(newValue))
             }
         }
 
         public var options: ISO.`9945`.Kernel.File.Open.Options {
             get { ISO.`9945`.Kernel.File.Open.Options(rawValue: Int32(cValue.flags & ~0x3)) }
             set {
-                cValue.flags = UInt64(newValue.rawValue) | (cValue.flags & 0x3)
+                cValue.flags = UInt64(Int32(newValue)) | (cValue.flags & 0x3)
             }
         }
 
         public var mode: ISO.`9945`.Kernel.File.Permissions {
             get { ISO.`9945`.Kernel.File.Permissions(rawValue: UInt16(cValue.mode)) }
-            set { cValue.mode = UInt64(newValue.rawValue) }
+            set { cValue.mode = UInt64(UInt16(newValue)) }
         }
 
         public var resolve: Linux.Kernel.File.Open.Resolve {
             get { Linux.Kernel.File.Open.Resolve(rawValue: cValue.resolve) }
-            set { cValue.resolve = newValue.rawValue }
+            set { cValue.resolve = .init(newValue) }
         }
     }
 

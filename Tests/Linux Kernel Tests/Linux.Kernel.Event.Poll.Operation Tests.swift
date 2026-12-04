@@ -14,7 +14,6 @@
     import Memory
     @testable import Linux_Kernel
 
-    import Linux_Kernel
     private typealias Kernel = Linux.Kernel
 
     extension Kernel.Event.Poll.Operation {

@@ -38,12 +38,12 @@
 
         public var opcode: Linux.Kernel.IO.Uring.Opcode {
             get { Linux.Kernel.IO.Uring.Opcode(rawValue: cValue.opcode) }
-            set { cValue.opcode = newValue.rawValue }
+            set { cValue.opcode = .init(newValue) }
         }
 
         public var flags: Options {
             get { Options(rawValue: cValue.flags) }
-            set { cValue.flags = newValue.rawValue }
+            set { cValue.flags = .init(newValue) }
         }
 
         @usableFromInline
@@ -54,13 +54,13 @@
 
         public var priority: Linux.Kernel.IO.Priority {
             get { Linux.Kernel.IO.Priority(rawValue: cValue.ioprio) }
-            set { cValue.ioprio = newValue.rawValue }
+            set { cValue.ioprio = .init(newValue) }
         }
 
         @usableFromInline
         internal var transferOptions: Linux.Kernel.IO.Uring.Socket.Transfer.Options {
             get { .init(rawValue: cValue.ioprio) }
-            set { cValue.ioprio = newValue.rawValue }
+            set { cValue.ioprio = .init(newValue) }
         }
 
         public var offset: Linux.Kernel.IO.Uring.Offset {
@@ -95,37 +95,37 @@
         @usableFromInline
         internal var atFlags: ISO.`9945`.Kernel.File.At.Options {
             get { ISO.`9945`.Kernel.File.At.Options(rawValue: Int32(bitPattern: cValue.rw_flags)) }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.rw_flags = UInt32(bitPattern: newValue) }
         }
 
         @usableFromInline
         internal var fileAdvice: ISO.`9945`.Kernel.File.Advice {
             get { ISO.`9945`.Kernel.File.Advice(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = newValue.rawValue }
+            set { cValue.rw_flags = .init(newValue) }
         }
 
         @usableFromInline
         internal var memoryAdvice: Memory.Map.Advice {
             get { Memory.Map.Advice(rawValue: Int32(bitPattern: cValue.rw_flags)) }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.rw_flags = UInt32(bitPattern: Int32(newValue)) }
         }
 
         @usableFromInline
         internal var syncRangeFlags: Linux.Kernel.File.Sync.Range.Options {
             get { Linux.Kernel.File.Sync.Range.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = newValue.rawValue }
+            set { cValue.rw_flags = .init(newValue) }
         }
 
         @usableFromInline
         internal var pipeCreateFlags: Linux.Kernel.Pipe.Options {
             get { Linux.Kernel.Pipe.Options(rawValue: Int32(bitPattern: cValue.rw_flags)) }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.rw_flags = UInt32(bitPattern: newValue) }
         }
 
         @usableFromInline
         internal var installFlags: Linux.Kernel.IO.Uring.Fixed.Install.Options {
             get { Linux.Kernel.IO.Uring.Fixed.Install.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = newValue.rawValue }
+            set { cValue.rw_flags = .init(newValue) }
         }
 
         @usableFromInline
@@ -133,13 +133,13 @@
             get {
                 ISO.`9945`.Kernel.File.Permissions(rawValue: UInt16(truncatingIfNeeded: cValue.len))
             }
-            set { cValue.len = UInt32(newValue.rawValue) }
+            set { cValue.len = UInt32(UInt16(newValue)) }
         }
 
         @usableFromInline
         internal var shutdownMode: Linux.Kernel.Socket.Shutdown.Mode {
             get { Linux.Kernel.Socket.Shutdown.Mode(rawValue: Int32(bitPattern: cValue.len)) }
-            set { cValue.len = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.len = UInt32(bitPattern: newValue) }
         }
 
         @usableFromInline
@@ -159,13 +159,13 @@
             get {
                 ISO.`9945`.Kernel.Socket.Message.Options(rawValue: Int32(bitPattern: cValue.rw_flags))
             }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.rw_flags = UInt32(bitPattern: newValue) }
         }
 
         @usableFromInline
         internal var acceptFlags: ISO.`9945`.Kernel.Socket.Options {
             get { ISO.`9945`.Kernel.Socket.Options(rawValue: Int32(bitPattern: cValue.rw_flags)) }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.rw_flags = UInt32(bitPattern: newValue) }
         }
     }
 
@@ -195,13 +195,13 @@
         @usableFromInline
         internal var _bufferIndex: Linux.Kernel.IO.Uring.Buffer.Index {
             get { Linux.Kernel.IO.Uring.Buffer.Index(rawValue: cValue.buf_index) }
-            set { cValue.buf_index = newValue.rawValue }
+            set { cValue.buf_index = .init(newValue) }
         }
 
         @usableFromInline
         internal var _bufferGroup: Linux.Kernel.IO.Uring.Buffer.Group {
             get { Linux.Kernel.IO.Uring.Buffer.Group(rawValue: cValue.buf_group) }
-            set { cValue.buf_group = newValue.rawValue }
+            set { cValue.buf_group = .init(newValue) }
         }
 
         @usableFromInline
@@ -240,25 +240,25 @@
         @usableFromInline
         internal var spliceFlags: Linux.Kernel.Pipe.Splice.Options {
             get { Linux.Kernel.Pipe.Splice.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = newValue.rawValue }
+            set { cValue.rw_flags = .init(newValue) }
         }
 
         @usableFromInline
         internal var renameFlags: Linux.Kernel.File.Rename.Options {
             get { Linux.Kernel.File.Rename.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = newValue.rawValue }
+            set { cValue.rw_flags = .init(newValue) }
         }
 
         @usableFromInline
         internal var messageRingFlags: Linux.Kernel.IO.Uring.Message.Options {
             get { Linux.Kernel.IO.Uring.Message.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = newValue.rawValue }
+            set { cValue.rw_flags = .init(newValue) }
         }
 
         @usableFromInline
         internal var futexFlags: Linux.Kernel.Futex.Options {
             get { Linux.Kernel.Futex.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = newValue.rawValue }
+            set { cValue.rw_flags = .init(newValue) }
         }
 
         @usableFromInline
@@ -271,25 +271,25 @@
         @usableFromInline
         internal var waitidFlags: Linux.Kernel.IO.Uring.Wait.Options {
             get { Linux.Kernel.IO.Uring.Wait.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = newValue.rawValue }
+            set { cValue.rw_flags = .init(newValue) }
         }
 
         @usableFromInline
         internal var pollEvents: Linux.Kernel.Event.Poll.Events {
             get { Linux.Kernel.Event.Poll.Events(rawValue: cValue.poll32_events) }
-            set { cValue.poll32_events = newValue.rawValue }
+            set { cValue.poll32_events = .init(newValue) }
         }
 
         @usableFromInline
         internal var pollOptions: Linux.Kernel.IO.Uring.Poll.Options {
             get { Linux.Kernel.IO.Uring.Poll.Options(rawValue: cValue.len) }
-            set { cValue.len = newValue.rawValue }
+            set { cValue.len = .init(newValue) }
         }
 
         @usableFromInline
         internal var waitidKind: ISO.`9945`.Kernel.Process.Wait.Kind {
             get { ISO.`9945`.Kernel.Process.Wait.Kind(rawValue: Int32(bitPattern: cValue.len)) }
-            set { cValue.len = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.len = UInt32(bitPattern: newValue) }
         }
 
         @usableFromInline
@@ -297,13 +297,13 @@
             get {
                 ISO.`9945`.Kernel.Process.Wait.Options(rawValue: Int32(bitPattern: cValue.file_index))
             }
-            set { cValue.file_index = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.file_index = UInt32(bitPattern: newValue) }
         }
 
         @usableFromInline
         internal var epollOperation: Linux.Kernel.Event.Poll.Operation {
             get { Linux.Kernel.Event.Poll.Operation(rawValue: Int32(bitPattern: cValue.len)) }
-            set { cValue.len = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.len = UInt32(bitPattern: newValue) }
         }
 
         @usableFromInline
@@ -315,25 +315,25 @@
         @usableFromInline
         internal var socketDomain: ISO.`9945`.Kernel.Socket.Address.Family {
             get { ISO.`9945`.Kernel.Socket.Address.Family(rawValue: cValue.fd) }
-            set { cValue.fd = newValue.rawValue }
+            set { cValue.fd = .init(newValue) }
         }
 
         @usableFromInline
         internal var socketKind: ISO.`9945`.Kernel.Socket.Kind {
             get { ISO.`9945`.Kernel.Socket.Kind(rawValue: Int32(truncatingIfNeeded: cValue.off)) }
-            set { cValue.off = UInt64(UInt32(bitPattern: newValue.rawValue)) }
+            set { cValue.off = UInt64(UInt32(bitPattern: newValue)) }
         }
 
         @usableFromInline
         internal var socketProtocol: Linux.Kernel.Socket.`Protocol` {
             get { .init(rawValue: Int32(bitPattern: cValue.len)) }
-            set { cValue.len = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.len = UInt32(bitPattern: newValue) }
         }
 
         @usableFromInline
         internal var socketFlags: ISO.`9945`.Kernel.Socket.Options {
             get { ISO.`9945`.Kernel.Socket.Options(rawValue: Int32(bitPattern: cValue.rw_flags)) }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue.rawValue) }
+            set { cValue.rw_flags = UInt32(bitPattern: newValue) }
         }
 
         @usableFromInline
@@ -341,12 +341,12 @@
             clock: Linux.Kernel.IO.Uring.Clock,
             options: Linux.Kernel.IO.Uring.Timeout.Options = []
         ) {
-            cValue.rw_flags = clock.timeoutBits | options.rawValue
+            cValue.rw_flags = clock.timeoutBits | UInt32(options)
         }
 
         @usableFromInline
         internal mutating func setWaitidProcess(_ id: ISO.`9945`.Kernel.Process.ID) {
-            cValue.fd = id.rawValue
+            cValue.fd = Int32(id)
         }
 
         @usableFromInline @unsafe

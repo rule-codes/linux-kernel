@@ -66,13 +66,13 @@
         @inlinable
         public mutating func fsync(
             target: borrowing Linux.Kernel.IO.Uring.Target,
-            datasync: Bool,
+            scope: Linux.Kernel.IO.Uring.Sync.Scope,
             data: Linux.Kernel.IO.Uring.Operation.Data
         ) {
             self = .init()
             self.opcode = .sync.file.standard
             target.apply(to: &self)
-            if datasync {
+            if scope == .data {
                 self.opFlags = Self.fsyncDatasync
             }
             self.data = data
@@ -94,8 +94,8 @@
             target: borrowing Linux.Kernel.IO.Uring.Target,
             addr: UnsafeMutablePointer<ISO.`9945`.Kernel.Socket.Address.Storage>?,
             length: UnsafeMutablePointer<UInt32>?,
-            flags: ISO.`9945`.Kernel.Socket.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.Socket.Options
         ) {
             self = .init()
             self.opcode = .socket.accept
@@ -126,8 +126,8 @@
             target: borrowing Linux.Kernel.IO.Uring.Target,
             buffer: UnsafeRawPointer,
             length: Linux.Kernel.IO.Uring.Length,
-            flags: ISO.`9945`.Kernel.Socket.Message.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.Socket.Message.Options
         ) {
             self = .init()
             self.opcode = .socket.send
@@ -143,8 +143,8 @@
             target: borrowing Linux.Kernel.IO.Uring.Target,
             buffer: UnsafeMutableRawPointer,
             length: Linux.Kernel.IO.Uring.Length,
-            flags: ISO.`9945`.Kernel.Socket.Message.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.Socket.Message.Options
         ) {
             self = .init()
             self.opcode = .socket.receive
@@ -293,8 +293,8 @@
                 input: Linux.Kernel.IO.Uring.Offset, output: Linux.Kernel.IO.Uring.Offset
             ),
             length: Linux.Kernel.IO.Uring.Length,
-            flags: Linux.Kernel.Pipe.Splice.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.Pipe.Splice.Options
         ) {
             self = .init()
             self.opcode = .pipe.splice
@@ -312,8 +312,8 @@
             target: borrowing Linux.Kernel.IO.Uring.Target,
             source: borrowing ISO.`9945`.Kernel.Descriptor,
             length: Linux.Kernel.IO.Uring.Length,
-            flags: Linux.Kernel.Pipe.Splice.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.Pipe.Splice.Options
         ) {
             self = .init()
             self.opcode = .pipe.tee
@@ -346,16 +346,16 @@
             target: borrowing Linux.Kernel.IO.Uring.Target,
             path: UnsafePointer<CChar>,
             access: ISO.`9945`.Kernel.File.Open.Access = .readOnly,
-            options: ISO.`9945`.Kernel.File.Open.Options = [],
             mode: ISO.`9945`.Kernel.File.Permissions = .none,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            options: ISO.`9945`.Kernel.File.Open.Options = []
         ) {
             self = .init()
             self.opcode = .file.openat
             target.apply(to: &self)
             unsafe self.setAddr(path)
 
-            self.opFlags = access.rawValue | options.rawValue
+            self.opFlags = Int32(access) | Int32(options)
             self.filePermissions = mode
             self.data = data
         }
@@ -380,17 +380,17 @@
         public mutating func statx(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             path: UnsafePointer<CChar>,
-            flags: ISO.`9945`.Kernel.File.At.Options,
             mask: Linux.Kernel.File.Statx.Mask,
             buffer: UnsafeMutablePointer<Linux.Kernel.File.Statx>,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.File.At.Options
         ) {
             self = .init()
             self.opcode = .file.statx
             target.apply(to: &self)
             unsafe self.setAddr(path)
             self.atFlags = flags
-            self._rawLength = mask.rawValue
+            self._rawLength = .init(mask)
             unsafe self.setOffset(buffer)
             self.data = data
         }
@@ -401,8 +401,8 @@
             oldPath: UnsafePointer<CChar>,
             newDirFd: Int32,
             newPath: UnsafePointer<CChar>,
-            flags: Linux.Kernel.File.Rename.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.File.Rename.Options
         ) {
             self = .init()
             self.opcode = .file.renameat
@@ -418,8 +418,8 @@
         public mutating func unlinkat(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             path: UnsafePointer<CChar>,
-            flags: ISO.`9945`.Kernel.File.At.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.File.At.Options
         ) {
             self = .init()
             self.opcode = .file.unlinkat
@@ -465,8 +465,8 @@
             oldPath: UnsafePointer<CChar>,
             newDirFd: Int32,
             newPath: UnsafePointer<CChar>,
-            flags: ISO.`9945`.Kernel.File.At.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.File.At.Options
         ) {
             self = .init()
             self.opcode = .file.linkat
@@ -481,7 +481,7 @@
         @inlinable
         public mutating func fallocate(
             target: borrowing Linux.Kernel.IO.Uring.Target,
-            mode: Linux.Kernel.IO.Uring.File.Allocate.Mode,
+            mode: Linux.Kernel.IO.Uring.File.Allocate,
             offset: Linux.Kernel.IO.Uring.Offset,
             length: UInt64,
             data: Linux.Kernel.IO.Uring.Operation.Data
@@ -504,8 +504,8 @@
             domain: ISO.`9945`.Kernel.Socket.Address.Family,
             kind: ISO.`9945`.Kernel.Socket.Kind,
             protocol: Linux.Kernel.Socket.`Protocol` = .auto,
-            flags: ISO.`9945`.Kernel.Socket.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.Socket.Options
         ) {
             self = .init()
             self.opcode = .socket.create
@@ -548,8 +548,8 @@
         public mutating func send(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             message: UnsafePointer<ISO.`9945`.Kernel.Socket.Message.Header>,
-            flags: ISO.`9945`.Kernel.Socket.Message.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.Socket.Message.Options
         ) {
             self = .init()
             self.opcode = .socket.message.send
@@ -564,8 +564,8 @@
         public mutating func recv(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             message: UnsafeMutablePointer<ISO.`9945`.Kernel.Socket.Message.Header>,
-            flags: ISO.`9945`.Kernel.Socket.Message.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.Socket.Message.Options
         ) {
             self = .init()
             self.opcode = .socket.message.receive
@@ -578,12 +578,12 @@
 
         @inlinable @unsafe
         public mutating func send(
+            transfer: Linux.Kernel.IO.Uring.Socket.Transfer.Options,
             target: borrowing Linux.Kernel.IO.Uring.Target,
             buffer: UnsafeRawPointer,
             length: Linux.Kernel.IO.Uring.Length,
-            flags: ISO.`9945`.Kernel.Socket.Message.Options,
-            transfer: Linux.Kernel.IO.Uring.Socket.Transfer.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.Socket.Message.Options
         ) {
             self = .init()
             self.opcode = .send.zero.copy
@@ -597,11 +597,11 @@
 
         @inlinable @unsafe
         public mutating func send(
+            transfer: Linux.Kernel.IO.Uring.Socket.Transfer.Options,
             target: borrowing Linux.Kernel.IO.Uring.Target,
             message: UnsafePointer<ISO.`9945`.Kernel.Socket.Message.Header>,
-            flags: ISO.`9945`.Kernel.Socket.Message.Options,
-            transfer: Linux.Kernel.IO.Uring.Socket.Transfer.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.Socket.Message.Options
         ) {
             self = .init()
             self.opcode = .send.zero.msg
@@ -666,7 +666,7 @@
             after timespec: UnsafePointer<Linux.Kernel.Time.Specification>,
             count: UInt32 = 0,
             clock: Linux.Kernel.IO.Uring.Clock = .monotonic,
-            multishot: Bool = false,
+            delivery: Linux.Kernel.IO.Uring.Delivery = .single,
             data: Linux.Kernel.IO.Uring.Operation.Data
         ) {
             self = .init()
@@ -674,7 +674,7 @@
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             unsafe self.setAddr(timespec)
             self._rawLength = count
-            self.configureTimeout(clock: clock, options: multishot ? .multishot : [])
+            self.configureTimeout(clock: clock, options: delivery == .multishot ? .multishot : [])
             self.data = data
         }
 
@@ -683,7 +683,7 @@
             deadline timespec: UnsafePointer<Linux.Kernel.Time.Specification>,
             count: UInt32 = 0,
             clock: Linux.Kernel.IO.Uring.Clock = .monotonic,
-            multishot: Bool = false,
+            delivery: Linux.Kernel.IO.Uring.Delivery = .single,
             data: Linux.Kernel.IO.Uring.Operation.Data
         ) {
             self = .init()
@@ -692,7 +692,7 @@
             unsafe self.setAddr(timespec)
             self._rawLength = count
             let options: Linux.Kernel.IO.Uring.Timeout.Options =
-                multishot ? [.absolute, .multishot] : .absolute
+                delivery == .multishot ? [.absolute, .multishot] : .absolute
             self.configureTimeout(clock: clock, options: options)
             self.data = data
         }
@@ -743,7 +743,7 @@
         public mutating func poll(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             events: Linux.Kernel.Event.Poll.Events,
-            multishot: Bool = false,
+            delivery: Linux.Kernel.IO.Uring.Delivery = .single,
             trigger: Linux.Kernel.IO.Uring.Poll.Trigger = .edge,
             data: Linux.Kernel.IO.Uring.Operation.Data
         ) {
@@ -752,7 +752,7 @@
             target.apply(to: &self)
             self.pollEvents = events
             var options = trigger.option
-            if multishot { options.insert(.multishot) }
+            if delivery == .multishot { options.insert(.multishot) }
             self.pollOptions = options
             self.data = data
         }
@@ -777,8 +777,8 @@
             ring fd: Int32,
             value: UInt32,
             targetData: Linux.Kernel.IO.Uring.Operation.Data,
-            flags: Linux.Kernel.IO.Uring.Message.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.IO.Uring.Message.Options
         ) {
             self = .init()
             self.opcode = .ring.msg
@@ -853,8 +853,8 @@
         @inlinable
         public mutating func install(
             fd: UInt32,
-            flags: Linux.Kernel.IO.Uring.Fixed.Install.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.IO.Uring.Fixed.Install.Options
         ) {
             self = .init()
             self.opcode = .fixed.install
@@ -866,8 +866,8 @@
         @inlinable @unsafe
         public mutating func pipe(
             fds: UnsafeMutablePointer<Int32>,
-            flags: Linux.Kernel.Pipe.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.Pipe.Options
         ) {
             self = .init()
             self.opcode = .pipe.create
@@ -886,12 +886,12 @@
 
         @inlinable @unsafe
         public mutating func waitid(
+            options: ISO.`9945`.Kernel.Process.Wait.Options,
             kind: ISO.`9945`.Kernel.Process.Wait.Kind,
             id: ISO.`9945`.Kernel.Process.ID,
             info: UnsafeMutablePointer<ISO.`9945`.Kernel.Signal.Information>,
-            options: ISO.`9945`.Kernel.Process.Wait.Options,
-            flags: Linux.Kernel.IO.Uring.Wait.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.IO.Uring.Wait.Options
         ) {
             self = .init()
             self.opcode = .wait.id
@@ -944,8 +944,8 @@
             target: borrowing Linux.Kernel.IO.Uring.Target,
             offset: Linux.Kernel.IO.Uring.Offset,
             length: Linux.Kernel.IO.Uring.Length,
-            flags: Linux.Kernel.File.Sync.Range.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.File.Sync.Range.Options
         ) {
             self = .init()
             self.opcode = .sync.file.range
@@ -964,8 +964,8 @@
             wait futex: UnsafePointer<UInt32>,
             value: UInt64,
             mask: UInt64,
-            flags: Linux.Kernel.Futex.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.Futex.Options
         ) {
             self = .init()
             self.opcode = .futex.wait
@@ -982,8 +982,8 @@
             wake futex: UnsafePointer<UInt32>,
             value: UInt64,
             mask: UInt64,
-            flags: Linux.Kernel.Futex.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.Futex.Options
         ) {
             self = .init()
             self.opcode = .futex.wake
@@ -999,8 +999,8 @@
         public mutating func futex(
             wait entries: UnsafePointer<Linux.Kernel.Futex.Wait.Entry>,
             count: UInt32,
-            flags: Linux.Kernel.Futex.Options,
-            data: Linux.Kernel.IO.Uring.Operation.Data
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: Linux.Kernel.Futex.Options
         ) {
             self = .init()
             self.opcode = .futex.waitv

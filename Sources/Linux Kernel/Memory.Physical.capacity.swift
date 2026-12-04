@@ -12,8 +12,8 @@
                 return Memory.Capacity(_unchecked: Cardinal(0 as UInt))
             }
 
-            let digits = line.unicodeScalars.filter { $0 >= "0" && $0 <= "9" }
-            guard let kibibytes = UInt(Swift::String(Swift::String.UnicodeScalarView(digits))) else {
+            let digits = line.utf8.filter { $0 >= UInt8(ascii: "0") && $0 <= UInt8(ascii: "9") }
+            guard let kibibytes = UInt(Swift::String(decoding: digits, as: UTF8.self)) else {
                 return Memory.Capacity(_unchecked: Cardinal(0 as UInt))
             }
 

@@ -5,7 +5,6 @@
     @testable import Linux_Kernel
 
     import ISO_9945
-    import Linux_Kernel
     private typealias Kernel = Linux.Kernel
 
     #if canImport(Glibc)
@@ -18,17 +17,17 @@
         import Linux_Kernel_Shims
     #endif
 
-    private func probeIOUringSupported() throws -> Bool {
+    private func probeIOUringSupported() throws(Kernel.IO.Uring.Error) -> Bool {
         var params = Kernel.IO.Uring.Params()
-        do {
+        do throws(Kernel.IO.Uring.Error) {
             let descriptor = try Kernel.IO.Uring.setup(
-                entries: Kernel.IO.Uring.Submission.Count(_unchecked: Cardinal(1)),
+                entries: Kernel.IO.Uring.Submission.Count(_unchecked: Cardinal.one),
                 params: &params
             )
 
             _ = consume descriptor
             return true
-        } catch let error {
+        } catch {
             guard case Kernel.IO.Uring.Error.setup(let code) = error else {
                 throw error
             }
@@ -55,7 +54,7 @@
 
             #expect(throws: Kernel.IO.Uring.Error.self) {
                 _ = try Kernel.IO.Uring.setup(
-                    entries: Kernel.IO.Uring.Submission.Count(_unchecked: Cardinal(0)),
+                    entries: Kernel.IO.Uring.Submission.Count(_unchecked: Cardinal.zero),
                     params: &params
                 )
             }

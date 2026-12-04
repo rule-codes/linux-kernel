@@ -6,14 +6,7 @@
     @testable import Linux_Kernel
 
     import ISO_9945
-    import Linux_Kernel
     private typealias Kernel = Linux.Kernel
-    @testable import Linux_Kernel
-    @testable import Linux_Kernel
-    @testable import Linux_Kernel
-    @testable import Linux_Kernel
-    @testable import Linux_Kernel
-    @testable import Linux_Kernel
     import ISO_9945_Kernel_File
     import ISO_9945_Kernel_Socket
     import ISO_9945_Kernel_Socket_Address
@@ -29,12 +22,12 @@
     #endif
 
     extension Kernel.IO.Uring.Submission.Queue.Entry {
-        enum PrepareTest {
+        @Suite struct `Prepare Tests` {
             @Suite struct Unit {}
         }
     }
 
-    extension Kernel.IO.Uring.Submission.Queue.Entry.PrepareTest.Unit {
+    extension Kernel.IO.Uring.Submission.Queue.Entry.`Prepare Tests`.Unit {
         @Test
         func `nop sets opcode and data`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
@@ -99,7 +92,7 @@
         func `fsync sets opcode and datasync flag`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
             let data: Kernel.IO.Uring.Operation.Data = 1
-            entry.fsync(target: .registered(3), datasync: true, data: data)
+            entry.fsync(target: .registered(3), scope: .data, data: data)
             #expect(entry.opcode == .sync.file.standard)
             #expect(entry.cValue.fd == 3)
             #expect(entry.opFlags == 1)
@@ -117,7 +110,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.Submission.Queue.Entry.PrepareTest.Unit {
+    extension Kernel.IO.Uring.Submission.Queue.Entry.`Prepare Tests`.Unit {
         @Test
         func `read fixed sets opcode and buffer index`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
@@ -157,7 +150,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.Submission.Queue.Entry.PrepareTest.Unit {
+    extension Kernel.IO.Uring.Submission.Queue.Entry.`Prepare Tests`.Unit {
         @Test
         func `ftruncate sets opcode and length in offset field`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
@@ -169,7 +162,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.Submission.Queue.Entry.PrepareTest.Unit {
+    extension Kernel.IO.Uring.Submission.Queue.Entry.`Prepare Tests`.Unit {
         @Test
         func `unlinkat sets opcode, path, and flags`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
@@ -178,8 +171,8 @@
             unsafe entry.unlinkat(
                 target: .registered(2),
                 path: path,
-                flags: ISO.`9945`.Kernel.File.At.Options(rawValue: Int32(bitPattern: UInt32(0x200))),
-                data: data
+                data: data,
+                flags: ISO.`9945`.Kernel.File.At.Options(rawValue: Int32(bitPattern: UInt32(0x200)))
             )
             #expect(entry.opcode == .file.unlinkat)
             #expect(entry.addr == 0x7000)
@@ -200,7 +193,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.Submission.Queue.Entry.PrepareTest.Unit {
+    extension Kernel.IO.Uring.Submission.Queue.Entry.`Prepare Tests`.Unit {
         @Test
         func `socket sets domain in fd, protocol in len, kind in off`() {
             typealias SocketProtocol = Kernel.Socket.`Protocol`
@@ -210,8 +203,8 @@
                 domain: ISO.`9945`.Kernel.Socket.Address.Family(rawValue: 2),
                 kind: ISO.`9945`.Kernel.Socket.Kind(rawValue: 1),
                 protocol: SocketProtocol(rawValue: 6),
-                flags: ISO.`9945`.Kernel.Socket.Options(rawValue: 0),
-                data: data
+                data: data,
+                flags: ISO.`9945`.Kernel.Socket.Options(rawValue: 0)
             )
             #expect(entry.opcode == .socket.create)
             #expect(entry.cValue.fd == 2)
@@ -245,7 +238,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.Submission.Queue.Entry.PrepareTest.Unit {
+    extension Kernel.IO.Uring.Submission.Queue.Entry.`Prepare Tests`.Unit {
         @Test
         func `timeout remove sets opcode, target data, and fd to -1`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
@@ -271,7 +264,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.Submission.Queue.Entry.PrepareTest.Unit {
+    extension Kernel.IO.Uring.Submission.Queue.Entry.`Prepare Tests`.Unit {
         @Test
         func `message ring sets opcode, target ring fd, value, and target data`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
@@ -281,8 +274,8 @@
                 ring: 5,
                 value: 42,
                 targetData: targetData,
-                flags: Kernel.IO.Uring.Message.Options(rawValue: 0),
-                data: data
+                data: data,
+                flags: Kernel.IO.Uring.Message.Options(rawValue: 0)
             )
             #expect(entry.opcode == .ring.msg)
             #expect(entry.cValue.fd == 5)
@@ -341,8 +334,8 @@
             let data: Kernel.IO.Uring.Operation.Data = 84
             entry.install(
                 fd: 10,
-                flags: Kernel.IO.Uring.Fixed.Install.Options(rawValue: 0x01),
-                data: data
+                data: data,
+                flags: Kernel.IO.Uring.Fixed.Install.Options(rawValue: 0x01)
             )
             #expect(entry.opcode == .fixed.install)
             #expect(entry.cValue.fd == 10)
@@ -357,8 +350,8 @@
             let fds = unsafe UnsafeMutablePointer<Int32>(bitPattern: 0xE000)!
             unsafe entry.pipe(
                 fds: fds,
-                flags: Kernel.Pipe.Options(rawValue: Int32(bitPattern: UInt32(0x80000))),
-                data: data
+                data: data,
+                flags: Kernel.Pipe.Options(rawValue: Int32(bitPattern: UInt32(0x80000)))
             )
             #expect(entry.opcode == .pipe.create)
             #expect(entry.cValue.fd == -1)
@@ -391,7 +384,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.Submission.Queue.Entry.PrepareTest.Unit {
+    extension Kernel.IO.Uring.Submission.Queue.Entry.`Prepare Tests`.Unit {
         @Test
         func `fadvise sets opcode, offset, length, and advice`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
@@ -428,7 +421,7 @@
         }
     }
 
-    extension Kernel.IO.Uring.Submission.Queue.Entry.PrepareTest.Unit {
+    extension Kernel.IO.Uring.Submission.Queue.Entry.`Prepare Tests`.Unit {
         @Test
         func `mutating methods zero-initialize before setting fields`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()

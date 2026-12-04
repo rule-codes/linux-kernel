@@ -5,7 +5,6 @@
     @testable import Linux_Kernel
 
     import ISO_9945
-    import Linux_Kernel
     private typealias Kernel = Linux.Kernel
 
     #if canImport(Glibc)
@@ -31,8 +30,8 @@
         @Test
         func `Params default init produces zeroed state`() {
             let params = Kernel.IO.Uring.Params()
-            #expect(params.sqEntries.underlying == Cardinal(0))
-            #expect(params.cqEntries.underlying == Cardinal(0))
+            #expect(params.sqEntries.underlying == Cardinal.zero)
+            #expect(params.cqEntries.underlying == Cardinal.zero)
             #expect(params.flags.isEmpty)
         }
 

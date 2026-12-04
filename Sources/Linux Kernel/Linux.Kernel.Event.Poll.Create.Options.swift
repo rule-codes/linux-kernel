@@ -14,7 +14,7 @@
 
     extension Linux.Kernel.Event.Poll.Create {
 
-        public struct Flags: OptionSet, Sendable, Hashable {
+        public struct Options: OptionSet, Sendable, Hashable {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {
@@ -23,7 +23,7 @@
         }
     }
 
-    extension Linux.Kernel.Event.Poll.Create.Flags {
+    extension Linux.Kernel.Event.Poll.Create.Options {
 
         public static let none: Self = []
 

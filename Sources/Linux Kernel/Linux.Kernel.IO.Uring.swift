@@ -110,7 +110,7 @@
             params: inout Params
         ) throws(Linux.Kernel.IO.Uring.Error) -> ISO.`9945`.Kernel.Descriptor {
             var cParams = params.cValue
-            let fd = unsafe swift_io_uring_setup(UInt32(entries.underlying.rawValue), &cParams)
+            let fd = unsafe swift_io_uring_setup(UInt32(entries), &cParams)
             guard fd >= 0 else {
                 throw .setup(.posix(errno))
             }
@@ -127,9 +127,9 @@
         ) throws(Linux.Kernel.IO.Uring.Error) -> Submission.Count {
             let result = swift_io_uring_enter(
                 fd._rawValue,
-                UInt32(toSubmit.underlying.rawValue),
-                UInt32(minComplete.underlying.rawValue),
-                flags.rawValue,
+                UInt32(toSubmit),
+                UInt32(minComplete),
+                .init(flags),
                 nil,
                 0
             )
@@ -150,7 +150,7 @@
         ) throws(Linux.Kernel.IO.Uring.Error) {
             let result = unsafe swift_io_uring_register(
                 fd._rawValue,
-                opcode.rawValue,
+                .init(opcode),
                 argument,
                 count
             )
@@ -287,6 +287,8 @@
                 throw .setup(.posix(errno))
             }
 
+            // SAFETY: `sq`, `cq` and `sqe` are the rings the kernel mapped for this descriptor, and every offset is
+            // one the kernel reported in `params` for its own layout, so each address lies inside its mapping.
             unsafe self.init(
                 ringDescriptor: consume descriptor,
                 sqHead: sq.advanced(by: _ringByteOffset(params.sqOff.head)).assumingMemoryBound(
@@ -342,6 +344,7 @@
         public var next: Slot {
             mutating _read {
                 let slot = sqMask.slot(for: sqeTail)
+                // SAFETY: `slot` is the tail masked by the ring mask, so it indexes one of the ring's entries.
                 let ptr = unsafe sqes.advanced(by: slot)
                 yield unsafe Slot(ptr)
             }
@@ -350,7 +353,7 @@
         public var hasCapacity: Bool {
             mutating get {
                 let head = unsafe CPU.Atomic.load(sqHead, ordering: .acquiring)
-                return sqEntries.underlying.rawValue > UInt(sqeTail &- head)
+                return UInt32(sqEntries) > sqeTail &- head
             }
         }
 

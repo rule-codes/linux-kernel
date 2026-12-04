@@ -6,7 +6,7 @@
     @testable import Linux_Kernel
 
     @Suite
-    struct `Linux Kernel System Standard Tests` {
+    struct `System Tests` {
         @Test
         func `core count is at least one and at most the logical count`() {
             let cores = Int(CPU.Core.count)

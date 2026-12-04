@@ -8,7 +8,7 @@
 
     extension Linux.Kernel.File {
 
-        public struct Statx: @unchecked Sendable {
+        public struct Statx: Sendable {
             internal var cValue: statx
 
             public init() {
@@ -21,7 +21,7 @@
 
         public var mask: Mask {
             get { Mask(rawValue: cValue.stx_mask) }
-            set { cValue.stx_mask = newValue.rawValue }
+            set { cValue.stx_mask = .init(newValue) }
         }
 
         public var blockSize: UInt32 {
