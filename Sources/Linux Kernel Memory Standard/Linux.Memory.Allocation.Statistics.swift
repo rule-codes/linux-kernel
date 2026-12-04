@@ -2,7 +2,7 @@ public import Cardinal
 public import Linux_Kernel
 
 #if os(Linux)
-    import Linux_Memory_Shims
+    import Linux_Kernel_Memory_Shims
 #endif
 
 extension Linux.Memory.Allocation {
