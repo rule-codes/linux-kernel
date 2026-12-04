@@ -1,0 +1,15 @@
+#if os(Linux)
+
+    import ISO_9945
+    extension Linux.Kernel.IO.Uring.Register.Rings {
+        public struct Descriptor {
+        }
+    }
+
+    extension Linux.Kernel.IO.Uring.Register.Rings.Descriptor {
+        public static let register = Linux.Kernel.IO.Uring.Register.Opcode(rawValue: 20)
+
+        public static let unregister = Linux.Kernel.IO.Uring.Register.Opcode(rawValue: 21)
+    }
+
+#endif

@@ -1,0 +1,20 @@
+#if os(Linux)
+    import Testing
+
+    import Error
+    import Memory
+    @testable import Linux_Kernel
+
+    import ISO_9945
+    import Linux_Kernel
+    private typealias Kernel = Linux.Kernel
+
+    extension Kernel.IO.Uring.Completion.Queue.Entry.Options {
+        enum Test {
+            @Suite struct Unit {}
+            @Suite struct EdgeCase {}
+            @Suite struct Integration {}
+            @Suite(.serialized) struct Performance {}
+        }
+    }
+#endif
