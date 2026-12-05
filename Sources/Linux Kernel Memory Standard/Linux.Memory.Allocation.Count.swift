@@ -39,6 +39,6 @@ extension Linux.Memory.Allocation.Count {
         let before = capture()
         try body()
         let after = capture()
-        return Self(calls: Cardinal(after.calls.rawValue - before.calls.rawValue))
+        return Self(calls: after.calls.subtract.saturating(before.calls))
     }
 }
