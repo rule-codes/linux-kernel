@@ -93,12 +93,12 @@
             }
 
             deinit {
-                unsafe munmap(sqRingAddr.mutablePointer, Int(sqRingSize))
+                unsafe munmap(UnsafeMutableRawPointer(sqRingAddr), Int(sqRingSize))
 
                 if !singleMmap {
-                    unsafe munmap(cqRingAddr.mutablePointer, Int(cqRingSize))
+                    unsafe munmap(UnsafeMutableRawPointer(cqRingAddr), Int(cqRingSize))
                 }
-                unsafe munmap(sqeAddr.mutablePointer, Int(sqeSize))
+                unsafe munmap(UnsafeMutableRawPointer(sqeAddr), Int(sqeSize))
             }
         }
     }
