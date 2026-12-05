@@ -22,6 +22,9 @@ AllocationStats tracking_current(void);
 
 void tracking_reset(void);
 
+/// Every allocation call the calling thread made: malloc, calloc, realloc, posix_memalign and aligned_alloc.
+uint64_t tracking_allocation_calls(void);
+
 #ifdef __cplusplus
 }
 #endif

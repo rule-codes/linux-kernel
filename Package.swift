@@ -127,6 +127,14 @@ let package = Package(
             linkerSettings: [.linkedLibrary("dl", .when(platforms: [.linux]))]
         ),
         .testTarget(
+            name: "Linux Kernel Memory Standard Tests",
+            dependencies: [
+                .target(name: "Linux Kernel Memory Standard"),
+                .target(name: "Linux Kernel"),
+                .product(name: "Cardinal", package: "cardinal"),
+            ]
+        ),
+        .testTarget(
             name: "Linux Kernel Tests",
             dependencies: [
                 .target(name: "Linux Kernel"),
