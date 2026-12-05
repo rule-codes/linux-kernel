@@ -1,7 +1,6 @@
 #ifndef ALLOCATION_TRACKING_H
 #define ALLOCATION_TRACKING_H
 
-#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -12,18 +11,22 @@ typedef struct {
     uint64_t allocations;
     uint64_t deallocations;
     uint64_t bytes_allocated;
-} AllocationStats;
+} tracking_statistics;
 
-void tracking_start(void);
+/// The calling thread's counters. The interposed allocator only adds to `calls` and `counted`; the other fields are
+/// Swift's own (Linux Kernel Memory Standard), and C never reads them.
+typedef struct {
+    /// Every allocation call: malloc, calloc, realloc, posix_memalign and aligned_alloc.
+    uint64_t calls;
+    /// The `malloc` calls, the `free` calls of a non-null pointer, and the sizes `malloc` was asked for.
+    tracking_statistics counted;
+    int stopped;
+    tracking_statistics start;
+    tracking_statistics stop;
+} tracking_counters;
 
-AllocationStats tracking_stop(void);
-
-AllocationStats tracking_current(void);
-
-void tracking_reset(void);
-
-/// Every allocation call the calling thread made: malloc, calloc, realloc, posix_memalign and aligned_alloc.
-uint64_t tracking_allocation_calls(void);
+/// The calling thread's counters. The address is valid on the calling thread only, while it lives.
+tracking_counters* _Nonnull tracking_thread_counters(void) __attribute__((returns_nonnull));
 
 #ifdef __cplusplus
 }

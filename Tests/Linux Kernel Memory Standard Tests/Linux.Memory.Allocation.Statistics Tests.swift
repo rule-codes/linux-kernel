@@ -1,0 +1,60 @@
+#if os(Linux)
+
+    import Cardinal
+    import Glibc
+    import Linux_Kernel
+    import Linux_Kernel_Memory_Standard
+    import Testing
+
+    enum `Linux.Memory.Allocation.Statistics Tests` {}
+
+    extension `Linux.Memory.Allocation.Statistics Tests` {
+        @Suite
+        struct Test {
+            @Suite struct Unit {}
+        }
+    }
+
+    extension `Linux.Memory.Allocation.Statistics Tests`.Test.Unit {
+        @Test
+        func `start counts malloc and free from zero, with the sizes requested`() {
+            Linux.Memory.Allocation.Statistics.startTracking()
+            unsafe free(malloc(100))
+            let statistics = Linux.Memory.Allocation.Statistics.stopTracking()
+            #expect(statistics.allocations == 1)
+            #expect(statistics.deallocations == 1)
+            #expect(statistics.bytesAllocated == 100)
+        }
+
+        @Test
+        func `nothing is counted after stop`() {
+            Linux.Memory.Allocation.Statistics.startTracking()
+            let stopped = Linux.Memory.Allocation.Statistics.stopTracking()
+            unsafe free(malloc(32))
+            let statistics = Linux.Memory.Allocation.Statistics.capture()
+            #expect(statistics == stopped)
+            Linux.Memory.Allocation.Statistics.startTracking()
+        }
+
+        @Test
+        func `reset sets the statistics to zero`() {
+            unsafe free(malloc(8))
+            Linux.Memory.Allocation.Statistics.resetTracking()
+            let statistics = Linux.Memory.Allocation.Statistics.capture()
+            #expect(statistics == .init())
+        }
+
+        @Test
+        func `reset after stop reads zero until the next start`() {
+            Linux.Memory.Allocation.Statistics.startTracking()
+            unsafe free(malloc(8))
+            _ = Linux.Memory.Allocation.Statistics.stopTracking()
+            Linux.Memory.Allocation.Statistics.resetTracking()
+            unsafe free(malloc(8))
+            let statistics = Linux.Memory.Allocation.Statistics.capture()
+            #expect(statistics == .init())
+            Linux.Memory.Allocation.Statistics.startTracking()
+        }
+    }
+
+#endif

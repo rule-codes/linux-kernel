@@ -26,7 +26,7 @@ extension Linux.Memory.Allocation.Count {
     /// The calling thread's count since it started.
     public static func capture() -> Self {
         #if os(Linux)
-            Self(calls: Cardinal(tracking_allocation_calls()))
+            Self(calls: Cardinal(unsafe tracking_thread_counters().pointee.calls))
         #else
             Self()
         #endif

@@ -27,12 +27,8 @@ extension Linux.Memory.Allocation.Statistics {
 
     public static func capture() -> Self {
         #if os(Linux)
-            let stats = tracking_current()
-            return Self(
-                allocations: Cardinal(UInt(stats.allocations)),
-                deallocations: Cardinal(UInt(stats.deallocations)),
-                bytesAllocated: Cardinal(UInt(stats.bytes_allocated))
-            )
+            let counters = unsafe tracking_thread_counters().pointee
+            return counters.stopped != 0 ? Self(counters.stop) : Self(counters.counted, since: counters.start)
         #else
             return Self()
         #endif
@@ -40,18 +36,20 @@ extension Linux.Memory.Allocation.Statistics {
 
     public static func startTracking() {
         #if os(Linux)
-            tracking_start()
+            let counters = unsafe tracking_thread_counters()
+            unsafe counters.pointee.start = counters.pointee.counted
+            unsafe counters.pointee.stopped = 0
         #endif
     }
 
     public static func stopTracking() -> Self {
         #if os(Linux)
-            let stats = tracking_stop()
-            return Self(
-                allocations: Cardinal(UInt(stats.allocations)),
-                deallocations: Cardinal(UInt(stats.deallocations)),
-                bytesAllocated: Cardinal(UInt(stats.bytes_allocated))
-            )
+            let counters = unsafe tracking_thread_counters()
+            if unsafe counters.pointee.stopped == 0 {
+                unsafe counters.pointee.stop = Self.difference(counters.pointee.counted, since: counters.pointee.start)
+                unsafe counters.pointee.stopped = 1
+            }
+            return Self(unsafe counters.pointee.stop)
         #else
             return Self()
         #endif
@@ -59,7 +57,37 @@ extension Linux.Memory.Allocation.Statistics {
 
     public static func resetTracking() {
         #if os(Linux)
-            tracking_reset()
+            let counters = unsafe tracking_thread_counters()
+            if unsafe counters.pointee.stopped == 0 {
+                unsafe counters.pointee.start = counters.pointee.counted
+            } else {
+                unsafe counters.pointee.stop = tracking_statistics()
+            }
         #endif
     }
 }
+
+#if os(Linux)
+    extension Linux.Memory.Allocation.Statistics {
+        init(_ statistics: tracking_statistics) {
+            self.init(
+                allocations: Cardinal(UInt(statistics.allocations)),
+                deallocations: Cardinal(UInt(statistics.deallocations)),
+                bytesAllocated: Cardinal(UInt(statistics.bytes_allocated))
+            )
+        }
+
+        init(_ counted: tracking_statistics, since start: tracking_statistics) {
+            self.init(Self.difference(counted, since: start))
+        }
+
+        /// What was counted after `start`. The counters only grow, so `counted` is never below `start`.
+        static func difference(_ counted: tracking_statistics, since start: tracking_statistics) -> tracking_statistics {
+            tracking_statistics(
+                allocations: counted.allocations &- start.allocations,
+                deallocations: counted.deallocations &- start.deallocations,
+                bytes_allocated: counted.bytes_allocated &- start.bytes_allocated
+            )
+        }
+    }
+#endif

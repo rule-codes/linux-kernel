@@ -2,13 +2,11 @@
 #include "include/allocation_tracking.h"
 #include <dlfcn.h>
 #include <pthread.h>
-#include <stdio.h>
-#include <string.h>
 
-static __thread int tracking_enabled = 1;
-static __thread AllocationStats stats = {0};
-// Every allocation call of the thread, of any entry point, counted always: what `tracking_allocation_calls` reads.
-static __thread uint64_t allocation_calls = 0;
+// Why this part is C is among the package README's laws. Here the counters are only added to; Linux Kernel Memory
+// Standard reads them.
+
+static __thread tracking_counters counters;
 
 static void* (*real_malloc)(size_t) = NULL;
 static void* (*real_calloc)(size_t, size_t) = NULL;
@@ -34,21 +32,18 @@ static void init_hooks(void) {
     resolving = 0;
 }
 
-static int is_bootstrap(void* ptr) {
-    return (char*)ptr >= bootstrap && (char*)ptr < bootstrap + sizeof(bootstrap);
+tracking_counters* _Nonnull tracking_thread_counters(void) {
+    return &counters;
 }
 
 void* malloc(size_t size) {
     pthread_once(&init_once, init_hooks);
-
     void* ptr = real_malloc(size);
-
-    if (ptr != NULL) allocation_calls++;
-    if (tracking_enabled && ptr != NULL) {
-        stats.allocations++;
-        stats.bytes_allocated += size;
+    if (ptr != NULL) {
+        counters.calls++;
+        counters.counted.allocations++;
+        counters.counted.bytes_allocated += size;
     }
-
     return ptr;
 }
 
@@ -62,60 +57,34 @@ void* calloc(size_t count, size_t size) {
     }
     pthread_once(&init_once, init_hooks);
     void* ptr = real_calloc(count, size);
-    if (ptr != NULL) allocation_calls++;
+    if (ptr != NULL) counters.calls++;
     return ptr;
 }
 
 void* realloc(void* old, size_t size) {
     pthread_once(&init_once, init_hooks);
     void* ptr = real_realloc(old, size);
-    if (ptr != NULL) allocation_calls++;
+    if (ptr != NULL) counters.calls++;
     return ptr;
 }
 
 int posix_memalign(void** out, size_t alignment, size_t size) {
     pthread_once(&init_once, init_hooks);
     int result = real_posix_memalign(out, alignment, size);
-    if (result == 0) allocation_calls++;
+    if (result == 0) counters.calls++;
     return result;
 }
 
 void* aligned_alloc(size_t alignment, size_t size) {
     pthread_once(&init_once, init_hooks);
     void* ptr = real_aligned_alloc(alignment, size);
-    if (ptr != NULL) allocation_calls++;
+    if (ptr != NULL) counters.calls++;
     return ptr;
 }
 
 void free(void* ptr) {
-    if (is_bootstrap(ptr)) return;
+    if ((char*)ptr >= bootstrap && (char*)ptr < bootstrap + sizeof(bootstrap)) return;
     pthread_once(&init_once, init_hooks);
-
-    if (tracking_enabled && ptr != NULL) {
-        stats.deallocations++;
-    }
-
+    if (ptr != NULL) counters.counted.deallocations++;
     real_free(ptr);
-}
-
-void tracking_start(void) {
-    memset(&stats, 0, sizeof(stats));
-    tracking_enabled = 1;
-}
-
-AllocationStats tracking_stop(void) {
-    tracking_enabled = 0;
-    return stats;
-}
-
-AllocationStats tracking_current(void) {
-    return stats;
-}
-
-void tracking_reset(void) {
-    memset(&stats, 0, sizeof(stats));
-}
-
-uint64_t tracking_allocation_calls(void) {
-    return allocation_calls;
 }
