@@ -42,7 +42,7 @@
                     let u8Ptr = unsafe UnsafeRawPointer(errorCStr).assumingMemoryBound(to: UInt8.self)
                     let view = unsafe String::String.Borrowed(
                         u8Ptr,
-                        count: String::String.length(of: u8Ptr)
+                        count: String::String.count(of: u8Ptr)
                     )
                     throw .symbol(unsafe Loader.Message(copying: view))
                 }
