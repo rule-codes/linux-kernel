@@ -4,6 +4,7 @@
     public import ISO_9945_Kernel_Time
     @_spi(Syscall) public import ISO_9945
     import Error
+    internal import Time
 
     #if canImport(Glibc)
         internal import Glibc
@@ -53,7 +54,7 @@
 
         public func poll(
             events: inout [Event],
-            timeout: Duration?
+            timeout: Swift.Duration?
         ) throws(Error) -> Cardinal {
             Cardinal(UInt(try Self.wait(self, events: &events, timeout: timeout)))
         }
@@ -140,9 +141,9 @@
         package static func wait(
             _ epoll: borrowing Linux.Kernel.Event.Poll,
             events: inout [Event],
-            timeout: Duration?
+            timeout: Swift.Duration?
         ) throws(Linux.Kernel.Event.Poll.Error) -> Int {
-            let ms = ISO.`9945`.Kernel.Time.milliseconds(from: timeout)
+            let ms = Time::Time.Instant.milliseconds(from: timeout)
             return try wait(epoll, events: &events, timeout: ms)
         }
     }

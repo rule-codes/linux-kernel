@@ -9,11 +9,11 @@
 
             public var cpu: CPU.Logical.ID
 
-            public var idle: Duration
+            public var idle: Swift.Duration
 
             public init(
                 cpu: CPU.Logical.ID = CPU.Logical.ID(_unchecked: .zero),
-                idle: Duration = .zero
+                idle: Swift.Duration = .zero
             ) {
                 self.cpu = cpu
                 self.idle = idle
