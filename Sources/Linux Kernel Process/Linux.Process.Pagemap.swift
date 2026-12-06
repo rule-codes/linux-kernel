@@ -19,19 +19,19 @@
 
     extension Linux.Process.Pagemap {
 
-        /// The runs of guard pages in `range`, in address order.
+        /// Appends the runs of guard pages in `range` to `runs`, in address order.
         ///
         /// A guard page installed with `madvise(MADV_GUARD_INSTALL)` stays inside its mapping, so
         /// `/proc/<pid>/maps` does not show it. A kernel older than 6.14 marks no page, and a range
         /// whose entries cannot be read gives no runs.
         package borrowing func guards(
             in range: Range<UInt>,
-            page: UInt
-        ) throws(Linux.Process.Error) -> [Range<UInt>] {
+            page: UInt,
+            into runs: inout [Range<UInt>]
+        ) throws(Linux.Process.Error) {
             /// The bit of an entry that marks a guard region installed with
             /// `madvise(MADV_GUARD_INSTALL)`, Linux 6.14 and later.
             let marked: UInt64 = 1 << 58
-            var runs: [Range<UInt>] = []
             var start: UInt? = nil
             var address = range.lowerBound
             let capacity = 4096
@@ -73,7 +73,6 @@
             if let first = start {
                 runs.append(first..<address)
             }
-            return runs
         }
     }
 

@@ -23,23 +23,24 @@ extension Linux.Process.Mapping.Permissions {
 
     /// Parses the four characters of the field, such as `rw-p`.
     public init?(_ text: some StringProtocol) {
-        let bytes = Array(text.utf8)
-        guard bytes.count == 4 else { return nil }
-
         func flag(_ byte: UInt8, _ set: Unicode.Scalar) -> Bool? {
             if byte == UInt8(ascii: set) { return true }
             if byte == UInt8(ascii: "-") { return false }
             return nil
         }
 
+        var bytes = text.utf8.makeIterator()
         guard
-            let read = flag(bytes[0], "r"),
-            let write = flag(bytes[1], "w"),
-            let execute = flag(bytes[2], "x")
+            let first = bytes.next(), let second = bytes.next(),
+            let third = bytes.next(), let fourth = bytes.next(),
+            bytes.next() == nil,
+            let read = flag(first, "r"),
+            let write = flag(second, "w"),
+            let execute = flag(third, "x")
         else { return nil }
 
         let isShared: Bool
-        switch bytes[3] {
+        switch fourth {
         case UInt8(ascii: "s"): isShared = true
         case UInt8(ascii: "p"): isShared = false
         default: return nil

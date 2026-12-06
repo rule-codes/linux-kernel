@@ -310,7 +310,8 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
 
             let start = UInt(bitPattern: base)
             let pagemap = try Linux.Process.Pagemap(of: .current)
-            let guards = try pagemap.guards(in: start..<(start + size), page: page)
+            var guards: [Range<UInt>] = []
+            try pagemap.guards(in: start..<(start + size), page: page, into: &guards)
             // A kernel before 6.14 installs the guard but does not mark it in pagemap.
             guard !guards.isEmpty else { return }
             #expect(guards == [(start + 2 * page)..<(start + 4 * page)])

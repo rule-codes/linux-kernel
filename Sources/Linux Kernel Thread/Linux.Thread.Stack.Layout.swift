@@ -89,6 +89,7 @@ extension Linux.Thread.Stack.Layout {
         }
 
         var candidates: [Linux.Process.Mapping] = []
+        candidates.reserveCapacity(bounds.count)
         var index = memory.startIndex
         for (position, bound) in bounds.enumerated() {
             let start = bound.upperBound
@@ -126,10 +127,13 @@ extension Linux.Thread.Stack.Layout {
             let page = Memory.Page.size
             let pagemap = try Linux.Process.Pagemap(of: process)
 
+            let memory = map.mappings.filter {
+                $0.permissions.read && $0.permissions.write && $0.isAnonymous
+            }
             var guards: [Range<UInt>] = []
-            for mapping in map.mappings
-            where mapping.permissions.read && mapping.permissions.write && mapping.isAnonymous {
-                guards += try pagemap.guards(in: mapping.range, page: page.underlying.rawValue)
+            guards.reserveCapacity(memory.count)
+            for mapping in memory {
+                try pagemap.guards(in: mapping.range, page: page.underlying.rawValue, into: &guards)
             }
             self.init(map, guards: guards, page: page)
         }

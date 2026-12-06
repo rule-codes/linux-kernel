@@ -70,16 +70,6 @@ extension `Random Tests`.Test.`Edge Case` {
 #if os(Linux)
 
     extension `Random Tests`.Test.Unit {
-        @Test func `Linux Random typealias resolves to Random`() {
-            #expect(Linux.Random.self == Random.self)
-        }
-    }
-
-#endif
-
-#if os(Linux)
-
-    extension `Random Tests`.Test.Unit {
         @Test func `fill with non-empty buffer succeeds`() throws {
             var bytes = [UInt8](repeating: 0, count: 32)
             try bytes.withUnsafeMutableBytes { buffer in

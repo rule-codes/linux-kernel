@@ -20,8 +20,10 @@ extension Linux.Process.Map {
     ///
     /// - Throws: `.malformed(line:)` for the first line that is not a mapping. Empty lines are skipped.
     public init(parsing text: some StringProtocol) throws(Linux.Process.Error) {
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
         var mappings: [Linux.Process.Mapping] = []
-        for (offset, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+        mappings.reserveCapacity(lines.count)
+        for (offset, line) in lines.enumerated() {
             if line.isEmpty { continue }
             guard let mapping = Linux.Process.Mapping(line) else {
                 throw .malformed(line: offset + 1)
@@ -42,8 +44,10 @@ extension Linux.Process.Map {
         public init(of process: ISO.`9945`.Kernel.Process.ID) throws(Linux.Process.Error) {
             let descriptor = try Linux.Process.open("/proc/\(process.rawValue)/maps")
 
+            let size = 1 << 16
             var bytes: [UInt8] = []
-            let chunk = UnsafeMutableRawBufferPointer.allocate(byteCount: 1 << 16, alignment: 8)
+            bytes.reserveCapacity(size)
+            let chunk = UnsafeMutableRawBufferPointer.allocate(byteCount: size, alignment: 8)
             defer { unsafe chunk.deallocate() }
             while true {
                 let count: Int
