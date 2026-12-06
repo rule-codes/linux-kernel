@@ -15,11 +15,14 @@ let package = Package(
         .library(name: "Linux Kernel", targets: ["Linux Kernel"]),
         .library(name: "Linux Kernel Loader", targets: ["Linux Kernel Loader"]),
         .library(name: "Linux Kernel Memory Standard", targets: ["Linux Kernel Memory Standard"]),
+        .library(name: "Linux Kernel Process", targets: ["Linux Kernel Process"]),
+        .library(name: "Linux Kernel Thread", targets: ["Linux Kernel Thread"]),
     ],
     traits: [
         .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym)")
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/linux", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/pair",
@@ -72,9 +75,11 @@ let package = Package(
         .target(
             name: "Linux Kernel",
             dependencies: [
+                .product(name: "Linux", package: "linux"),
                 .product(name: "Time", package: "time"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Environment", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Memory", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
@@ -109,6 +114,32 @@ let package = Package(
                 .product(name: "ISO 9945 Loader", package: "iso-9945"),
             ]
         ),
+        .target(
+            name: "Linux Kernel Process",
+            dependencies: [
+                .target(name: "Linux Kernel"),
+                .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
+                .product(name: "Error", package: "error"),
+            ]
+        ),
+        .target(
+            name: "Linux Kernel Thread",
+            dependencies: [
+                .target(name: "Linux Kernel Process"),
+                .target(name: "Linux Kernel"),
+                .product(name: "ISO 9945 Kernel Thread", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel System", package: "iso-9945"),
+                .product(name: "Error", package: "error"),
+            ]
+        ),
+        .executableTarget(
+            name: "linux-thread-stack-fixture",
+            dependencies: [
+                .target(name: "Linux Kernel Thread")
+            ],
+            path: "Tests/Fixture"
+        ),
         .target(name: "Linux Kernel Shims"),
         .target(
             name: "Linux Kernel Reference Shims",
@@ -135,11 +166,30 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "Linux Kernel Process Tests",
+            dependencies: [
+                .target(name: "Linux Kernel Process"),
+                .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
+            ]
+        ),
+        .testTarget(
+            name: "Linux Kernel Thread Tests",
+            dependencies: [
+                .target(name: "linux-thread-stack-fixture"),
+                .target(name: "Linux Kernel Thread"),
+                .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
+            ]
+        ),
+        .testTarget(
             name: "Linux Kernel Tests",
             dependencies: [
                 .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Reference Shims", condition: .when(platforms: [.linux])),
+                .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
+                .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
                 .product(name: "Error", package: "error"),
+                .product(name: "Random", package: "random"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "ISO 9945 Kernel System", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Socket", package: "iso-9945"),

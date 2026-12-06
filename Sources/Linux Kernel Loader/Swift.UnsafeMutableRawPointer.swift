@@ -8,7 +8,7 @@
             /// The pointer `dlopen` returned for a library handle, as `dlsym` takes it.
             @unsafe
             internal init(_ handle: Loader.Library.Handle) {
-                self = unsafe handle.rawValue
+                unsafe self = handle.rawValue
             }
         }
 
