@@ -24,7 +24,7 @@
             _ name: Swift::String,
             _ body: (UnsafePointer<CChar>) throws(E) -> R
         ) throws(E) -> R {
-            let outcome: Result<R, E> = unsafe name.withCString { pointer in
+            let outcome: Result<R, E> = name.withCString { pointer in
                 do throws(E) {
                     return .success(try unsafe body(pointer))
                 } catch {

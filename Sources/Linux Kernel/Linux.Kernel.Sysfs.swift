@@ -23,7 +23,7 @@
 
             var buffer = InlineArray<4096, CChar>(repeating: 0)
             var span = buffer.mutableSpan
-            let read: Swift::String? = unsafe span.withUnsafeMutableBufferPointer { pointer in
+            let read: Swift::String? = span.withUnsafeMutableBufferPointer { pointer in
                 guard let base = pointer.baseAddress, unsafe fgets(base, Int32(pointer.count), file) != nil else {
                     return nil
                 }
