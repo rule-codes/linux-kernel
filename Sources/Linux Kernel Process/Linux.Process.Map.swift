@@ -52,7 +52,7 @@ extension Linux.Process.Map {
             while true {
                 let count: Int
                 do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                    count = try unsafe ISO.`9945`.Kernel.IO.Read.read(descriptor, into: chunk)
+                    count = Int(bitPattern: try unsafe ISO.`9945`.Kernel.IO.Read.read(descriptor, into: chunk))
                 } catch  where error.code.isInterrupted {
                     continue
                 } catch {

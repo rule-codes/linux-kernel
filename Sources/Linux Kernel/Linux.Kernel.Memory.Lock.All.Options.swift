@@ -1,10 +1,9 @@
 #if os(Linux)
 
-    public import ISO_9945
+    import ISO_9945
     import Error
-    import Memory
+    public import Memory
     import Path
-    public import ISO_9945_Kernel_Memory
 
     #if canImport(Glibc)
         internal import Glibc
