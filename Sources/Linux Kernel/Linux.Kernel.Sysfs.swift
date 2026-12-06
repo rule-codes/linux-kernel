@@ -21,15 +21,17 @@
             }
             defer { unsafe fclose(file) }
 
-            var buffer = [CChar](repeating: 0, count: 4096)
-            guard unsafe fgets(&buffer, Int32(buffer.count), file) != nil else {
+            var buffer = InlineArray<4096, CChar>(repeating: 0)
+            var span = buffer.mutableSpan
+            let read: Swift::String? = unsafe span.withUnsafeMutableBufferPointer { pointer in
+                guard let base = pointer.baseAddress, unsafe fgets(base, Int32(pointer.count), file) != nil else {
+                    return nil
+                }
+                return unsafe Swift::String(cString: base)
+            }
+            guard var content = read else {
                 return nil
             }
-
-            var content = Swift::String(
-                decoding: buffer.prefix { $0 != 0 }.map(UTF8.CodeUnit.init(bitPattern:)),
-                as: UTF8.self
-            )
             while content.last?.isWhitespace == true { content.removeLast() }
             while content.first?.isWhitespace == true { content.removeFirst() }
             return content
@@ -50,9 +52,7 @@
             for part in string.split(separator: ",") {
                 let range = part.split(separator: "-")
                 if range.count == 2, let start = Int(range[0]), let end = Int(range[1]), start <= end {
-                    (start...end).forEach { value in
-                        values.insert(value)
-                    }
+                    values.formUnion(start...end)
                 } else if let single = Int(part) {
                     values.insert(single)
                 }

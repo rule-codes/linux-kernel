@@ -99,9 +99,9 @@
                 .getEvents, .sqWakeup, .sqWait, .extArg, .registeredRing,
             ]
 
-            (0..<flags.count).forEach { i in
-                ((i + 1)..<flags.count).forEach { j in
-                    #expect(flags[i] != flags[j])
+            for (offset, first) in flags.enumerated() {
+                for second in flags.dropFirst(offset + 1) {
+                    #expect(first != second)
                 }
             }
         }

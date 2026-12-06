@@ -111,9 +111,10 @@
             )
             var ring = try Kernel.IO.Uring(descriptor: consume fd, params: params)
 
-            let count = 4
-            (0..<count).forEach { i in
-                let data = Kernel.IO.Uring.Operation.Data(_unchecked: UInt64(0x100 + i))
+            let tags: [UInt64] = [0x100, 0x101, 0x102, 0x103]
+            let count = tags.count
+            for tag in tags {
+                let data = Kernel.IO.Uring.Operation.Data(_unchecked: tag)
                 ring.next.entry.nop(data: data)
                 ring.advance()
             }
@@ -135,7 +136,7 @@
                 #expect(cqe.isSuccess)
             }
             #expect(drained.underlying.rawValue == UInt(count))
-            #expect(received == [0x100, 0x101, 0x102, 0x103])
+            #expect(received == Set(tags))
         }
 
         @Test

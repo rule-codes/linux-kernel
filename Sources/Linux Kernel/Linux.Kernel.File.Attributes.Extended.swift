@@ -24,16 +24,14 @@
             _ name: Swift::String,
             _ body: (UnsafePointer<CChar>) throws(E) -> R
         ) throws(E) -> R {
-            var utf8 = Array(name.utf8)
-            utf8.append(0)
-            return try utf8.withUnsafeBufferPointer { buffer throws(E) in
-                guard let base = buffer.baseAddress else {
-                    preconditionFailure("A null-terminated array has a base address")
+            let outcome: Result<R, E> = unsafe name.withCString { pointer in
+                do throws(E) {
+                    return .success(try unsafe body(pointer))
+                } catch {
+                    return .failure(error)
                 }
-                return try unsafe body(
-                    UnsafeRawPointer(base).assumingMemoryBound(to: CChar.self)
-                )
             }
+            return try outcome.get()
         }
 
         @unsafe

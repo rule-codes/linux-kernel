@@ -55,9 +55,9 @@
                 Kernel.IO.Uring.Mmap.Offset.sqes,
             ]
 
-            (0..<offsets.count).forEach { i in
-                ((i + 1)..<offsets.count).forEach { j in
-                    #expect(offsets[i] != offsets[j])
+            for (offset, first) in offsets.enumerated() {
+                for second in offsets.dropFirst(offset + 1) {
+                    #expect(first != second)
                 }
             }
         }

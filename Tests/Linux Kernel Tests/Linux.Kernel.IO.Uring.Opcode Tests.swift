@@ -206,9 +206,9 @@
                 Kernel.IO.Uring.Fixed.install,
             ]
 
-            (0..<opcodes.count).forEach { i in
-                ((i + 1)..<opcodes.count).forEach { j in
-                    #expect(opcodes[i] != opcodes[j])
+            for (offset, first) in opcodes.enumerated() {
+                for second in opcodes.dropFirst(offset + 1) {
+                    #expect(first != second)
                 }
             }
         }

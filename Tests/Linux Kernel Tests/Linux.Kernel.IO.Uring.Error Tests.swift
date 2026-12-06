@@ -139,9 +139,9 @@
                 .interrupted,
             ]
 
-            (0..<cases.count).forEach { i in
-                ((i + 1)..<cases.count).forEach { j in
-                    #expect(cases[i] != cases[j])
+            for (offset, first) in cases.enumerated() {
+                for second in cases.dropFirst(offset + 1) {
+                    #expect(first != second)
                 }
             }
         }

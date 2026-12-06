@@ -130,8 +130,8 @@
                     return .failure(.wait(code))
                 }
 
-                (0..<Int(result)).forEach { i in
-                    events[i] = unsafe Event(unsafe buffer[i])
+                for index in events.indices.prefix(Int(result)) {
+                    events[index] = unsafe Event(unsafe buffer[index])
                 }
                 return .success(Int(result))
             }
