@@ -27,7 +27,7 @@
         package borrowing func read(
             at address: UInt,
             into buffer: UnsafeMutableRawBufferPointer
-        ) throws(Linux.Process.Error) -> Int {
+        ) throws(Linux.Process.Error) -> Cardinal {
             while true {
                 do throws(ISO.`9945`.Kernel.IO.Read.Error) {
                     return try unsafe ISO.`9945`.Kernel.IO.Read.pread(

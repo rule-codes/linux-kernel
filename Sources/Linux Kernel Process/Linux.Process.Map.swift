@@ -78,8 +78,8 @@ extension Linux.Process.Map {
                     try ISO.`9945`.Kernel.File.Open.open(
                         path: path,
                         mode: .read,
-                        options: [.execClose],
-                        permissions: .standard
+                        permissions: .standard,
+                        options: [.execClose]
                     )
                 }
             } catch {

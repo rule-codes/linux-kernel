@@ -74,9 +74,11 @@ extension Linux.Thread.Stack {
             let top = range.upperBound
             while address < top {
                 let wanted = Int(min(UInt(buffer.count), top - address))
-                let count = try unsafe memory.read(
-                    at: address,
-                    into: UnsafeMutableRawBufferPointer(rebasing: buffer[..<wanted])
+                let count = Int(
+                    clamping: try unsafe memory.read(
+                        at: address,
+                        into: UnsafeMutableRawBufferPointer(rebasing: buffer[..<wanted])
+                    )
                 )
                 guard count > 0 else {
                     address = (address / page + 1) * page
