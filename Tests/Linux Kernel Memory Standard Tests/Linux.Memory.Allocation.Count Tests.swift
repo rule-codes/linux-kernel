@@ -15,8 +15,10 @@
         }
     }
 
-    @inline(never)
-    private func keep<T>(_ value: T) -> T { value }
+    /// Hands `value` back through a function the optimizer leaves alone, so a release build cannot see that a block is
+    /// freed unused and remove its allocation.
+    @_optimize(none)
+    func keep<T>(_ value: T) -> T { value }
 
     extension `Linux.Memory.Allocation.Count Tests`.Test.Unit {
         @Test
@@ -28,12 +30,12 @@
         @Test
         func `every allocation entry point is counted, a freed block included`() {
             let count = Linux.Memory.Allocation.Count.measure {
-                unsafe free(malloc(16))
-                unsafe free(calloc(4, 8))
-                unsafe free(realloc(malloc(8), 4096))
+                unsafe free(keep(malloc(16)))
+                unsafe free(keep(calloc(4, 8)))
+                unsafe free(keep(realloc(keep(malloc(8)), 4096)))
                 var aligned: UnsafeMutableRawPointer?
-                if unsafe posix_memalign(&aligned, 64, 128) == 0 { unsafe free(aligned) }
-                unsafe free(aligned_alloc(64, 128))
+                if unsafe posix_memalign(&aligned, 64, 128) == 0 { unsafe free(keep(aligned)) }
+                unsafe free(keep(aligned_alloc(64, 128)))
             }
             #expect(count.calls == 6)
         }

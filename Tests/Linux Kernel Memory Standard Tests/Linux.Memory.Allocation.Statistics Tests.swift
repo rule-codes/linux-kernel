@@ -19,7 +19,7 @@
         @Test
         func `start counts malloc and free from zero, with the sizes requested`() {
             Linux.Memory.Allocation.Statistics.startTracking()
-            unsafe free(malloc(100))
+            unsafe free(keep(malloc(100)))
             let statistics = Linux.Memory.Allocation.Statistics.stopTracking()
             #expect(statistics.allocations == 1)
             #expect(statistics.deallocations == 1)
@@ -30,7 +30,7 @@
         func `nothing is counted after stop`() {
             Linux.Memory.Allocation.Statistics.startTracking()
             let stopped = Linux.Memory.Allocation.Statistics.stopTracking()
-            unsafe free(malloc(32))
+            unsafe free(keep(malloc(32)))
             let statistics = Linux.Memory.Allocation.Statistics.capture()
             #expect(statistics == stopped)
             Linux.Memory.Allocation.Statistics.startTracking()
@@ -38,7 +38,7 @@
 
         @Test
         func `reset sets the statistics to zero`() {
-            unsafe free(malloc(8))
+            unsafe free(keep(malloc(8)))
             Linux.Memory.Allocation.Statistics.resetTracking()
             let statistics = Linux.Memory.Allocation.Statistics.capture()
             #expect(statistics == .init())
@@ -47,10 +47,10 @@
         @Test
         func `reset after stop reads zero until the next start`() {
             Linux.Memory.Allocation.Statistics.startTracking()
-            unsafe free(malloc(8))
+            unsafe free(keep(malloc(8)))
             _ = Linux.Memory.Allocation.Statistics.stopTracking()
             Linux.Memory.Allocation.Statistics.resetTracking()
-            unsafe free(malloc(8))
+            unsafe free(keep(malloc(8)))
             let statistics = Linux.Memory.Allocation.Statistics.capture()
             #expect(statistics == .init())
             Linux.Memory.Allocation.Statistics.startTracking()
