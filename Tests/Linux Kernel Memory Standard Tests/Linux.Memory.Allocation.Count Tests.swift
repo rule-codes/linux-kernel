@@ -15,10 +15,13 @@
         }
     }
 
-    /// Hands `value` back through a function the optimizer leaves alone, so a release build cannot see that a block is
-    /// freed unused and remove its allocation.
+    @inline(never)
+    private func keep<T>(_ value: T) -> T { value }
+
+    /// Hands `block` back through a function the optimizer leaves alone, so a release build cannot see that a block is
+    /// freed unused and remove its allocation. It is not generic, so calling it allocates no type metadata.
     @_optimize(none)
-    func keep<T>(_ value: T) -> T { value }
+    func keep(_ block: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? { unsafe block }
 
     extension `Linux.Memory.Allocation.Count Tests`.Test.Unit {
         @Test
