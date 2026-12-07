@@ -4,6 +4,7 @@
     import Glibc
     import Linux_Kernel
     import Linux_Kernel_Memory_Standard
+    import Synchronization
     import Testing
 
     enum `Linux.Memory.Allocation.Count Tests` {}
@@ -18,10 +19,16 @@
     @inline(never)
     private func keep<T>(_ value: T) -> T { value }
 
-    /// Hands `block` back through a function the optimizer leaves alone, so a release build cannot see that a block is
-    /// freed unused and remove its allocation. It is not generic, so calling it allocates no type metadata.
-    @_optimize(none)
-    func keep(_ block: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? { unsafe block }
+    /// The address of the last block `keep` was given.
+    let kept = Atomic<Int>(0)
+
+    /// Hands `block` back after storing its address, so a release build cannot see that a block is freed unused and
+    /// remove its allocation. It is not generic, so calling it allocates no type metadata.
+    @inline(never)
+    func keep(_ block: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
+        kept.store(Int(bitPattern: block), ordering: .relaxed)
+        return unsafe block
+    }
 
     extension `Linux.Memory.Allocation.Count Tests`.Test.Unit {
         @Test

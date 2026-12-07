@@ -44,11 +44,13 @@
                 let offset = ISO.`9945`.Kernel.File.Offset(Int64(bitPattern: UInt64(address / page) * 8))
                 let count: Int
                 do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                    count = Int(clamping: try unsafe ISO.`9945`.Kernel.IO.Read.pread(
-                        descriptor,
-                        into: UnsafeMutableRawBufferPointer(rebasing: entries[..<(wanted * 8)]),
-                        at: offset
-                    ))
+                    count = Int(
+                        clamping: try unsafe ISO.`9945`.Kernel.IO.Read.pread(
+                            descriptor,
+                            into: UnsafeMutableRawBufferPointer(rebasing: entries[..<(wanted * 8)]),
+                            at: offset
+                        )
+                    )
                 } catch  where error.code.isInterrupted {
                     continue
                 } catch  where error.code == .EIO || error.code == .EFAULT || error.code == .EINVAL {
