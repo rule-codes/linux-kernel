@@ -11,4 +11,4 @@ homepage: "https://rule.codes"
 readme:
   family: E
 platforms: apple,linux
-layer: standards
+class: standard
