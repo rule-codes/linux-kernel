@@ -5,6 +5,7 @@
     import Error
     import Memory
     import Path
+    public import String
 
     #if canImport(Glibc)
         internal import Glibc
@@ -16,12 +17,14 @@
 
     extension Linux.Kernel.File {
 
-        public enum Rename: Sendable {}
+        @frozen public enum Rename: Sendable {}
     }
 
     extension Linux.Kernel.File.Rename {
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: the pointer is the system call's own argument; the Path.Borrowed forms in this file give the safe call.
         public static func renameat2(
             oldDirFD: Int32,
             oldPath: UnsafePointer<CChar>,
@@ -60,6 +63,8 @@
         }
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: the pointer is the system call's own argument; the Path.Borrowed forms in this file give the safe call.
         public static func noClobber(
             from oldPath: UnsafePointer<CChar>,
             to newPath: UnsafePointer<CChar>
@@ -88,6 +93,8 @@
         }
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: the pointer is the system call's own argument; the Path.Borrowed forms in this file give the safe call.
         public static func exchange(
             _ path1: UnsafePointer<CChar>,
             _ path2: UnsafePointer<CChar>

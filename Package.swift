@@ -75,6 +75,7 @@ let package = Package(
         .target(
             name: "Linux Kernel",
             dependencies: [
+                .product(name: "String", package: "string"),
                 .product(name: "Linux", package: "linux"),
                 .product(name: "Time", package: "time"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),

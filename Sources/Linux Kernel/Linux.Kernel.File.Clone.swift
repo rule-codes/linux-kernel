@@ -1,5 +1,5 @@
 extension Linux.Kernel.File {
-    public enum Clone: Sendable {}
+    @frozen public enum Clone: Sendable {}
 }
 
 #if os(Linux)
@@ -8,6 +8,7 @@ extension Linux.Kernel.File {
     import ISO_9945_Kernel_File
     import Error
     import Path
+    public import String
 
     #if canImport(Glibc)
         internal import Glibc

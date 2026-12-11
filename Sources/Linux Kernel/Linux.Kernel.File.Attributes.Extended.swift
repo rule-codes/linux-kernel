@@ -3,6 +3,7 @@
     @_spi(Syscall) public import ISO_9945
     import ISO_9945_Kernel_File
     public import Path
+    public import String
     import Error
 
     #if canImport(Glibc)
@@ -14,7 +15,7 @@
 
     extension Linux.Kernel.File.Attributes {
 
-        public enum Extended {}
+        @frozen public enum Extended {}
     }
 
     extension Linux.Kernel.File.Attributes.Extended {
@@ -101,6 +102,8 @@
             }
         }
 
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: the pointer is the system call's own argument; the Path.Borrowed forms in this file give the safe call.
         public static func set(
             name: Swift::String,
             value: UnsafeRawBufferPointer,
@@ -160,6 +163,8 @@
         }
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: the pointer is the system call's own argument; the Path.Borrowed forms in this file give the safe call.
         public static func set(
             name: Swift::String,
             value: UnsafeRawBufferPointer,
