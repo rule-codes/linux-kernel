@@ -7,7 +7,7 @@
 
     extension Linux.Kernel.IO.Uring {
 
-        public enum Target: ~Copyable, ~Escapable {
+        @frozen public enum Target: ~Copyable, ~Escapable {
 
             case descriptor(Int32)
 

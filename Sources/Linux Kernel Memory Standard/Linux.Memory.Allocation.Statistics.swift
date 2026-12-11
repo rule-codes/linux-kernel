@@ -7,7 +7,7 @@ public import Linux_Kernel
 
 extension Linux.Memory.Allocation {
 
-    public struct Statistics: Sendable, Equatable {
+    @frozen public struct Statistics: Sendable, Equatable {
 
         public let allocations: Cardinal
 
@@ -81,7 +81,6 @@ extension Linux.Memory.Allocation.Statistics {
             self.init(Self.difference(counted, since: start))
         }
 
-        /// What was counted after `start`. The counters only grow, so `counted` is never below `start`.
         static func difference(_ counted: tracking_statistics, since start: tracking_statistics) -> tracking_statistics {
             tracking_statistics(
                 allocations: counted.allocations &- start.allocations,

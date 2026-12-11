@@ -15,6 +15,8 @@
 
     extension Linux.Kernel.IO.Uring.Completion.Queue {
 
+        // swift-linter:disable:next unfrozen public type
+        // REASON: Its stored C value comes from an internal import, which a frozen struct cannot name.
         public struct Entry: Sendable {
 
             internal let cValue: io_uring_cqe

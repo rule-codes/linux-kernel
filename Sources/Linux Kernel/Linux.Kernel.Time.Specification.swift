@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.Time {
 
-        public struct Specification: Sendable, Equatable, Hashable {
+        @frozen public struct Specification: Sendable, Equatable, Hashable {
 
             public var seconds: Int64
 

@@ -2,5 +2,5 @@ public import Linux_Kernel
 
 extension Linux.Memory {
 
-    public enum Allocation: Sendable {}
+    @frozen public enum Allocation: Sendable {}
 }

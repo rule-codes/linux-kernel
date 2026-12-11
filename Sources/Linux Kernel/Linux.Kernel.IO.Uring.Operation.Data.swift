@@ -9,16 +9,22 @@
     extension Linux.Kernel.IO.Uring.Operation.Data {
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The kernel interface takes the caller's memory as a pointer, so a pointer is the point of the declaration.
         public init(_ pointer: UnsafeRawPointer) {
             self.init(_unchecked: UInt64(UInt(bitPattern: pointer)))
         }
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The kernel interface takes the caller's memory as a pointer, so a pointer is the point of the declaration.
         public init<T>(pointer: UnsafePointer<T>) {
             self.init(_unchecked: UInt64(UInt(bitPattern: pointer)))
         }
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The kernel interface takes the caller's memory as a pointer, so a pointer is the point of the declaration.
         public init<T>(pointer: UnsafeMutablePointer<T>) {
             self.init(_unchecked: UInt64(UInt(bitPattern: pointer)))
         }

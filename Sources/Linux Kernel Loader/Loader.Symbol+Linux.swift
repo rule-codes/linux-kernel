@@ -30,6 +30,8 @@
         extension Loader.Symbol {
 
             @unsafe
+            // swift-linter:disable:next unsafe pointer in public signature
+            // REASON: A resolved symbol is an address in a loaded library, so a pointer is the point of the declaration.
             public static func lookup(
                 name: UnsafePointer<CChar>,
                 in scope: Scope

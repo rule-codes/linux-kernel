@@ -1,4 +1,4 @@
 extension Linux.Kernel {
 
-    public enum Copy: Sendable {}
+    @frozen public enum Copy: Sendable {}
 }

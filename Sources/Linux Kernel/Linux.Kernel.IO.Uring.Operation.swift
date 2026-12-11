@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO.Uring {
 
-        public enum Operation {}
+        @frozen public enum Operation {}
     }
 
 #endif

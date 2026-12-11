@@ -11,16 +11,22 @@
     extension Linux.Kernel.Event.Poll.Data {
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The epoll data word is an opaque token that carries the caller's pointer, so a pointer is the point of the declaration.
         public init(_ pointer: UnsafeRawPointer) {
             self.init(_unchecked: UInt64(UInt(bitPattern: pointer)))
         }
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The epoll data word is an opaque token that carries the caller's pointer, so a pointer is the point of the declaration.
         public init<T>(pointer: UnsafePointer<T>) {
             self.init(_unchecked: UInt64(UInt(bitPattern: pointer)))
         }
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The epoll data word is an opaque token that carries the caller's pointer, so a pointer is the point of the declaration.
         public init<T>(pointer: UnsafeMutablePointer<T>) {
             self.init(_unchecked: UInt64(UInt(bitPattern: pointer)))
         }

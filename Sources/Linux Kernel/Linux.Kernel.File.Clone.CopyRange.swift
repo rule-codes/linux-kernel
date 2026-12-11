@@ -13,7 +13,7 @@
     internal import Linux_Kernel_Shims
 
     extension Linux.Kernel.File.Clone {
-        public enum CopyRange {
+        @frozen public enum CopyRange {
         }
     }
 

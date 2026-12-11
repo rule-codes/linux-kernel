@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Message {
 
-        public enum Kind: UInt32, Sendable {
+        @frozen public enum Kind: UInt32, Sendable {
 
             case data = 0
 

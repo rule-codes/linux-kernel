@@ -10,7 +10,7 @@
 
     extension Linux.Kernel.Socket {
 
-        public struct `Protocol`: RawRepresentable, Sendable, Equatable, Hashable {
+        @frozen public struct `Protocol`: RawRepresentable, Sendable, Equatable, Hashable {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {

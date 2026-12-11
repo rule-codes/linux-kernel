@@ -1,24 +1,15 @@
 extension Linux.Process {
 
-    /// One line of `/proc/<pid>/maps`, with the fields proc(5) gives it.
-    ///
-    /// `path` is the pathname field as the kernel wrote it, or `nil` when it is blank. A
-    /// pseudo-path such as `[stack]` or `[heap]` and the ` (deleted)` suffix of an unlinked file
-    /// are kept as written: the text cannot tell them from a file of that name.
-    public struct Mapping: Sendable, Hashable {
+    @frozen public struct Mapping: Sendable, Hashable {
 
-        /// The addresses the mapping covers.
         public var range: Range<UInt>
 
         public var permissions: Permissions
 
-        /// The offset into the mapped file.
         public var offset: UInt64
 
-        /// The device of the mapped file.
         public var device: Device
 
-        /// The inode of the mapped file; zero when no file is mapped.
         public var inode: ISO.`9945`.Kernel.Inode
 
         // swift-linter:disable:next raw concept
@@ -47,10 +38,8 @@ extension Linux.Process {
 
 extension Linux.Process.Mapping {
 
-    /// The length of the mapping in bytes.
     public var size: Cardinal { Cardinal(range.upperBound - range.lowerBound) }
 
-    /// Whether no file backs the mapping: the path is blank or an `[anon:<name>]` label.
     public var isAnonymous: Bool {
         guard let path else { return true }
         return path.hasPrefix("[anon:")
@@ -59,10 +48,6 @@ extension Linux.Process.Mapping {
 
 extension Linux.Process.Mapping {
 
-    /// Parses one line of `/proc/<pid>/maps`, without its newline.
-    ///
-    /// The line is `address perms offset dev inode pathname`. The pathname is everything after
-    /// the blanks that follow the inode, so it keeps the spaces it contains.
     public init?(_ line: some StringProtocol) {
         let fields = line.split(separator: " ", maxSplits: 5, omittingEmptySubsequences: true)
         guard fields.count >= 5 else { return nil }

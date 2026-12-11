@@ -19,11 +19,8 @@
     @inline(never)
     private func keep<T>(_ value: T) -> T { value }
 
-    /// The address of the last block `keep` was given.
     let kept = Atomic<Int>(0)
 
-    /// Hands `block` back after storing its address, so a release build cannot see that a block is freed unused and
-    /// remove its allocation. It is not generic, so calling it allocates no type metadata.
     @inline(never)
     func keep(_ block: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
         kept.store(Int(bitPattern: block), ordering: .relaxed)

@@ -4,7 +4,7 @@
 
     extension Linux.Kernel.IO.Uring.Fixed.Install {
 
-        public struct Options: OptionSet, Sendable {
+        @frozen public struct Options: OptionSet, Sendable {
             public let rawValue: UInt32
 
             @inlinable

@@ -1,6 +1,6 @@
 extension Linux.Kernel.File.Clone.Error {
 
-    public enum Operation: Swift::String, Sendable, Equatable {
+    @frozen public enum Operation: Swift::String, Sendable, Equatable {
 
         case statfs
 

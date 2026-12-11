@@ -8,6 +8,8 @@
 
     extension Linux.Kernel.File.Statx {
 
+        // swift-linter:disable:next unfrozen public type
+        // REASON: Its stored C value comes from an internal import, which a frozen struct cannot name.
         public struct Timestamp: Sendable, Equatable {
             internal var cValue: statx_timestamp
 

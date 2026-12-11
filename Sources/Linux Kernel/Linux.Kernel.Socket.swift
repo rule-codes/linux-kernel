@@ -1,4 +1,4 @@
 extension Linux.Kernel {
 
-    public enum Socket: Sendable {}
+    @frozen public enum Socket: Sendable {}
 }

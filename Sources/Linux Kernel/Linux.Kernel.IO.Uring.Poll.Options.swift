@@ -8,7 +8,7 @@
     private let _IORING_POLL_ADD_LEVEL: UInt32 = 1 << 3
 
     extension Linux.Kernel.IO.Uring.Poll {
-        public struct Options: OptionSet, Sendable {
+        @frozen public struct Options: OptionSet, Sendable {
             public let rawValue: UInt32
 
             @inlinable

@@ -1,4 +1,4 @@
 extension Linux.Kernel.Socket {
 
-    public enum Shutdown: Sendable {}
+    @frozen public enum Shutdown: Sendable {}
 }

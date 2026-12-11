@@ -4,9 +4,6 @@
 
     extension CPU.Core {
 
-        /// The physical cores: the distinct (`physical_package_id`, `core_id`) pairs of the
-        /// online CPUs under `/sys/devices/system/cpu`. Reports one core when `/sys` does not
-        /// describe the topology.
         public static var count: Count {
             let base = "/sys/devices/system/cpu"
 

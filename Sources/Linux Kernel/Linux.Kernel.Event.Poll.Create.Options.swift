@@ -14,7 +14,7 @@
 
     extension Linux.Kernel.Event.Poll.Create {
 
-        public struct Options: OptionSet, Sendable, Hashable {
+        @frozen public struct Options: OptionSet, Sendable, Hashable {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {

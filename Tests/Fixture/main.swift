@@ -1,20 +1,3 @@
-// A process for the tests of `Linux.Thread.Stack` to measure from outside.
-//
-//   stacks <count> <size> <depth>
-//       Starts <count> threads with a stack of <size> bytes that the C library allocates. The
-//       first one recurses <depth> frames that each fill 1024 bytes of stack. Writes "ready" to
-//       standard output when every thread is started and the recursion has returned, then waits
-//       for standard input to close.
-//
-//   guarded <count> <size> <depth>
-//       As `stacks`, but the stacks are slots of <size> bytes in one mapping, each with a guard
-//       page installed with madvise(MADV_GUARD_INSTALL) at its bottom, as glibc 2.42 and later
-//       lay them out. Writes "unsupported" when the kernel has no guard regions.
-//
-//   denied <pid>
-//       Measures the stacks of process <pid>, as the user `nobody` when started as root.
-//       Ends with 0 when that fails with `.denied`, 1 when it succeeds, 2 for another error.
-
 #if os(Linux)
 
     import Linux_Kernel_Thread
@@ -45,7 +28,6 @@
         }
     }
 
-    /// The stack of each thread: `nil` lets the C library allocate one of `size` bytes.
     func run(stacks: [UnsafeMutableRawPointer?], size: Int, depth: Int) -> Int32 {
         var started: [Int32] = [0, 0]
         guard unsafe pipe(&started) == 0 else { return 3 }
@@ -102,7 +84,6 @@
         }
         let slots = unsafe stride(from: 0, to: count * size, by: size).map { unsafe base + $0 }
         for unsafe slot in unsafe slots {
-            // MADV_GUARD_INSTALL, Linux 6.13 and later.
             guard unsafe madvise(slot, page, 102) == 0 else {
                 say("unsupported")
                 return 0

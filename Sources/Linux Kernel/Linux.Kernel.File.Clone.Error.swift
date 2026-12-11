@@ -1,4 +1,4 @@
 extension Linux.Kernel.File.Clone {
 
-    public enum Error: Sendable {}
+    @frozen public enum Error: Sendable {}
 }

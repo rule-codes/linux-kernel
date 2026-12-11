@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring {
-        public struct Timeout {
+        @frozen public struct Timeout {
         }
     }
 

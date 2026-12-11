@@ -5,7 +5,8 @@
 
     extension Random {
 
-        /// Fills the buffer, resuming `getrandom(2)` after short reads and signal interruptions.
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The call fills memory the caller owns through a raw buffer, so a pointer is the point of the declaration.
         public static func fill(
             _ buffer: UnsafeMutableRawBufferPointer
         ) throws(Error) {

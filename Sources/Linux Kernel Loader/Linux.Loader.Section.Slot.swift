@@ -5,8 +5,6 @@
 
         extension Linux_Kernel::Linux.Loader.Section {
 
-            /// A range of `swift::MetadataSections`, the record the Swift runtime keeps for each loaded ELF image:
-            /// four words (version, base address, two unused), then one (start, length) pair of words per section.
             internal struct Slot {
                 let name: StaticString
                 let index: Int

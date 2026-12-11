@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Register.Worker {
-        public struct Affinity {
+        @frozen public struct Affinity {
         }
     }
 

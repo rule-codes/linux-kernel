@@ -19,6 +19,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func read(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             buffer: UnsafeMutableRawPointer,
@@ -36,6 +38,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func write(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             buffer: UnsafeRawPointer,
@@ -90,6 +94,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func accept(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             addr: UnsafeMutablePointer<ISO.`9945`.Kernel.Socket.Address.Storage>?,
@@ -107,6 +113,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func connect(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             address: UnsafePointer<ISO.`9945`.Kernel.Socket.Address.Storage>,
@@ -122,6 +130,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func send(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             buffer: UnsafeRawPointer,
@@ -139,6 +149,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func recv(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             buffer: UnsafeMutableRawPointer,
@@ -159,6 +171,8 @@
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func read(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             vectors: UnsafeBufferPointer<ISO.`9945`.Kernel.IO.Vector.Segment>,
@@ -175,6 +189,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func write(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             vectors: UnsafeBufferPointer<ISO.`9945`.Kernel.IO.Vector.Segment>,
@@ -191,6 +207,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func read(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             buffer: UnsafeMutableRawPointer,
@@ -210,6 +228,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func write(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             buffer: UnsafeRawPointer,
@@ -229,6 +249,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func read(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             vectors: UnsafeBufferPointer<ISO.`9945`.Kernel.IO.Vector.Segment>,
@@ -247,6 +269,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func write(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             vectors: UnsafeBufferPointer<ISO.`9945`.Kernel.IO.Vector.Segment>,
@@ -342,6 +366,8 @@
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func openat(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             path: UnsafePointer<CChar>,
@@ -361,6 +387,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func openat2(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             path: UnsafePointer<CChar>,
@@ -377,6 +405,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func statx(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             path: UnsafePointer<CChar>,
@@ -396,6 +426,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func renameat(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             oldPath: UnsafePointer<CChar>,
@@ -415,6 +447,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func unlinkat(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             path: UnsafePointer<CChar>,
@@ -430,6 +464,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func mkdirat(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             path: UnsafePointer<CChar>,
@@ -445,6 +481,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func symlinkat(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             linkTarget: UnsafePointer<CChar>,
@@ -460,6 +498,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func linkat(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             oldPath: UnsafePointer<CChar>,
@@ -517,6 +557,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func bind(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             address: UnsafePointer<ISO.`9945`.Kernel.Socket.Address.Storage>,
@@ -545,6 +587,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func send(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             message: UnsafePointer<ISO.`9945`.Kernel.Socket.Message.Header>,
@@ -561,6 +605,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func recv(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             message: UnsafeMutablePointer<ISO.`9945`.Kernel.Socket.Message.Header>,
@@ -577,6 +623,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func send(
             transfer: Linux.Kernel.IO.Uring.Socket.Transfer.Options,
             target: borrowing Linux.Kernel.IO.Uring.Target,
@@ -596,6 +644,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func send(
             transfer: Linux.Kernel.IO.Uring.Socket.Transfer.Options,
             target: borrowing Linux.Kernel.IO.Uring.Target,
@@ -627,6 +677,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func epoll(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
@@ -644,6 +696,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func epoll(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             events: UnsafeMutablePointer<Linux.Kernel.Event.Poll.Event>,
@@ -662,6 +716,8 @@
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func timeout(
             after timespec: UnsafePointer<Linux.Kernel.Time.Specification>,
             count: UInt32 = 0,
@@ -679,6 +735,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func timeout(
             deadline timespec: UnsafePointer<Linux.Kernel.Time.Specification>,
             count: UInt32 = 0,
@@ -710,6 +768,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func timeout(
             link timespec: UnsafePointer<Linux.Kernel.Time.Specification>,
             clock: Linux.Kernel.IO.Uring.Clock = .monotonic,
@@ -725,6 +785,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func timeout(
             linkDeadline timespec: UnsafePointer<Linux.Kernel.Time.Specification>,
             clock: Linux.Kernel.IO.Uring.Clock = .monotonic,
@@ -790,6 +852,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func provide(
             buffer: UnsafeRawPointer,
             length: Linux.Kernel.IO.Uring.Length,
@@ -822,6 +886,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func files(
             update fds: UnsafePointer<Int32>,
             count: UInt32,
@@ -864,6 +930,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func pipe(
             fds: UnsafeMutablePointer<Int32>,
             data: Linux.Kernel.IO.Uring.Operation.Data,
@@ -885,6 +953,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func waitid(
             options: ISO.`9945`.Kernel.Process.Wait.Options,
             kind: ISO.`9945`.Kernel.Process.Wait.Kind,
@@ -924,6 +994,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func madvise(
             addr: UnsafeMutableRawPointer,
             length: Linux.Kernel.IO.Uring.Length,
@@ -960,6 +1032,8 @@
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func futex(
             wait futex: UnsafePointer<UInt32>,
             value: UInt64,
@@ -978,6 +1052,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func futex(
             wake futex: UnsafePointer<UInt32>,
             value: UInt64,
@@ -996,6 +1072,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func futex(
             wait entries: UnsafePointer<Linux.Kernel.Futex.Wait.Entry>,
             count: UInt32,
@@ -1015,6 +1093,8 @@
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func fsetxattr(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             name: UnsafePointer<CChar>,
@@ -1034,6 +1114,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func setxattr(
             name: UnsafePointer<CChar>,
             value: UnsafeRawPointer,
@@ -1054,6 +1136,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func fgetxattr(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             name: UnsafePointer<CChar>,
@@ -1071,6 +1155,8 @@
         }
 
         @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func getxattr(
             name: UnsafePointer<CChar>,
             value: UnsafeMutableRawPointer,

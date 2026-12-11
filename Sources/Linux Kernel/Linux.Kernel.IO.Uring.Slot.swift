@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO.Uring {
 
-        @safe public struct Slot: ~Copyable, ~Escapable {
+        @safe @frozen public struct Slot: ~Copyable, ~Escapable {
             @usableFromInline
             let pointer: UnsafeMutablePointer<Submission.Queue.Entry>
 

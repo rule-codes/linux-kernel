@@ -1,4 +1,4 @@
 extension Linux.Kernel {
 
-    public enum Thread: Sendable {}
+    @frozen public enum Thread: Sendable {}
 }

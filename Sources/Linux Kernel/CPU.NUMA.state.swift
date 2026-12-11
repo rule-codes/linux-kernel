@@ -4,7 +4,6 @@
 
     extension CPU.NUMA {
 
-        /// The online NUMA nodes under `/sys/devices/system/node`, each with its `cpulist`.
         public static var state: State {
             let base = "/sys/devices/system/node"
 

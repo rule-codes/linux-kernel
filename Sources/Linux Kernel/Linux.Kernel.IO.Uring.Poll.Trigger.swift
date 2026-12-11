@@ -9,7 +9,7 @@
 
     extension Linux.Kernel.IO.Uring.Poll {
 
-        public enum Trigger: Sendable, Hashable {
+        @frozen public enum Trigger: Sendable, Hashable {
 
             case edge
 

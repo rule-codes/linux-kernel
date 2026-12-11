@@ -13,7 +13,7 @@
 
     extension Linux.Kernel.IO.Uring.File {
 
-        public enum Allocate: Sendable, Hashable {
+        @frozen public enum Allocate: Sendable, Hashable {
 
             case allocate(keepSize: Bool = false)
 

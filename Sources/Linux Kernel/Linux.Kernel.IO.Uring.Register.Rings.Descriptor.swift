@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Register.Rings {
-        public struct Descriptor {
+        @frozen public struct Descriptor {
         }
     }
 

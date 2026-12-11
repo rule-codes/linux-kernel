@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Buffer {
-        public struct Index: RawRepresentable, Sendable, Equatable, Hashable {
+        @frozen public struct Index: RawRepresentable, Sendable, Equatable, Hashable {
             public let rawValue: UInt16
 
             public init(rawValue: UInt16) {

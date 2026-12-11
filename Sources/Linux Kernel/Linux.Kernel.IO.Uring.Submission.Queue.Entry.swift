@@ -20,6 +20,8 @@
 
     extension Linux.Kernel.IO.Uring.Submission.Queue {
 
+        // swift-linter:disable:next unfrozen public type
+        // REASON: Its stored C value comes from an internal import, which a frozen struct cannot name.
         public struct Entry: ~Copyable {
 
             internal var cValue: io_uring_sqe

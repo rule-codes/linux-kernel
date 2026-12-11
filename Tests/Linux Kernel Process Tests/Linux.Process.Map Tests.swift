@@ -11,7 +11,6 @@ extension `Linux.Process.Map Tests` {
         @Suite struct `Edge Case` {}
     }
 
-    /// The example of proc(5), without its header line and its elisions.
     static let manual = """
         00400000-00452000 r-xp 00000000 08:02 173521      /usr/bin/dbus-daemon
         00651000-00652000 r--p 00051000 08:02 173521      /usr/bin/dbus-daemon

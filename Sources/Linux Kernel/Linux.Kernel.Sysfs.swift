@@ -8,13 +8,11 @@
 
     extension Linux.Kernel {
 
-        /// Reads the one-line text files under `/sys` and `/proc`.
         internal enum Sysfs {}
     }
 
     extension Linux.Kernel.Sysfs {
 
-        /// The first line of the file at `path`, trimmed, or `nil` when it cannot be read.
         internal static func line(at path: Swift::String) -> Swift::String? {
             guard let file = unsafe fopen(path, "r") else {
                 return nil
@@ -37,12 +35,10 @@
             return content
         }
 
-        /// The integer the file at `path` holds.
         internal static func integer(at path: Swift::String) -> Int? {
             line(at: path).flatMap { Int($0) }
         }
 
-        /// The kernel's CPU list format (`0-3,8,10-11`) read from the file at `path`.
         internal static func list(at path: Swift::String) -> Set<Int>? {
             line(at: path).map(list(parsing:))
         }

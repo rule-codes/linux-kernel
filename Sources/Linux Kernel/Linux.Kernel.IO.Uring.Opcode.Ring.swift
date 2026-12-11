@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Opcode {
-        public struct Ring {
+        @frozen public struct Ring {
         }
 
         public static var ring: Ring.Type { Ring.self }

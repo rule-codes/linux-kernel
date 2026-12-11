@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Register {
-        public struct Opcode: RawRepresentable, Sendable, Equatable, Hashable {
+        @frozen public struct Opcode: RawRepresentable, Sendable, Equatable, Hashable {
             public let rawValue: UInt32
 
             public init(rawValue: UInt32) {

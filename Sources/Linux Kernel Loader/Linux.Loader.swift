@@ -5,7 +5,7 @@
 
         extension Linux_Kernel::Linux {
 
-            public enum Loader: Sendable {}
+            @frozen public enum Loader: Sendable {}
         }
 
     #endif

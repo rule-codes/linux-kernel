@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Socket {
-        public struct Message {
+        @frozen public struct Message {
         }
     }
 

@@ -6,7 +6,7 @@
 
     extension Linux.Kernel.Process.Descriptor {
 
-        public enum Error: Swift::Error, Sendable, Equatable, Hashable {
+        @frozen public enum Error: Swift::Error, Sendable, Equatable, Hashable {
 
             case create(Error::Error.Code)
         }

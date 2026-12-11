@@ -1,4 +1,4 @@
 extension Linux.Kernel {
 
-    public enum Signal: Sendable {}
+    @frozen public enum Signal: Sendable {}
 }

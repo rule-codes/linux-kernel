@@ -39,7 +39,6 @@ extension `Linux.Thread.Stack Tests` {
         )
     }
 
-    /// A guard and, directly after it, a readable and writable mapping of `size` bytes.
     static func stack(at address: UInt, size: UInt, path: String? = nil) -> [Mapping] {
         [guardian(at: address), memory(at: address + page, size: size, path: path)]
     }
@@ -91,8 +90,6 @@ extension `Linux.Thread.Stack Tests`.Test.Unit {
         #expect(layout.mappings.count == 4)
     }
 
-    /// glibc 2.42 and later: one mapping per stack with the guard pages inside it, and the
-    /// kernel merges consecutive stacks into one mapping.
     @Test func `guard pages split one mapping into its stacks`() {
         let slot: UInt = 256 * 1024
         let base: UInt = 0x7000_0000
@@ -173,7 +170,6 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
 
     extension `Linux.Thread.Stack Tests` {
 
-        /// The fixture executable as a child process, with pipes to its standard input and output.
         struct Fixture: ~Copyable {
             let process: pid_t
             let input: Int32
@@ -187,14 +183,10 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
                 return "\(directory)/linux-thread-stack-fixture"
             }
 
-            /// Starts the fixture, or gives `nil` when it cannot start.
             init?(_ arguments: [String]) {
                 var toChild: [Int32] = [0, 0]
                 var fromChild: [Int32] = [0, 0]
                 guard unsafe pipe(&toChild) == 0, unsafe pipe(&fromChild) == 0 else { return nil }
-                // Close-on-exec, so that a later fixture does not inherit these and keep this
-                // fixture's standard input open. The suite is serialized: no fixture starts
-                // between the two calls.
                 for descriptor in toChild + fromChild {
                     guard fcntl(descriptor, F_SETFD, FD_CLOEXEC) == 0 else { return nil }
                 }
@@ -224,7 +216,6 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
                 self.output = fromChild[0]
             }
 
-            /// Reads the fixture's standard output up to a newline or its end.
             func line() -> String {
                 var bytes: [UInt8] = []
                 var byte: UInt8 = 0
@@ -237,7 +228,6 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
                 return String(decoding: bytes, as: UTF8.self)
             }
 
-            /// Closes the fixture's standard input and waits for it; returns its exit status.
             consuming func finish() -> Int32 {
                 close(input)
                 close(output)
@@ -247,7 +237,6 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
             }
         }
 
-        /// Starts the fixture with `arguments`, measures it once it is ready, and ends it.
         static func measure(_ arguments: [String]) -> (ready: String, use: Result<Linux.Thread.Stack.Use, Linux.Process.Error>)? {
             guard let fixture = Fixture(arguments) else { return nil }
             let ready = fixture.line()
@@ -265,8 +254,6 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
         static let depth = 512
         static let frame = 1024
 
-        /// The C library allocates the stacks: separate guard mappings up to glibc 2.41, guard
-        /// pages inside one mapping from glibc 2.42 on a kernel with guard regions.
         @Test func `a process with known threads reads back their count, size and peak`() throws {
             let size = 2 * 1024 * 1024
             let (ready, result) = try #require(Tests.measure(["stacks", "5", "\(size)", "\(Self.depth)"]))
@@ -276,14 +263,11 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
             let page = Int(sysconf(Int32(_SC_PAGESIZE)))
             #expect(use.count == 5)
             #expect(abs(Tests.bytes(use.size) - size) <= 4 * page)
-            // The recursion filled depth * frame bytes; a frame also holds what the call itself needs.
             #expect(Tests.bytes(use.peak) >= Self.depth * Self.frame)
             #expect(Tests.bytes(use.peak) <= 2 * Self.depth * Self.frame)
             #expect(use.peak < use.size)
         }
 
-        /// The stacks are slots of one mapping with a guard page at the bottom of each, as glibc
-        /// 2.42 and later lay them out. The kernel shows the whole as one mapping.
         @Test func `stacks with guard pages inside one mapping read back their count, size and peak`() throws {
             let size = 1024 * 1024
             let (ready, result) = try #require(Tests.measure(["guarded", "4", "\(size)", "\(Self.depth)"]))
@@ -305,14 +289,12 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
             let base = unsafe try #require(mmap(nil, Int(size), PROT_READ | PROT_WRITE, flags, -1, 0))
             unsafe try #require(base != MAP_FAILED)
             defer { unsafe munmap(base, Int(size)) }
-            // MADV_GUARD_INSTALL, Linux 6.13 and later.
             guard unsafe madvise(base + 2 * Int(page), 2 * Int(page), 102) == 0 else { return }
 
             let start = UInt(bitPattern: base)
             let pagemap = try Linux.Process.Pagemap(of: .current)
             var guards: [Range<UInt>] = []
             try pagemap.guards(in: start..<(start + size), page: page, into: &guards)
-            // A kernel before 6.14 installs the guard but does not mark it in pagemap.
             guard !guards.isEmpty else { return }
             #expect(guards == [(start + 2 * page)..<(start + 4 * page)])
         }
@@ -338,8 +320,6 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
             }
         }
 
-        /// The fixture measures a process it may not read. As root it first becomes `nobody` and
-        /// reads this process. Otherwise it reads process 1, when another user owns that.
         @Test func `a process the caller may not read is denied`() throws {
             var target = getpid()
             if getuid() != 0 {

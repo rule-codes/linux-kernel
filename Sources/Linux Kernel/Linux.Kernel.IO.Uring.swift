@@ -21,7 +21,7 @@
     extension Linux.Kernel.IO {
 
         @safe
-        public struct Uring: ~Copyable {
+        @frozen public struct Uring: ~Copyable {
 
             @usableFromInline let ringDescriptor: ISO.`9945`.Kernel.Descriptor
 
@@ -142,6 +142,8 @@
         }
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The kernel interface takes the caller's memory as a pointer, so a pointer is the point of the declaration.
         public static func register(
             _ fd: borrowing ISO.`9945`.Kernel.Descriptor,
             opcode: Register.Opcode,

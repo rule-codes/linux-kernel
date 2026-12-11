@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Read {
-        public struct Vectored {
+        @frozen public struct Vectored {
         }
     }
 

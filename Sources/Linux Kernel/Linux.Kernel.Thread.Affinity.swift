@@ -1,6 +1,6 @@
 extension Linux.Kernel.Thread {
 
-    public enum Affinity: Sendable {}
+    @frozen public enum Affinity: Sendable {}
 }
 
 #if os(Linux) || os(Android) || os(OpenBSD)

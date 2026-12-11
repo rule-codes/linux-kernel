@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO.Uring {
 
-        public enum Mmap {}
+        @frozen public enum Mmap {}
     }
 
 #endif

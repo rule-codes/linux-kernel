@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Socket {
 
-        public struct Command: RawRepresentable, Sendable, Equatable, Hashable {
+        @frozen public struct Command: RawRepresentable, Sendable, Equatable, Hashable {
             public let rawValue: UInt32
 
             @inlinable

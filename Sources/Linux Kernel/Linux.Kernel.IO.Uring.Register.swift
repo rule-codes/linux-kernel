@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO.Uring {
 
-        public enum Register {}
+        @frozen public enum Register {}
     }
 
 #endif

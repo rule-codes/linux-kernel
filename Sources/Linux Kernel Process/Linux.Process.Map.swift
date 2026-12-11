@@ -4,8 +4,7 @@
 
 extension Linux.Process {
 
-    /// The mappings of a process, in the order `/proc/<pid>/maps` lists them (by address).
-    public struct Map: Sendable, Hashable {
+    @frozen public struct Map: Sendable, Hashable {
         public var mappings: [Mapping]
 
         public init(_ mappings: [Mapping] = []) {
@@ -16,9 +15,6 @@ extension Linux.Process {
 
 extension Linux.Process.Map {
 
-    /// Parses the text of a `/proc/<pid>/maps` file.
-    ///
-    /// - Throws: `.malformed(line:)` for the first line that is not a mapping. Empty lines are skipped.
     public init(parsing text: some StringProtocol) throws(Linux.Process.Error) {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
         var mappings: [Linux.Process.Mapping] = []
@@ -38,9 +34,6 @@ extension Linux.Process.Map {
 
     extension Linux.Process.Map {
 
-        /// Reads `/proc/<pid>/maps` of the process.
-        ///
-        /// - Throws: `.denied` when the caller may not read the process, `.missing` when there is no such process.
         public init(of process: ISO.`9945`.Kernel.Process.ID) throws(Linux.Process.Error) {
             let descriptor = try Linux.Process.open("/proc/\(process.rawValue)/maps")
 
@@ -68,7 +61,6 @@ extension Linux.Process.Map {
 
     extension Linux.Process {
 
-        /// Opens a file under `/proc` for reading, closed on exec.
         package static func open(
             _ path: Swift::String
         ) throws(Linux.Process.Error) -> ISO.`9945`.Kernel.Descriptor {

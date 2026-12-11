@@ -1,6 +1,6 @@
 extension Linux.Kernel.File.Clone {
 
-    public enum Capability: Sendable, Equatable {
+    @frozen public enum Capability: Sendable, Equatable {
 
         case reflink
 

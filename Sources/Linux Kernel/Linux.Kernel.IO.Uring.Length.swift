@@ -15,11 +15,15 @@
         public static let zero: Self = .init(UInt32(0))
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The kernel interface takes the caller's memory as a pointer, so a pointer is the point of the declaration.
         public init(_ buffer: UnsafeRawBufferPointer) {
             self.init(UInt32(clamping: buffer.count))
         }
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The kernel interface takes the caller's memory as a pointer, so a pointer is the point of the declaration.
         public init(_ buffer: UnsafeMutableRawBufferPointer) {
             self.init(UInt32(clamping: buffer.count))
         }

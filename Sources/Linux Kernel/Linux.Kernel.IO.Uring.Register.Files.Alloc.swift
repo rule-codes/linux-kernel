@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Register.Files {
-        public struct Alloc {
+        @frozen public struct Alloc {
         }
     }
 

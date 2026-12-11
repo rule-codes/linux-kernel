@@ -2,5 +2,5 @@ public import Linux_Kernel
 
 extension Linux {
 
-    public enum Thread {}
+    @frozen public enum Thread {}
 }

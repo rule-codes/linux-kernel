@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Send {
-        public struct Zero {
+        @frozen public struct Zero {
         }
     }
 

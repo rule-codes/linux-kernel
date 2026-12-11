@@ -5,7 +5,7 @@
 
     extension Linux.Kernel.IO.Uring {
 
-        public enum Error: Swift::Error, Sendable, Equatable, Hashable {
+        @frozen public enum Error: Swift::Error, Sendable, Equatable, Hashable {
 
             case setup(Error::Error.Code)
 

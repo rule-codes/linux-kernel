@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Submission.Queue {
-        public struct Mask: Sendable, Equatable {
+        @frozen public struct Mask: Sendable, Equatable {
             @usableFromInline
             let rawValue: UInt32
 

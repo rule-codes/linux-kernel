@@ -1,4 +1,4 @@
 extension Linux.Kernel {
 
-    public enum File: Sendable {}
+    @frozen public enum File: Sendable {}
 }

@@ -13,14 +13,11 @@
 
     extension Linux.Kernel {
 
-        public enum Random: Sendable {}
+        @frozen public enum Random: Sendable {}
     }
 
     extension Linux.Kernel.Random {
 
-        /// One `getrandom(2)` call.
-        ///
-        /// - Returns: The number of bytes written, which may be fewer than `span.count`.
         public static func getrandom(_ span: inout Span<UInt8>.Mutable) throws(Error) -> Cardinal {
             try span.withUnsafeMutableBytes {
                 (buffer: UnsafeMutableRawBufferPointer) throws(Error) -> Cardinal in
@@ -28,10 +25,9 @@
             }
         }
 
-        /// One `getrandom(2)` call.
-        ///
-        /// - Returns: The number of bytes written, which may be fewer than `buffer.count`.
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: The call fills memory the caller owns through a raw buffer, so a pointer is the point of the declaration.
         public static func getrandom(_ buffer: UnsafeMutableRawBufferPointer) throws(Error) -> Cardinal {
             guard let base = buffer.baseAddress, buffer.count > 0 else { return .zero }
             let result = unsafe swift_getrandom(base, buffer.count, 0)

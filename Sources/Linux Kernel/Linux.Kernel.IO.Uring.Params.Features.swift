@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Params {
 
-        public struct Features: Sendable, Equatable, Hashable {
+        @frozen public struct Features: Sendable, Equatable, Hashable {
             public let rawValue: UInt32
 
             @inlinable

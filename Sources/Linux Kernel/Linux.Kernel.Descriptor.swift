@@ -1,4 +1,4 @@
 extension Linux.Kernel {
 
-    public enum Descriptor: Sendable {}
+    @frozen public enum Descriptor: Sendable {}
 }

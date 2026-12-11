@@ -1,6 +1,6 @@
 extension Linux.Kernel {
 
-    public enum Pipe: Sendable {}
+    @frozen public enum Pipe: Sendable {}
 }
 
 #if os(Linux)

@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Restriction {
 
-        public enum Kind: UInt16, Sendable {
+        @frozen public enum Kind: UInt16, Sendable {
 
             case registerOperation = 0
 

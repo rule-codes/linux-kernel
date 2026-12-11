@@ -1,7 +1,6 @@
 extension Linux.Process.Mapping {
 
-    /// The `perms` field: `r`, `w`, `x`, then `s` (shared) or `p` (private, copy on write).
-    public struct Permissions: Sendable, Hashable {
+    @frozen public struct Permissions: Sendable, Hashable {
         public var read: Bool
         public var write: Bool
         public var execute: Bool
@@ -18,10 +17,8 @@ extension Linux.Process.Mapping {
 
 extension Linux.Process.Mapping.Permissions {
 
-    /// Whether the mapping can be neither read, written nor executed, as a guard is.
     public var isNone: Bool { !read && !write && !execute }
 
-    /// Parses the four characters of the field, such as `rw-p`.
     public init?(_ text: some StringProtocol) {
         func flag(_ byte: UInt8, _ set: Unicode.Scalar) -> Bool? {
             if byte == UInt8(ascii: set) { return true }

@@ -1,7 +1,6 @@
 extension Linux.Process.Mapping {
 
-    /// The `dev` field: the major and minor number of the device, written `major:minor` in hexadecimal.
-    public struct Device: Sendable, Hashable {
+    @frozen public struct Device: Sendable, Hashable {
         public var major: UInt32
         public var minor: UInt32
 
@@ -14,7 +13,6 @@ extension Linux.Process.Mapping {
 
 extension Linux.Process.Mapping.Device {
 
-    /// Parses the field, such as `fd:01`.
     public init?(_ text: some StringProtocol) {
         let parts = text.split(separator: ":", omittingEmptySubsequences: false)
         guard

@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Completion {
 
-        public enum Queue {}
+        @frozen public enum Queue {}
     }
 
 #endif

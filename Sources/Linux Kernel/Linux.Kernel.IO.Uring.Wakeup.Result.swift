@@ -4,11 +4,11 @@
 
     extension Linux.Kernel.IO.Uring.Wakeup {
 
-        public struct Result: ~Copyable {
+        @frozen public struct Result: ~Copyable {
 
             public let signal: @Sendable () -> Void
 
-            private var _eventfd: Linux.Kernel.Event.Descriptor?
+            @usableFromInline internal var _eventfd: Linux.Kernel.Event.Descriptor?
 
             init(
                 signal: @escaping @Sendable () -> Void,

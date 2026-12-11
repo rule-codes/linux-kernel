@@ -12,7 +12,7 @@
 
     extension Linux.Kernel.Pipe {
 
-        public struct Options: OptionSet, Sendable {
+        @frozen public struct Options: OptionSet, Sendable {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {

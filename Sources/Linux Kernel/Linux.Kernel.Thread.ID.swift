@@ -14,7 +14,7 @@
     #endif
 
     extension Linux.Kernel.Thread {
-        public struct ID: Hashable, Sendable, RawRepresentable, CustomStringConvertible {
+        @frozen public struct ID: Hashable, Sendable, RawRepresentable, CustomStringConvertible {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {

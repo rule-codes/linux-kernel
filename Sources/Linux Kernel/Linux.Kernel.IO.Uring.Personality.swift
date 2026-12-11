@@ -3,7 +3,7 @@
     public import ISO_9945
     extension Linux.Kernel.IO.Uring {
 
-        public enum Personality {}
+        @frozen public enum Personality {}
     }
 
     extension Linux.Kernel.IO.Uring.Personality {

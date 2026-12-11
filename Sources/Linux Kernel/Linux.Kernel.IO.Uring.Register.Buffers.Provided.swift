@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Register.Buffers {
-        public struct Provided {
+        @frozen public struct Provided {
         }
     }
 

@@ -5,7 +5,7 @@
 
     extension Linux.Kernel.IO.Uring.Params.Submission {
 
-        public struct Thread: Sendable, Equatable {
+        @frozen public struct Thread: Sendable, Equatable {
 
             public var cpu: CPU.Logical.ID
 

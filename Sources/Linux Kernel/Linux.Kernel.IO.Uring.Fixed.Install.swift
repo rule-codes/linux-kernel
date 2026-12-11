@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.IO.Uring.Fixed {
 
-        public struct Install: Sendable {}
+        @frozen public struct Install: Sendable {}
     }
 
 #endif

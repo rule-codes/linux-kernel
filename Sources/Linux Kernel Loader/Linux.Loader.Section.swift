@@ -6,7 +6,7 @@
 
         extension Linux_Kernel::Linux.Loader {
 
-            public enum Section: Sendable {}
+            @frozen public enum Section: Sendable {}
         }
 
         extension Linux_Kernel::Linux.Loader.Section {
@@ -41,7 +41,6 @@
             }
         }
 
-        /// The Swift runtime's enumeration of every image it registered (`ImageInspectionCommon.h`), on ELF platforms.
         @_silgen_name("swift_enumerateAllMetadataSections")
         private func swift_enumerateAllMetadataSections(
             _ body: @convention(c) (_ sections: UnsafeRawPointer, _ context: UnsafeMutableRawPointer?) -> Bool,

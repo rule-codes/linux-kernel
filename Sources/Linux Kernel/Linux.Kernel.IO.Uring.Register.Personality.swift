@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Register {
-        public struct Personality {
+        @frozen public struct Personality {
         }
     }
 

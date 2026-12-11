@@ -16,6 +16,8 @@
 
     extension Linux.Kernel.Signal {
 
+        // swift-linter:disable:next unfrozen public type
+        // REASON: Its stored descriptor is SPI, which a frozen struct cannot declare.
         public struct Descriptor: ~Copyable, Sendable {
 
             @_spi(Syscall)

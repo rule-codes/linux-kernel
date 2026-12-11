@@ -1,20 +1,9 @@
 extension Linux.Thread.Stack {
 
-    /// The thread stacks among the mappings of a process.
-    ///
-    /// A guard is a mapping with no permissions, or a run of guard pages inside a mapping
-    /// (`madvise(MADV_GUARD_INSTALL)`, which glibc 2.42 and later use for thread stacks). A
-    /// candidate is the anonymous, readable and writable memory that starts where a guard ends,
-    /// up to the next guard or the end of its mapping. So consecutive stacks that the kernel
-    /// merged into one mapping count one by one. The stacks are the candidates of the most
-    /// common size; a candidate whose size differs from it by at most four pages counts with it.
-    /// The main thread's stack (`[stack]`) is not a candidate: it has a name and no guard.
-    public struct Layout: Sendable, Hashable {
+    @frozen public struct Layout: Sendable, Hashable {
 
-        /// The most common size of a candidate, in bytes; zero when there is no candidate.
         public var size: Cardinal
 
-        /// The stacks, in address order. Each one is the part of its mapping that the stack covers.
         public var mappings: [Linux.Process.Mapping]
 
         public init(size: Cardinal, mappings: [Linux.Process.Mapping]) {
@@ -26,17 +15,8 @@ extension Linux.Thread.Stack {
 
 extension Linux.Thread.Stack.Layout {
 
-    /// The number of pages by which a stack's size may differ from the common size.
     internal static var tolerance: UInt { 4 }
 
-    /// Finds the thread stacks in `map`.
-    ///
-    /// - Parameters:
-    ///   - guards: The runs of guard pages inside mappings, which `map` does not show.
-    ///   - page: The page size of the process.
-    ///
-    /// When two sizes gather the same number of candidates, the one more candidates have exactly
-    /// wins, then the larger one.
     public init(
         _ map: Linux.Process.Map,
         guards: [Range<UInt>] = [],
@@ -77,7 +57,6 @@ extension Linux.Thread.Stack.Layout {
         self.init(size: Cardinal(best.size), mappings: candidates.filter { near($0, best.size) })
     }
 
-    /// The memory after each guard, in address order.
     internal static func candidates(
         _ map: Linux.Process.Map,
         guards: [Range<UInt>]
@@ -118,10 +97,6 @@ extension Linux.Thread.Stack.Layout {
 
     extension Linux.Thread.Stack.Layout {
 
-        /// Reads the mappings and guard pages of the process and finds its thread stacks.
-        ///
-        /// - Throws: `.denied` when the caller may not read the process (it needs the same user and
-        ///   a ptrace scope that allows it, or root), `.missing` when there is no such process.
         public init(of process: ISO.`9945`.Kernel.Process.ID) throws(Linux.Process.Error) {
             let map = try Linux.Process.Map(of: process)
             let page = Memory.Page.size

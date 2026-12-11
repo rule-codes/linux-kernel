@@ -6,7 +6,6 @@
 
         extension Linux_Kernel::Linux.Loader.Section {
 
-            /// The sections found so far for one slot, while the runtime enumerates its images.
             internal struct Search {
                 let slot: Slot
                 var bounds: [Loader.Section.Bounds]

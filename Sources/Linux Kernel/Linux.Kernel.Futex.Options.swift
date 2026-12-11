@@ -6,7 +6,7 @@
     import Path
 
     extension Linux.Kernel.Futex {
-        public struct Options: OptionSet, Sendable {
+        @frozen public struct Options: OptionSet, Sendable {
             public let rawValue: UInt32
 
             public init(rawValue: UInt32) {

@@ -12,7 +12,7 @@
     #endif
 
     extension Linux.Kernel.Descriptor.Duplicate {
-        public struct Options: OptionSet, Sendable, Equatable, Hashable {
+        @frozen public struct Options: OptionSet, Sendable, Equatable, Hashable {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {

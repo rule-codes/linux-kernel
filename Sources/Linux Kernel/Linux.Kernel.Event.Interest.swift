@@ -1,6 +1,6 @@
 extension Linux.Kernel.Event {
 
-    public struct Interest: OptionSet, Sendable, Hashable {
+    @frozen public struct Interest: OptionSet, Sendable, Hashable {
         public let rawValue: UInt8
 
         public init(rawValue: UInt8) {

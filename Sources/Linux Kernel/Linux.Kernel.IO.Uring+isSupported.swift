@@ -4,8 +4,6 @@
 
     extension Linux.Kernel.IO.Uring {
 
-        /// Whether io_uring can be set up: worked out once per process by setting up and closing a
-        /// one-entry ring. Setting `IO_URING_DISABLED` to exactly `1` makes it false.
         public static var isSupported: Bool {
             _isSupported
         }

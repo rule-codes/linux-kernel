@@ -4,7 +4,7 @@
     extension Linux.Kernel.IO.Uring.Completion.Queue.Entry {
         public var buffer: Buffer { Buffer(entry: self) }
 
-        public struct Buffer: Sendable {
+        @frozen public struct Buffer: Sendable {
             let entry: Linux.Kernel.IO.Uring.Completion.Queue.Entry
         }
     }

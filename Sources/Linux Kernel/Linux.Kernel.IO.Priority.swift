@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO {
 
-        public struct Priority: RawRepresentable, Sendable, Equatable, Hashable, Comparable {
+        @frozen public struct Priority: RawRepresentable, Sendable, Equatable, Hashable, Comparable {
             public let rawValue: UInt16
 
             public init(rawValue: UInt16) {

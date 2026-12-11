@@ -19,6 +19,8 @@
         // swift-linter:disable:next unchecked sendable without reason
         // REASON: `epoll_event` is a value copied whole; its `epoll_data_t` union carries a pointer that this type
         // stores as an opaque token for the caller and never dereferences.
+        // swift-linter:disable:next unfrozen public type
+        // REASON: its stored `epoll_event` comes from an internal import, which a frozen struct cannot name.
         public struct Event: @unchecked Sendable {
 
             internal var cValue: epoll_event

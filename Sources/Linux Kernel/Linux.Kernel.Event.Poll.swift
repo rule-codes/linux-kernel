@@ -19,6 +19,8 @@
     extension Linux.Kernel.Event {
 
         @safe
+        // swift-linter:disable:next unfrozen public type
+        // REASON: its stored descriptor is `@_spi(Syscall)`, which a frozen struct cannot declare.
         public struct Poll: ~Copyable, Sendable {
 
             @_spi(Syscall)

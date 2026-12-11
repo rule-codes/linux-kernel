@@ -15,7 +15,7 @@
     private let _FICLONE: UInt = 0x4004_9409
 
     extension Linux.Kernel.File.Clone {
-        public enum Ficlone {
+        @frozen public enum Ficlone {
         }
     }
 

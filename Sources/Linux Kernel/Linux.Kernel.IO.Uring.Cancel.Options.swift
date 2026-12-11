@@ -5,7 +5,7 @@
     import Memory
 
     extension Linux.Kernel.IO.Uring.Cancel {
-        public struct Options: OptionSet, Sendable, Hashable {
+        @frozen public struct Options: OptionSet, Sendable, Hashable {
             public let rawValue: UInt32
 
             public init(rawValue: UInt32) {

@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.File.Sync {
 
-        public struct Range: Sendable {}
+        @frozen public struct Range: Sendable {}
     }
 
 #endif

@@ -10,7 +10,7 @@
     private let _IORING_TIMEOUT_MULTISHOT: UInt32 = 1 << 6
 
     extension Linux.Kernel.IO.Uring.Timeout {
-        public struct Options: OptionSet, Sendable {
+        @frozen public struct Options: OptionSet, Sendable {
             public let rawValue: UInt32
 
             @inlinable

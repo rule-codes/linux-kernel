@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.Pipe {
 
-        public struct Splice: Sendable {}
+        @frozen public struct Splice: Sendable {}
     }
 
 #endif
