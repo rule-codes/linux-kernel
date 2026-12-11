@@ -72,9 +72,9 @@ extension `Random Tests`.Test.`Edge Case` {
     extension `Random Tests`.Test.Unit {
         @Test func `fill with non-empty buffer succeeds`() throws {
             var bytes = [UInt8](repeating: 0, count: 32)
-            try bytes.withUnsafeMutableBytes { buffer in
-                unsafe try Random.fill(buffer)
-            }
+            var bytesSpan = bytes.mutableSpan
+            var bytesRaw = bytesSpan.mutableBytes
+            try Random.fill(&bytesRaw)
 
             let allZero = bytes.allSatisfy { $0 == 0 }
             #expect(!allZero)
@@ -82,35 +82,35 @@ extension `Random Tests`.Test.`Edge Case` {
 
         @Test func `fill with empty buffer returns immediately`() throws {
             var bytes = [UInt8]()
-            try bytes.withUnsafeMutableBytes { buffer in
-                unsafe try Random.fill(buffer)
-            }
+            var bytesSpan = bytes.mutableSpan
+            var bytesRaw = bytesSpan.mutableBytes
+            try Random.fill(&bytesRaw)
         }
 
         @Test func `fill produces different output on successive calls`() throws {
             var a = [UInt8](repeating: 0, count: 32)
             var b = [UInt8](repeating: 0, count: 32)
-            try a.withUnsafeMutableBytes { buffer in
-                unsafe try Random.fill(buffer)
-            }
-            try b.withUnsafeMutableBytes { buffer in
-                unsafe try Random.fill(buffer)
-            }
+            var aSpan = a.mutableSpan
+            var aRaw = aSpan.mutableBytes
+            try Random.fill(&aRaw)
+            var bSpan = b.mutableSpan
+            var bRaw = bSpan.mutableBytes
+            try Random.fill(&bRaw)
             #expect(a != b)
         }
 
         @Test func `fill single byte succeeds`() throws {
             var bytes = [UInt8](repeating: 0, count: 1)
-            try bytes.withUnsafeMutableBytes { buffer in
-                unsafe try Random.fill(buffer)
-            }
+            var bytesSpan = bytes.mutableSpan
+            var bytesRaw = bytesSpan.mutableBytes
+            try Random.fill(&bytesRaw)
         }
 
         @Test func `fill large buffer succeeds`() throws {
             var bytes = [UInt8](repeating: 0, count: 4096)
-            try bytes.withUnsafeMutableBytes { buffer in
-                unsafe try Random.fill(buffer)
-            }
+            var bytesSpan = bytes.mutableSpan
+            var bytesRaw = bytesSpan.mutableBytes
+            try Random.fill(&bytesRaw)
             let allZero = bytes.allSatisfy { $0 == 0 }
             #expect(!allZero)
         }
