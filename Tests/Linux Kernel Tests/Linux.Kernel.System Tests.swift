@@ -30,7 +30,9 @@
 
         @Test
         func `the CPU list format expands ranges`() {
-            #expect(Linux.Kernel.Sysfs.list(parsing: "0-3,8,10-11") == [0, 1, 2, 3, 8, 10, 11])
+            var listed: [Int] = []
+            Linux.Kernel.Sysfs.Line(" 0-3,8,10-11\n").forEachListed { listed.append($0) }
+            #expect(listed == [0, 1, 2, 3, 8, 10, 11])
         }
     }
 

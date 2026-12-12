@@ -5,14 +5,10 @@
     extension Memory.Physical {
 
         public static var capacity: Memory.Capacity {
-            guard let line = Linux.Kernel.Sysfs.line(at: "/proc/meminfo"),
-                line.hasPrefix("MemTotal:")
+            guard let line = Linux.Kernel.Sysfs.line(at: Linux.Kernel.Sysfs.Path("/proc/meminfo")),
+                line.hasPrefix("MemTotal:"),
+                let kibibytes = line.digits
             else {
-                return Memory.Capacity(_unchecked: Cardinal(0 as UInt))
-            }
-
-            let digits = line.utf8.filter { $0 >= UInt8(ascii: "0") && $0 <= UInt8(ascii: "9") }
-            guard let kibibytes = UInt(Swift::String(decoding: digits, as: UTF8.self)) else {
                 return Memory.Capacity(_unchecked: Cardinal(0 as UInt))
             }
 
