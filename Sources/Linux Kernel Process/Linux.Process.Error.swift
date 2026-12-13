@@ -18,7 +18,7 @@ extension Linux.Process.Error: CustomStringConvertible {
         switch self {
         case .forbidden: "not permitted to read the process"
         case .missing: "no such process"
-        case .malformed(let line): "line \(line) of the maps text is not a mapping"
+        case .malformed(let line): "line \(line) of the text is malformed"
         case .platform(let error): "\(error)"
         }
     }

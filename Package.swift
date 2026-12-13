@@ -13,6 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "Linux Kernel", targets: ["Linux Kernel"]),
+        .library(name: "Linux Kernel Control Group", targets: ["Linux Kernel Control Group"]),
         .library(name: "Linux Kernel Loader", targets: ["Linux Kernel Loader"]),
         .library(name: "Linux Kernel Memory Standard", targets: ["Linux Kernel Memory Standard"]),
         .library(name: "Linux Kernel Process", targets: ["Linux Kernel Process"]),
@@ -125,6 +126,17 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Linux Kernel Control Group",
+            dependencies: [
+                .target(name: "Linux Kernel Process"),
+                .target(name: "Linux Kernel"),
+                .product(name: "CPU", package: "cpu"),
+                .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
+                .product(name: "Error", package: "error"),
+            ]
+        ),
+        .target(
             name: "Linux Kernel Thread",
             dependencies: [
                 .target(name: "Linux Kernel Process"),
@@ -164,6 +176,13 @@ let package = Package(
                 .target(name: "Linux Kernel Memory Standard"),
                 .target(name: "Linux Kernel"),
                 .product(name: "Cardinal", package: "cardinal"),
+            ]
+        ),
+        .testTarget(
+            name: "Linux Kernel Control Group Tests",
+            dependencies: [
+                .target(name: "Linux Kernel Control Group"),
+                .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
             ]
         ),
         .testTarget(

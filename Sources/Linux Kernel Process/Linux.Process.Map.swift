@@ -35,7 +35,14 @@ extension Linux.Process.Map {
     extension Linux.Process.Map {
 
         public init(of process: ISO.`9945`.Kernel.Process.ID) throws(Linux.Process.Error) {
-            let descriptor = try Linux.Process.open("/proc/\(process.rawValue)/maps")
+            try self.init(parsing: try Linux.Process.text(at: "/proc/\(process.rawValue)/maps"))
+        }
+    }
+
+    extension Linux.Process {
+
+        package static func text(at path: Swift::String) throws(Linux.Process.Error) -> Swift::String {
+            let descriptor = try Linux.Process.open(path)
 
             let size = 1 << 16
             var bytes: [UInt8] = []
@@ -54,12 +61,8 @@ extension Linux.Process.Map {
                 if count == 0 { break }
                 unsafe bytes.append(contentsOf: UnsafeRawBufferPointer(rebasing: chunk[..<count]))
             }
-
-            try self.init(parsing: Swift::String(decoding: bytes, as: UTF8.self))
+            return Swift::String(decoding: bytes, as: UTF8.self)
         }
-    }
-
-    extension Linux.Process {
 
         package static func open(
             _ path: Swift::String
