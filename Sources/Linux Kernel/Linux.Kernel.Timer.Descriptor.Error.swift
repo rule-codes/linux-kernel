@@ -7,6 +7,8 @@
         @frozen public enum Error: Swift::Error, Sendable, Equatable, Hashable {
 
             case create(Error::Error.Code)
+
+            case set(Error::Error.Code)
         }
     }
 
@@ -15,6 +17,9 @@
             switch self {
             case .create(let code):
                 return "timer descriptor creation failed (\(code))"
+
+            case .set(let code):
+                return "timer descriptor arm failed (\(code))"
             }
         }
     }
@@ -24,6 +29,7 @@
         public var code: Error::Error.Code {
             switch self {
             case .create(let code): return code
+            case .set(let code): return code
             }
         }
     }
