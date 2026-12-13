@@ -400,6 +400,10 @@ static inline int swift_sched_setaffinity(int pid, size_t cpusetsize, const void
     return (int)syscall(SYS_sched_setaffinity, pid, cpusetsize, mask);
 }
 
+static inline int swift_sched_getaffinity(int pid, size_t cpusetsize, void *mask) {
+    return (int)syscall(SYS_sched_getaffinity, pid, cpusetsize, mask);
+}
+
 static inline pid_t swift_gettid(void) {
     return (pid_t)syscall(SYS_gettid);
 }

@@ -60,6 +60,41 @@ extension Linux.Kernel.Thread {
                 throw .platform(.posix(errno))
             }
         }
+
+        public static func cores(
+            tid: Int32 = 0
+        ) throws(Linux.Kernel.Thread.Affinity.Error) -> Set<Int> {
+            let bitsPerWord = MemoryLayout<UInt>.size * 8
+            let capacity = MemoryLayout<cpu_set_t>.size / MemoryLayout<UInt>.size
+            var mask = cpu_set_t()
+
+            let written = withUnsafeMutablePointer(to: &mask) { maskPtr -> Int32 in
+                unsafe swift_sched_getaffinity(
+                    tid,
+                    MemoryLayout<cpu_set_t>.size,
+                    UnsafeMutableRawPointer(maskPtr)
+                )
+            }
+
+            guard written >= 0 else {
+                throw .platform(.posix(errno))
+            }
+
+            let words = Swift::min(Int(written) / MemoryLayout<UInt>.size, capacity)
+            var cores = Set<Int>()
+            withUnsafeMutablePointer(to: &mask) { maskPtr in
+                unsafe maskPtr.withMemoryRebound(to: UInt.self, capacity: capacity) { longs in
+                    for index in 0..<words {
+                        var word = unsafe longs[index]
+                        while word != 0 {
+                            cores.insert(index * bitsPerWord + word.trailingZeroBitCount)
+                            word &= word - 1
+                        }
+                    }
+                }
+            }
+            return cores
+        }
     }
 
 #endif
