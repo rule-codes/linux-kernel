@@ -37,7 +37,7 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/loader-vocabulary",
+            url: "https://github.com/rule-codes/loader",
             branch: "main"
         ),
         .package(
@@ -109,7 +109,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
-                .product(name: "Loader Vocabulary", package: "loader-vocabulary"),
+                .product(name: "Loader", package: "loader"),
                 .product(name: "String", package: "string"),
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Loader", package: "iso-9945"),

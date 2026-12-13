@@ -3,7 +3,7 @@
 
         public import ISO_9945
         public import ISO_9945_Loader
-        public import Loader_Vocabulary
+        public import Loader
 
         private let _RTLD_NOLOAD: Int32 = 0x0000_4
 

@@ -2,7 +2,7 @@
     #if os(Linux) || os(FreeBSD) || os(OpenBSD) || os(Android)
 
         public import Linux_Kernel
-        public import Loader_Vocabulary
+        public import Loader
 
         extension Linux_Kernel::Linux.Loader {
 

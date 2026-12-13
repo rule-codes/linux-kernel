@@ -1,7 +1,7 @@
 #if Loader
     #if os(Linux) || os(FreeBSD) || os(OpenBSD) || os(Android)
 
-        internal import Loader_Vocabulary
+        internal import Loader
 
         extension UnsafeMutableRawPointer {
 

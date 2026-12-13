@@ -1,7 +1,7 @@
 #if Loader
     #if os(Linux) || os(FreeBSD) || os(OpenBSD) || os(Android)
 
-        public import Loader_Vocabulary
+        public import Loader
         internal import String
         #if canImport(Glibc)
             internal import Glibc

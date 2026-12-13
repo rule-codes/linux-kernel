@@ -2,7 +2,7 @@
     #if os(Linux) || os(FreeBSD) || os(OpenBSD) || os(Android)
 
         internal import Linux_Kernel
-        internal import Loader_Vocabulary
+        internal import Loader
 
         extension Linux_Kernel::Linux.Loader.Section {
 
