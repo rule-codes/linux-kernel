@@ -132,6 +132,54 @@
         }
 
         @Test
+        func `accept is single unless multishot is asked for`() {
+            var single = Kernel.IO.Uring.Submission.Queue.Entry()
+            unsafe single.accept(target: .registered(4), addr: nil, length: nil, data: 31, flags: [])
+            #expect(single.opcode == .socket.accept)
+            #expect(single.cValue.ioprio == 0)
+
+            var multishot = Kernel.IO.Uring.Submission.Queue.Entry()
+            unsafe multishot.accept(
+                target: .registered(4),
+                addr: nil,
+                length: nil,
+                delivery: .multishot,
+                data: 32,
+                flags: []
+            )
+            #expect(multishot.opcode == .socket.accept)
+            #expect(multishot.cValue.ioprio == 1)
+            #expect(multishot.data == 32)
+        }
+
+        @Test
+        func `recv from a buffer group sets the group, buffer select, and multishot when asked for`() {
+            var single = Kernel.IO.Uring.Submission.Queue.Entry()
+            single.recv(target: .registered(5), length: 512, bufferGroup: 9, data: 33, flags: [])
+            #expect(single.opcode == .socket.receive)
+            #expect(single.cValue.buf_group == 9)
+            #expect(single.flags.contains(.bufferSelect))
+            #expect(single.len == 512)
+            #expect(single.addr == 0)
+            #expect(single.cValue.ioprio == 0)
+
+            var multishot = Kernel.IO.Uring.Submission.Queue.Entry()
+            multishot.recv(
+                target: .registered(5),
+                length: 0,
+                bufferGroup: 9,
+                delivery: .multishot,
+                data: 34,
+                flags: []
+            )
+            #expect(multishot.opcode == .socket.receive)
+            #expect(multishot.cValue.buf_group == 9)
+            #expect(multishot.flags.contains(.bufferSelect))
+            #expect(multishot.cValue.ioprio == 2)
+            #expect(multishot.data == 34)
+        }
+
+        @Test
         func `read multishot sets opcode, buffer group, and buffer select flag`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
             let data: Kernel.IO.Uring.Operation.Data = 30

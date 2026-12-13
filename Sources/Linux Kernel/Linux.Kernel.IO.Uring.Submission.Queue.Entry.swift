@@ -65,6 +65,12 @@
             set { cValue.ioprio = .init(newValue) }
         }
 
+        @usableFromInline
+        internal var acceptOptions: Linux.Kernel.IO.Uring.Accept.Options {
+            get { .init(rawValue: UInt32(cValue.ioprio)) }
+            set { cValue.ioprio = UInt16(truncatingIfNeeded: UInt32(newValue)) }
+        }
+
         public var offset: Linux.Kernel.IO.Uring.Offset {
             get { Linux.Kernel.IO.Uring.Offset(cValue.off) }
             set { cValue.off = newValue.underlying }

@@ -100,6 +100,7 @@
             target: borrowing Linux.Kernel.IO.Uring.Target,
             addr: UnsafeMutablePointer<ISO.`9945`.Kernel.Socket.Address.Storage>?,
             length: UnsafeMutablePointer<UInt32>?,
+            delivery: Linux.Kernel.IO.Uring.Delivery = .single,
             data: Linux.Kernel.IO.Uring.Operation.Data,
             flags: ISO.`9945`.Kernel.Socket.Options
         ) {
@@ -109,6 +110,7 @@
             unsafe self.setAddr(addr)
             unsafe self.setOffset(length)
             self.acceptFlags = flags
+            if delivery == .multishot { self.acceptOptions = .multishot }
             self.data = data
         }
 
@@ -164,6 +166,26 @@
             unsafe self.setAddr(buffer)
             self.len = length
             self.messageFlags = flags
+            self.data = data
+        }
+
+        @inlinable
+        public mutating func recv(
+            target: borrowing Linux.Kernel.IO.Uring.Target,
+            length: Linux.Kernel.IO.Uring.Length,
+            bufferGroup: Linux.Kernel.IO.Uring.Buffer.Group,
+            delivery: Linux.Kernel.IO.Uring.Delivery = .single,
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            flags: ISO.`9945`.Kernel.Socket.Message.Options
+        ) {
+            self = .init()
+            self.opcode = .socket.receive
+            target.apply(to: &self)
+            self.len = length
+            self.messageFlags = flags
+            self._bufferGroup = bufferGroup
+            self.flags.insert(.bufferSelect)
+            if delivery == .multishot { self.transferOptions = .multishot }
             self.data = data
         }
     }
