@@ -197,6 +197,21 @@ struct io_uring_params {
 #define IORING_POLL_UPDATE_EVENTS (1U << 1)
 #define IORING_POLL_UPDATE_USER_DATA (1U << 2)
 
+struct io_uring_buf {
+    uint64_t addr;
+    uint32_t len;
+    uint16_t bid;
+    uint16_t resv;
+};
+
+struct io_uring_buf_reg {
+    uint64_t ring_addr;
+    uint32_t ring_entries;
+    uint16_t bgid;
+    uint16_t flags;
+    uint64_t resv[3];
+};
+
 #endif
 
 #ifndef _LINUX_OPENAT2_H
@@ -293,6 +308,9 @@ struct statx {
 #endif
 
 enum { swift_statx_mnt_id_offset = 0x90 };
+
+/* The tail of a provided-buffer ring shares the first entry's `resv` field. */
+enum { swift_io_uring_buf_ring_tail_offset = 14 };
 
 static inline uint32_t swift_io_uring_sqe_get_cmd_op(const struct io_uring_sqe *sqe) {
     return sqe->cmd_op;

@@ -17,6 +17,9 @@
 
     extension Linux.Kernel.IO.Uring.Buffer.Index {
         public static let first = Self(0)
+
+        @usableFromInline
+        internal var cValue: UInt16 { rawValue }
     }
 
     extension Linux.Kernel.IO.Uring.Buffer.Index: ExpressibleByIntegerLiteral {
