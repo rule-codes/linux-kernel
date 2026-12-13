@@ -320,14 +320,14 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test func `a process the caller may not read is denied`() throws {
+        @Test func `a process the caller may not read is forbidden`() throws {
             var target = getpid()
             if getuid() != 0 {
                 var status = stat()
                 guard unsafe stat("/proc/1", &status) == 0, status.st_uid != getuid() else { return }
                 target = 1
             }
-            guard let fixture = Tests.Fixture(["denied", "\(target)"]) else {
+            guard let fixture = Tests.Fixture(["forbidden", "\(target)"]) else {
                 Issue.record("cannot start the fixture")
                 return
             }

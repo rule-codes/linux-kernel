@@ -92,7 +92,7 @@
         return unsafe run(stacks: slots.map { unsafe $0 + page }, size: size - page, depth: depth)
     }
 
-    func denied(_ process: Int32) -> Int32 {
+    func forbidden(_ process: Int32) -> Int32 {
         if getuid() == 0 {
             guard setgid(65534) == 0, setuid(65534) == 0 else { return 3 }
         }
@@ -100,7 +100,7 @@
             _ = try Linux.Thread.Stack.Use(of: .init(process))
             return 1
         } catch {
-            return error == .denied ? 0 : 2
+            return error == .forbidden ? 0 : 2
         }
     }
 
@@ -116,8 +116,8 @@
         case "guarded": exit(guarded(count: count, size: size, depth: depth))
         default: exit(64)
         }
-    } else if arguments.count == 3, arguments[1] == "denied", let process = Int32(arguments[2]) {
-        exit(denied(process))
+    } else if arguments.count == 3, arguments[1] == "forbidden", let process = Int32(arguments[2]) {
+        exit(forbidden(process))
     } else {
         exit(64)
     }
