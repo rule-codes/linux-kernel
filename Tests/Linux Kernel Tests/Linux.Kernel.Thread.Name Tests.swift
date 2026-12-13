@@ -1,0 +1,54 @@
+import Linux_Kernel
+import Testing
+
+extension Linux.Kernel.Thread.Name {
+    @Suite struct Test {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
+}
+
+extension Linux.Kernel.Thread.Name.Test.Unit {
+    @Test func `capacity is 15 bytes`() {
+        #expect(Linux.Kernel.Thread.Name.capacity == 15)
+    }
+
+    @Test func `name keeps its bytes`() throws {
+        let name = try Linux.Kernel.Thread.Name("worker")
+        #expect(name.count == 6)
+        #expect(name.description == "worker")
+    }
+
+    #if os(Linux)
+        @Test func `set then get returns the name`() throws {
+            let previous = try Linux.Kernel.Thread.Name.current()
+            defer { try? Linux.Kernel.Thread.Name.set(previous) }
+            let name = try Linux.Kernel.Thread.Name("rule-codes-test")
+            try Linux.Kernel.Thread.Name.set(name)
+            #expect(try Linux.Kernel.Thread.Name.current() == name)
+        }
+    #endif
+}
+
+extension Linux.Kernel.Thread.Name.Test.`Edge Case` {
+    @Test func `15 bytes is accepted`() throws {
+        let name = try Linux.Kernel.Thread.Name("123456789012345")
+        #expect(name.count == 15)
+    }
+
+    @Test func `16 bytes is refused`() {
+        #expect(throws: Linux.Kernel.Thread.Name.Error.length(16)) {
+            try Linux.Kernel.Thread.Name("1234567890123456")
+        }
+    }
+
+    @Test func `NUL byte is refused`() {
+        #expect(throws: Linux.Kernel.Thread.Name.Error.terminator(at: 1)) {
+            try Linux.Kernel.Thread.Name([0x61, 0x00, 0x62])
+        }
+    }
+
+    @Test func `empty name is accepted`() throws {
+        #expect(try Linux.Kernel.Thread.Name("").count == 0)
+    }
+}

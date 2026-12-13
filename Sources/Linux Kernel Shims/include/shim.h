@@ -386,6 +386,14 @@ static inline pid_t swift_gettid(void) {
     return (pid_t)syscall(SYS_gettid);
 }
 
+static inline int swift_prctl_set_name(const char *name) {
+    return (int)syscall(SYS_prctl, 15 /* PR_SET_NAME */, name, 0, 0, 0);
+}
+
+static inline int swift_prctl_get_name(char *name) {
+    return (int)syscall(SYS_prctl, 16 /* PR_GET_NAME */, name, 0, 0, 0);
+}
+
 static inline int swift_pidfd_open(pid_t pid, unsigned int flags) {
     return (int)syscall(SYS_pidfd_open, pid, flags);
 }
