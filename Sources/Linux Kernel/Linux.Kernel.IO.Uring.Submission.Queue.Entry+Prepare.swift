@@ -729,7 +729,8 @@
             self.opcode = .timeout.standard
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             unsafe self.setAddr(timespec)
-            self._rawLength = count
+            self._rawLength = 1
+            self._rawOffset = UInt64(count)
             self.configureTimeout(clock: clock, options: delivery == .multishot ? .multishot : [])
             self.data = data
         }
@@ -748,7 +749,8 @@
             self.opcode = .timeout.standard
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             unsafe self.setAddr(timespec)
-            self._rawLength = count
+            self._rawLength = 1
+            self._rawOffset = UInt64(count)
             let options: Linux.Kernel.IO.Uring.Timeout.Options =
                 delivery == .multishot ? [.absolute, .multishot] : .absolute
             self.configureTimeout(clock: clock, options: options)
@@ -764,6 +766,40 @@
             self.opcode = .timeout.remove
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             self.setAddr(target)
+            self.data = data
+        }
+
+        @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
+        public mutating func timeout(
+            update target: Linux.Kernel.IO.Uring.Operation.Data,
+            after timespec: UnsafePointer<Linux.Kernel.Time.Specification>,
+            data: Linux.Kernel.IO.Uring.Operation.Data
+        ) {
+            self = .init()
+            self.opcode = .timeout.remove
+            Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
+            self.setAddr(target)
+            unsafe self.setOffset(timespec)
+            self.configureTimeout(clock: .monotonic, options: .update)
+            self.data = data
+        }
+
+        @inlinable @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: A submitted operation reads or writes the caller's memory after this call returns, so a pointer is the point of the declaration.
+        public mutating func timeout(
+            update target: Linux.Kernel.IO.Uring.Operation.Data,
+            deadline timespec: UnsafePointer<Linux.Kernel.Time.Specification>,
+            data: Linux.Kernel.IO.Uring.Operation.Data
+        ) {
+            self = .init()
+            self.opcode = .timeout.remove
+            Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
+            self.setAddr(target)
+            unsafe self.setOffset(timespec)
+            self.configureTimeout(clock: .monotonic, options: [.update, .absolute])
             self.data = data
         }
 

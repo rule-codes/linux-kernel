@@ -252,6 +252,58 @@
         }
 
         @Test
+        func `timeout sets one time in the length and its completion count in the offset`() {
+            var after = Kernel.IO.Uring.Submission.Queue.Entry()
+            var deadline = Kernel.IO.Uring.Submission.Queue.Entry()
+            var time = Kernel.Time.Specification(seconds: 1, nanoseconds: 0)
+            withUnsafePointer(to: &time) { pointer in
+                unsafe after.timeout(after: pointer, count: 3, data: 74)
+                unsafe deadline.timeout(deadline: pointer, count: 3, clock: .boottime, data: 75)
+            }
+            #expect(after.opcode == .timeout.standard)
+            #expect(after.cValue.len == 1)
+            #expect(after.cValue.off == 3)
+            #expect(after.cValue.rw_flags == 0)
+            #expect(deadline.opcode == .timeout.standard)
+            #expect(deadline.cValue.len == 1)
+            #expect(deadline.cValue.off == 3)
+            #expect(deadline.cValue.rw_flags == IORING_TIMEOUT_ABS | IORING_TIMEOUT_BOOTTIME)
+        }
+
+        @Test
+        func `timeout update to a deadline sets opcode, target data, the time's address and the absolute flag, and no clock`() {
+            var entry = Kernel.IO.Uring.Submission.Queue.Entry()
+            var time = Kernel.Time.Specification(seconds: 5, nanoseconds: 7)
+            let target: Kernel.IO.Uring.Operation.Data = 0xAAAA
+            let data: Kernel.IO.Uring.Operation.Data = 71
+            withUnsafePointer(to: &time) { pointer in
+                unsafe entry.timeout(update: target, deadline: pointer, data: data)
+                #expect(entry.cValue.off == UInt64(UInt(bitPattern: pointer)))
+            }
+            #expect(entry.opcode == .timeout.remove)
+            #expect(entry.cValue.fd == -1)
+            #expect(entry.addr == 0xAAAA)
+            #expect(entry.cValue.rw_flags == IORING_TIMEOUT_UPDATE | IORING_TIMEOUT_ABS)
+            #expect(entry.data == data)
+        }
+
+        @Test
+        func `timeout update to a duration sets the update flag without the absolute flag`() {
+            var entry = Kernel.IO.Uring.Submission.Queue.Entry()
+            var time = Kernel.Time.Specification(seconds: 1, nanoseconds: 0)
+            let target: Kernel.IO.Uring.Operation.Data = 0xAAAA
+            let data: Kernel.IO.Uring.Operation.Data = 73
+            withUnsafePointer(to: &time) { pointer in
+                unsafe entry.timeout(update: target, after: pointer, data: data)
+                #expect(entry.cValue.off == UInt64(UInt(bitPattern: pointer)))
+            }
+            #expect(entry.opcode == .timeout.remove)
+            #expect(entry.addr == 0xAAAA)
+            #expect(entry.cValue.rw_flags == IORING_TIMEOUT_UPDATE)
+            #expect(entry.data == data)
+        }
+
+        @Test
         func `poll remove sets opcode and target data`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
             let target: Kernel.IO.Uring.Operation.Data = 0xBBBB

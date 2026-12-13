@@ -57,6 +57,10 @@
             res == -Int32(ECANCELED)
         }
 
+        public var isExpired: Bool {
+            res == -Int32(ETIME)
+        }
+
         public var errorCode: Error::Error.Code? {
             isError ? .posix(-res) : nil
         }
