@@ -63,8 +63,6 @@
     extension Linux.Kernel.IO.Uring.Buffer.Ring {
 
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: The kernel writes into the caller's memory after this call returns, so a pointer is the point of the declaration.
         public mutating func add(
             address: UnsafeMutableRawPointer,
             length: Linux.Kernel.IO.Uring.Length,

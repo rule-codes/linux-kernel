@@ -5,8 +5,6 @@
     extension Linux.Kernel.IO.Uring {
 
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: The kernel keeps the caller's memory pinned after this call returns, so a pointer is the point of the declaration.
         public func register(
             buffers: UnsafeBufferPointer<ISO.`9945`.Kernel.IO.Vector.Segment>
         ) throws(Error) {

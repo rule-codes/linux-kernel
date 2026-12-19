@@ -26,8 +26,6 @@
         }
 
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: The call fills memory the caller owns through a raw buffer, so a pointer is the point of the declaration.
         public static func getrandom(_ buffer: UnsafeMutableRawBufferPointer) throws(Error) -> Cardinal {
             guard let base = buffer.baseAddress, buffer.count > 0 else { return .zero }
             let result = unsafe swift_getrandom(base, buffer.count, 0)
