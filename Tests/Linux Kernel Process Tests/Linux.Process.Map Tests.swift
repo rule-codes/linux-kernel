@@ -1,5 +1,6 @@
 import ISO_9945_Kernel_Process
 import Linux_Kernel_Process
+import Path
 import Testing
 
 enum `Linux.Process.Map Tests` {}
@@ -48,7 +49,7 @@ extension `Linux.Process.Map Tests`.Test.Unit {
             offset: 0x51000,
             device: .init(major: 8, minor: 2),
             inode: 173521,
-            path: "/usr/bin/dbus-daemon"
+            backing: .file(try Path(validating: "/usr/bin/dbus-daemon"))
         )
         #expect(map.mappings[1] == expected)
         #expect(map.mappings[1].size == 0x1000)
@@ -75,7 +76,7 @@ extension `Linux.Process.Map Tests`.Test.Unit {
     @Test func `the mappings keep the order of the text`() throws {
         let map = try Linux.Process.Map(parsing: `Linux.Process.Map Tests`.manual)
         #expect(map.mappings.first?.range.lowerBound == 0x0040_0000)
-        #expect(map.mappings.last?.path == "[vdso]")
+        #expect(map.mappings.last?.backing == .region(.vdso))
     }
 }
 
@@ -84,34 +85,34 @@ extension `Linux.Process.Map Tests`.Test.`Edge Case` {
 
     @Test func `a line with no path has a nil path and is anonymous`() throws {
         let map = try Linux.Process.Map(parsing: `Linux.Process.Map Tests`.manual)
-        #expect(map.mappings[8].path == nil)
+        #expect(map.mappings[8].backing == nil)
         #expect(map.mappings[8].isAnonymous)
         #expect(map.mappings[8].inode == 0)
     }
 
     @Test func `blanks after the inode with no path give a nil path`() throws {
         let mapping = try #require(Mapping("35b1a21000-35b1a22000 rw-p 00000000 00:00 0           "))
-        #expect(mapping.path == nil)
+        #expect(mapping.backing == nil)
     }
 
     @Test func `a path with spaces is kept whole`() throws {
         let mapping = try #require(
             Mapping("7f1000000000-7f1000001000 r--p 00000000 08:02 4242   /home/a user/My  Library/lib one.so ")
         )
-        #expect(mapping.path == "/home/a user/My  Library/lib one.so ")
+        #expect(mapping.backing == .file(try Path(validating: "/home/a user/My  Library/lib one.so ")))
     }
 
     @Test func `[stack] is the path of the main thread's stack`() throws {
         let map = try Linux.Process.Map(parsing: `Linux.Process.Map Tests`.manual)
-        #expect(map.mappings[14].path == "[stack]")
+        #expect(map.mappings[14].backing == .region(.stack))
         #expect(map.mappings[14].range == 0x7fff_b2c0_d000..<0x7fff_b2c2_e000)
         #expect(!map.mappings[14].isAnonymous)
-        #expect(map.mappings[13].path == "[stack:986]")
+        #expect(map.mappings[13].backing == .region(.other("[stack:986]")))
     }
 
     @Test func `[heap] is the path of the heap`() throws {
         let map = try Linux.Process.Map(parsing: `Linux.Process.Map Tests`.manual)
-        #expect(map.mappings[3].path == "[heap]")
+        #expect(map.mappings[3].backing == .region(.heap))
         #expect(map.mappings[3].inode == 0)
         #expect(!map.mappings[3].isAnonymous)
     }
@@ -120,13 +121,13 @@ extension `Linux.Process.Map Tests`.Test.`Edge Case` {
         let mapping = try #require(
             Mapping("7f2000000000-7f2000002000 r-xp 00000000 08:02 99  /tmp/old build/tool (deleted)")
         )
-        #expect(mapping.path == "/tmp/old build/tool (deleted)")
+        #expect(mapping.backing == .deleted(try Path(validating: "/tmp/old build/tool")))
         #expect(mapping.inode == 99)
     }
 
     @Test func `an [anon:name] mapping is anonymous`() throws {
         let mapping = try #require(Mapping("7f3000000000-7f3000002000 rw-p 00000000 00:00 0  [anon:glibc: pthread stack: 12]"))
-        #expect(mapping.path == "[anon:glibc: pthread stack: 12]")
+        #expect(mapping.backing == .region(.anonymous(name: "glibc: pthread stack: 12")))
         #expect(mapping.isAnonymous)
     }
 
@@ -164,7 +165,7 @@ extension `Linux.Process.Map Tests`.Test.`Edge Case` {
     extension `Linux.Process.Map Tests`.Test.Unit {
         @Test func `the map of the current process has its main stack`() throws {
             let map = try Linux.Process.Map(of: .current)
-            #expect(map.mappings.contains { $0.path == "[stack]" && $0.permissions.read && $0.permissions.write })
+            #expect(map.mappings.contains { $0.backing == .region(.stack) && $0.permissions.read && $0.permissions.write })
             #expect(map.mappings == map.mappings.sorted { $0.range.lowerBound < $1.range.lowerBound })
         }
 

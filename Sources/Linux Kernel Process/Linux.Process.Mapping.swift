@@ -1,3 +1,5 @@
+public import Path
+
 extension Linux.Process {
 
     @frozen public struct Mapping: Sendable, Hashable {
@@ -12,9 +14,7 @@ extension Linux.Process {
 
         public var inode: ISO.`9945`.Kernel.Inode
 
-        // swift-linter:disable:next raw concept
-        // REASON: proc(5)'s pathname field as the kernel wrote it: a pseudo-path such as [heap] or [anon:name], or a file name with " (deleted)" after it, which no file has; File.Path would claim a file that may not exist.
-        public var path: String?
+        public var backing: Backing?
 
         public init(
             range: Range<UInt>,
@@ -22,16 +22,14 @@ extension Linux.Process {
             offset: UInt64 = 0,
             device: Device = Device(major: 0, minor: 0),
             inode: ISO.`9945`.Kernel.Inode = 0,
-            // swift-linter:disable:next raw concept
-            // REASON: proc(5)'s pathname field, as the stored property above.
-            path: String? = nil
+            backing: Backing? = nil
         ) {
             self.range = range
             self.permissions = permissions
             self.offset = offset
             self.device = device
             self.inode = inode
-            self.path = path
+            self.backing = backing
         }
     }
 }
@@ -41,8 +39,9 @@ extension Linux.Process.Mapping {
     public var size: Cardinal { Cardinal(range.upperBound - range.lowerBound) }
 
     public var isAnonymous: Bool {
-        guard let path else { return true }
-        return path.hasPrefix("[anon:")
+        guard let backing else { return true }
+        if case .region(.anonymous) = backing { return true }
+        return false
     }
 }
 
@@ -64,10 +63,13 @@ extension Linux.Process.Mapping {
             let inode = UInt64(fields[4], radix: 10)
         else { return nil }
 
-        var path: String? = nil
+        var backing: Backing? = nil
         if fields.count == 6 {
             let name = fields[5].drop { $0 == " " }
-            if !name.isEmpty { path = String(name) }
+            if !name.isEmpty {
+                guard let parsed = Backing(String(name)) else { return nil }
+                backing = parsed
+            }
         }
 
         self.init(
@@ -76,7 +78,7 @@ extension Linux.Process.Mapping {
             offset: offset,
             device: device,
             inode: ISO.`9945`.Kernel.Inode(inode),
-            path: path
+            backing: backing
         )
     }
 }

@@ -110,10 +110,10 @@ let package = Package(
             dependencies: [
                 .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
-                .product(name: "Loader", package: "loader"),
-                .product(name: "String", package: "string"),
-                .product(name: "ISO 9945", package: "iso-9945"),
-                .product(name: "ISO 9945 Loader", package: "iso-9945"),
+                .product(name: "Loader", package: "loader", condition: .when(traits: ["Loader"])),
+                .product(name: "String", package: "string", condition: .when(traits: ["Loader"])),
+                .product(name: "ISO 9945", package: "iso-9945", condition: .when(traits: ["Loader"])),
+                .product(name: "ISO 9945 Loader", package: "iso-9945", condition: .when(traits: ["Loader"])),
             ]
         ),
         .target(
@@ -123,6 +123,7 @@ let package = Package(
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Directory", package: "iso-9945"),
+                .product(name: "Path", package: "path"),
                 .product(name: "Error", package: "error"),
             ]
         ),
@@ -191,6 +192,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Linux Kernel Process"),
                 .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
+                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(
@@ -199,6 +201,7 @@ let package = Package(
                 .target(name: "linux-thread-stack-fixture"),
                 .target(name: "Linux Kernel Thread"),
                 .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
+                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(

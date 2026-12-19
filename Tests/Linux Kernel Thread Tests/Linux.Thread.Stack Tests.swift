@@ -1,5 +1,6 @@
 import ISO_9945_Kernel_Process
 import Linux_Kernel_Thread
+import Path
 import Testing
 
 #if canImport(Glibc)
@@ -31,16 +32,16 @@ extension `Linux.Thread.Stack Tests` {
         )
     }
 
-    static func memory(at address: UInt, size: UInt, path: String? = nil) -> Mapping {
+    static func memory(at address: UInt, size: UInt, backing: Mapping.Backing? = nil) -> Mapping {
         Mapping(
             range: address..<(address + size),
             permissions: .init(read: true, write: true, execute: false),
-            path: path
+            backing: backing
         )
     }
 
-    static func stack(at address: UInt, size: UInt, path: String? = nil) -> [Mapping] {
-        [guardian(at: address), memory(at: address + page, size: size, path: path)]
+    static func stack(at address: UInt, size: UInt, backing: Mapping.Backing? = nil) -> [Mapping] {
+        [guardian(at: address), memory(at: address + page, size: size, backing: backing)]
     }
 
     static func layout(_ mappings: [Mapping], guards: [Range<UInt>] = []) -> Linux.Thread.Stack.Layout {
@@ -54,11 +55,11 @@ extension `Linux.Thread.Stack Tests`.Test.Unit {
     @Test func `guarded anonymous mappings of one size are the stacks`() {
         let size: UInt = 512 * 1024
         let layout = Tests.layout(
-            [Tests.memory(at: 0x1000_0000, size: 0x21000, path: "[heap]")]
+            [Tests.memory(at: 0x1000_0000, size: 0x21000, backing: .region(.heap))]
                 + Tests.stack(at: 0x7000_0000, size: size)
                 + Tests.stack(at: 0x7100_0000, size: size)
                 + Tests.stack(at: 0x7200_0000, size: size)
-                + [Tests.memory(at: 0x7ffe_0000_0000, size: 0x21000, path: "[stack]")]
+                + [Tests.memory(at: 0x7ffe_0000_0000, size: 0x21000, backing: .region(.stack))]
         )
         #expect(layout.size == Cardinal(size))
         #expect(layout.mappings.map(\.range.lowerBound) == [0x7000_1000, 0x7100_1000, 0x7200_1000])
@@ -129,14 +130,14 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
 
     @Test func `a mapping with a file or a pseudo-path is not a candidate`() {
         let layout = Tests.layout(
-            Tests.stack(at: 0x7000_0000, size: 0x80000, path: "/usr/lib/libc.so.6")
-                + Tests.stack(at: 0x7100_0000, size: 0x80000, path: "[stack]")
+            Tests.stack(at: 0x7000_0000, size: 0x80000, backing: .file("/usr/lib/libc.so.6"))
+                + Tests.stack(at: 0x7100_0000, size: 0x80000, backing: .region(.stack))
         )
         #expect(layout.mappings.isEmpty)
     }
 
     @Test func `a named anonymous mapping is a candidate`() {
-        let layout = Tests.layout(Tests.stack(at: 0x7000_0000, size: 0x80000, path: "[anon:glibc: pthread stack: 7]"))
+        let layout = Tests.layout(Tests.stack(at: 0x7000_0000, size: 0x80000, backing: .region(.anonymous(name: "glibc: pthread stack: 7"))))
         #expect(layout.mappings.count == 1)
     }
 
