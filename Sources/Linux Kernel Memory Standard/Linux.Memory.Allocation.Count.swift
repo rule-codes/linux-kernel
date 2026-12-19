@@ -11,8 +11,11 @@ extension Linux.Memory.Allocation {
 
         public let calls: Cardinal
 
-        public init(calls: Cardinal = .zero) {
+        public let bytes: Cardinal
+
+        public init(calls: Cardinal = .zero, bytes: Cardinal = .zero) {
             self.calls = calls
+            self.bytes = bytes
         }
     }
 }
@@ -21,7 +24,8 @@ extension Linux.Memory.Allocation.Count {
 
     public static func capture() -> Self {
         #if os(Linux)
-            Self(calls: Cardinal(unsafe tracking_thread_counters().pointee.calls))
+            let process = tracking_process()
+            return Self(calls: Cardinal(UInt(process.calls)), bytes: Cardinal(UInt(process.bytes)))
         #else
             Self()
         #endif
@@ -33,6 +37,6 @@ extension Linux.Memory.Allocation.Count {
         let before = capture()
         try body()
         let after = capture()
-        return Self(calls: after.calls.subtract.saturating(before.calls))
+        return Self(calls: after.calls.subtract.saturating(before.calls), bytes: after.bytes.subtract.saturating(before.bytes))
     }
 }

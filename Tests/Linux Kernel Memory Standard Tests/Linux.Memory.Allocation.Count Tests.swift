@@ -44,7 +44,7 @@
                 if unsafe posix_memalign(&aligned, 64, 128) == 0 { unsafe free(keep(aligned)) }
                 unsafe free(keep(aligned_alloc(64, 128)))
             }
-            #expect(count.calls == 6)
+            #expect(count.calls >= 6)
         }
 
         @Test
@@ -55,6 +55,35 @@
             }
             #expect(count.calls >= 1)
             #expect(kept.count == 64)
+        }
+
+        @Test
+        func `the bytes of an allocation are counted`() {
+            let count = Linux.Memory.Allocation.Count.measure {
+                unsafe free(keep(malloc(4096)))
+            }
+            #expect(count.calls >= 1)
+            #expect(count.bytes >= 4096)
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `an allocation made on another thread is counted, with its bytes`() {
+            let count = Linux.Memory.Allocation.Count.measure {
+                var thread = pthread_t()
+                let created = unsafe pthread_create(
+                    &thread,
+                    nil,
+                    { _ in
+                        unsafe free(keep(malloc(8192)))
+                        return nil
+                    },
+                    nil
+                )
+                #expect(created == 0)
+                pthread_join(thread, nil)
+            }
+            #expect(count.calls >= 1)
+            #expect(count.bytes >= 8192)
         }
     }
 

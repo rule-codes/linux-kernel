@@ -8,6 +8,22 @@
 
 static __thread tracking_counters counters;
 
+// The process-wide count: every thread adds to it, so work on a worker thread is in it.
+static uint64_t process_calls = 0;
+static uint64_t process_bytes = 0;
+
+static inline void count_call(size_t size) {
+    __atomic_fetch_add(&process_calls, 1, __ATOMIC_RELAXED);
+    __atomic_fetch_add(&process_bytes, (uint64_t)size, __ATOMIC_RELAXED);
+}
+
+tracking_process_count tracking_process(void) {
+    tracking_process_count count;
+    count.calls = __atomic_load_n(&process_calls, __ATOMIC_RELAXED);
+    count.bytes = __atomic_load_n(&process_bytes, __ATOMIC_RELAXED);
+    return count;
+}
+
 static void* (*real_malloc)(size_t) = NULL;
 static void* (*real_calloc)(size_t, size_t) = NULL;
 static void* (*real_realloc)(void*, size_t) = NULL;
@@ -40,7 +56,7 @@ void* malloc(size_t size) {
     pthread_once(&init_once, init_hooks);
     void* ptr = real_malloc(size);
     if (ptr != NULL) {
-        counters.calls++;
+        count_call(size);
         counters.counted.allocations++;
         counters.counted.bytes_allocated += size;
     }
@@ -57,28 +73,28 @@ void* calloc(size_t count, size_t size) {
     }
     pthread_once(&init_once, init_hooks);
     void* ptr = real_calloc(count, size);
-    if (ptr != NULL) counters.calls++;
+    if (ptr != NULL) count_call(count * size);
     return ptr;
 }
 
 void* realloc(void* old, size_t size) {
     pthread_once(&init_once, init_hooks);
     void* ptr = real_realloc(old, size);
-    if (ptr != NULL) counters.calls++;
+    if (ptr != NULL) count_call(size);
     return ptr;
 }
 
 int posix_memalign(void** out, size_t alignment, size_t size) {
     pthread_once(&init_once, init_hooks);
     int result = real_posix_memalign(out, alignment, size);
-    if (result == 0) counters.calls++;
+    if (result == 0) count_call(size);
     return result;
 }
 
 void* aligned_alloc(size_t alignment, size_t size) {
     pthread_once(&init_once, init_hooks);
     void* ptr = real_aligned_alloc(alignment, size);
-    if (ptr != NULL) counters.calls++;
+    if (ptr != NULL) count_call(size);
     return ptr;
 }
 
