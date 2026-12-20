@@ -22,11 +22,12 @@ extension Linux.Process.Mapping.Backing.Region {
         case "[vsyscall]": self = .vsyscall
 
         default:
-            if text.hasPrefix("[anon:"), text.hasSuffix("]") {
-                self = .anonymous(name: String(text.dropFirst(6).dropLast()))
-            } else {
-                self = .other(String(text))
-            }
+            self =
+                if text.hasPrefix("[anon:"), text.hasSuffix("]") {
+                    .anonymous(name: String(text.dropFirst(6).dropLast()))
+                } else {
+                    .other(String(text))
+                }
         }
     }
 }
