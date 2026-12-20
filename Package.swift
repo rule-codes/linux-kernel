@@ -135,6 +135,7 @@ let package = Package(
                 .product(name: "CPU", package: "cpu"),
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
+                .product(name: "Path", package: "path"),
                 .product(name: "Error", package: "error"),
             ]
         ),

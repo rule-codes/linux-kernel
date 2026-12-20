@@ -38,7 +38,7 @@ extension Linux.Control.Group.CPU.Set {
             }
             let file = hierarchy.isUnified ? "/cpuset.cpus.effective" : "/cpuset.effective_cpus"
             for directory in hierarchy.directories {
-                guard let text = try Linux.Control.Group.text(at: directory + file) else { continue }
+                guard let text = try Linux.Control.Group.text(at: directory, suffix: file) else { continue }
                 try self.init(parsing: text)
                 return
             }

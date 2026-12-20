@@ -1,11 +1,13 @@
+public import Path
+
 extension Linux.Control.Group {
 
     package struct Hierarchy: Sendable, Hashable {
         package var isUnified: Bool
 
-        package var directories: [Swift::String]
+        package var directories: [Path]
 
-        package init(isUnified: Bool, directories: [Swift::String]) {
+        package init(isUnified: Bool, directories: [Path]) {
             self.isUnified = isUnified
             self.directories = directories
         }
@@ -35,19 +37,24 @@ extension Linux.Control.Group.Hierarchy {
     private init(membership: Linux.Control.Group.Membership, mount: Linux.Control.Group.Mount) {
         let relative: Substring =
             if mount.root == "/" {
-                membership.path[...]
-            } else if membership.path.hasPrefix(mount.root + "/") {
-                membership.path.dropFirst(mount.root.count)
+                membership.path.string[...]
+            } else if membership.path.string.hasPrefix(mount.root + "/") {
+                membership.path.string.dropFirst(mount.root.count)
             } else {
                 ""
             }
         var names = relative.split(separator: "/")
         if names.contains("..") { names = [] }
         let point = mount.point == "/" ? "" : mount.point
-        var directories: [Swift::String] = []
+        var directories: [Path] = []
         directories.reserveCapacity(names.count + 1)
         for depth in (0...names.count).reversed() {
-            directories.append(point + names[..<depth].map { "/" + $0 }.joined())
+            let directory = point + names[..<depth].map { "/" + $0 }.joined()
+            do throws(Path.Error) {
+                directories.append(try Path(validating: directory))
+            } catch {
+                continue
+            }
         }
         self.init(isUnified: mount.isUnified, directories: directories)
     }

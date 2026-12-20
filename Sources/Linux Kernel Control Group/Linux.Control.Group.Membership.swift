@@ -1,3 +1,5 @@
+public import Path
+
 extension Linux.Control.Group {
 
     package struct Membership: Sendable, Hashable {
@@ -5,9 +7,9 @@ extension Linux.Control.Group {
 
         package var controllers: [Swift::String]
 
-        package var path: Swift::String
+        package var path: Path
 
-        package init(hierarchy: Int, controllers: [Swift::String], path: Swift::String) {
+        package init(hierarchy: Int, controllers: [Swift::String], path: Path) {
             self.hierarchy = hierarchy
             self.controllers = controllers
             self.path = path
@@ -22,10 +24,16 @@ extension Linux.Control.Group.Membership {
     package init?(_ line: some StringProtocol) {
         let fields = line.split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)
         guard fields.count == 3, let hierarchy = Int(fields[0]), fields[2].hasPrefix("/") else { return nil }
+        let path: Path
+        do throws(Path.Error) {
+            path = try Path(validating: Swift::String(fields[2]))
+        } catch {
+            return nil
+        }
         self.init(
             hierarchy: hierarchy,
             controllers: fields[1].split(separator: ",").map { Swift::String($0) },
-            path: Swift::String(fields[2])
+            path: path
         )
     }
 

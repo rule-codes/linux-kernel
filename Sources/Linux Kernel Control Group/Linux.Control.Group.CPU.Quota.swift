@@ -1,3 +1,5 @@
+import Path
+
 extension Linux.Control.Group.CPU {
 
     @frozen public struct Quota: Sendable, Hashable {
@@ -58,13 +60,13 @@ extension Linux.Control.Group.CPU.Quota {
             self = tightest
         }
 
-        private init?(in directory: Swift::String, isUnified: Bool) throws(Linux.Process.Error) {
+        private init?(in directory: Path, isUnified: Bool) throws(Linux.Process.Error) {
             if isUnified {
-                guard let maximum = try Linux.Control.Group.text(at: directory + "/cpu.max") else { return nil }
+                guard let maximum = try Linux.Control.Group.text(at: directory, suffix: "/cpu.max") else { return nil }
                 try self.init(maximum: maximum)
             } else {
-                guard let quota = try Linux.Control.Group.text(at: directory + "/cpu.cfs_quota_us"),
-                    let period = try Linux.Control.Group.text(at: directory + "/cpu.cfs_period_us")
+                guard let quota = try Linux.Control.Group.text(at: directory, suffix: "/cpu.cfs_quota_us"),
+                    let period = try Linux.Control.Group.text(at: directory, suffix: "/cpu.cfs_period_us")
                 else { return nil }
                 try self.init(quota: quota, period: period)
             }
@@ -73,7 +75,20 @@ extension Linux.Control.Group.CPU.Quota {
 
     extension Linux.Control.Group {
 
-        package static func text(at path: Swift::String) throws(Linux.Process.Error) -> Swift::String? {
+        package static func text(
+            at directory: Path,
+            suffix: Swift::String
+        ) throws(Linux.Process.Error) -> Swift::String? {
+            let path: Path
+            do throws(Path.Error) {
+                path = try Path(validating: directory.string + suffix)
+            } catch {
+                return nil
+            }
+            return try text(at: path)
+        }
+
+        package static func text(at path: Path) throws(Linux.Process.Error) -> Swift::String? {
             do throws(Linux.Process.Error) {
                 return try Linux.Process.text(at: path)
             } catch  where error == .missing {

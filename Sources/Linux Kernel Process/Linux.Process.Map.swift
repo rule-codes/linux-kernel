@@ -41,7 +41,7 @@ extension Linux.Process.Map {
 
     extension Linux.Process {
 
-        package static func text(at path: Swift::String) throws(Linux.Process.Error) -> Swift::String {
+        package static func text(at path: Path) throws(Linux.Process.Error) -> Swift::String {
             let descriptor = try Linux.Process.open(path)
 
             let size = 1 << 16
@@ -65,23 +65,20 @@ extension Linux.Process.Map {
         }
 
         package static func open(
-            _ path: Swift::String
+            _ path: Path
         ) throws(Linux.Process.Error) -> ISO.`9945`.Kernel.Descriptor {
-            do throws(Path.String.Error<ISO.`9945`.Kernel.File.Open.Error>) {
-                return try Path.scope(path) {
-                    (path: borrowing Path.Borrowed) throws(ISO.`9945`.Kernel.File.Open.Error) in
-                    try ISO.`9945`.Kernel.File.Open.open(
-                        path: path,
-                        mode: .read,
-                        permissions: .standard,
-                        options: [.execClose]
-                    )
-                }
+            do throws(ISO.`9945`.Kernel.File.Open.Error) {
+                return try ISO.`9945`.Kernel.File.Open.open(
+                    path: path.view,
+                    mode: .read,
+                    permissions: .standard,
+                    options: [.execClose]
+                )
             } catch {
                 switch error {
-                case .conversion, .body(.path): throw .missing
-                case .body(.handle(let handle)): throw .platform(Error::Error(code: handle.code))
-                case .body(.platform(let platform)): throw Linux.Process.Error(code: platform.code)
+                case .path: throw .missing
+                case .handle(let handle): throw .platform(Error::Error(code: handle.code))
+                case .platform(let platform): throw Linux.Process.Error(code: platform.code)
                 }
             }
         }
