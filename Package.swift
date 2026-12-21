@@ -24,6 +24,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/linux", branch: "main"),
+        .package(url: "https://github.com/rule-codes/clock", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/pair",
@@ -95,6 +96,7 @@ let package = Package(
                 .product(name: "Binary", package: "binary"),
                 .product(name: "CPU", package: "cpu"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Clock", package: "clock"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Error", package: "error"),
                 .product(name: "Memory", package: "memory"),
@@ -213,6 +215,7 @@ let package = Package(
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
+                .product(name: "Clock", package: "clock"),
                 .product(name: "Error", package: "error"),
                 .product(name: "Random", package: "random"),
                 .product(name: "Memory", package: "memory"),

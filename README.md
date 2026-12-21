@@ -6,6 +6,7 @@ Use this package when you need what only Linux offers beyond POSIX: eventfd, epo
 
 - Everything is compiled only when building for Linux, apart from a few pieces that also build for Android or the BSDs.
 - The eventfd, epoll, signalfd and timerfd descriptors this package creates are close-on-exec unless you pass other flags. A timerfd uses the monotonic clock unless you pass another. `Linux.Kernel.Timer.Descriptor.arm(at:)` arms it for an absolute time on its clock, or moves it there; it and `disarm()` also clear an expiry not yet read.
+- `Clock.Continuous.now` reads CLOCK_BOOTTIME, which counts while the machine sleeps. `Clock.Suspending.now` reads CLOCK_MONOTONIC, which stops.
 - `Linux.Kernel.Event.Descriptor.signal()` never fails: a counter that is already full, or a descriptor that is already closed, is ignored. Reading or writing a non-blocking event descriptor that is not ready fails as would-block.
 - Read interest on epoll also asks for peer hang-up. Polling into an empty event array returns 0 at once without waiting. A wait interrupted by a signal fails as interrupted rather than with an error code.
 - `Linux.Kernel.File.Clone.Capability.probe(at:)` reports reflink support only for Btrfs and XFS. `Linux.Kernel.File.Clone.Ficlone.attempt(source:destination:)` returns false, rather than throwing, when the filesystem cannot clone or the files are on different devices. `Linux.Kernel.File.Clone.CopyRange.copy(source:destination:length:)` stops without an error if the source ends before `length` bytes.
