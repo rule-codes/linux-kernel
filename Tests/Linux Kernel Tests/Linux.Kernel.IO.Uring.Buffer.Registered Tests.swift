@@ -55,7 +55,7 @@
             return result
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a pipe is written and read through registered buffers`() throws {
             var uring = try Self.ring()
             let storage = UnsafeMutableRawPointer.allocate(byteCount: Self.size * 2, alignment: Self.size)
@@ -104,7 +104,7 @@
             try uring.unregisterBuffers()
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a buffer index that is not registered fails with EFAULT`() throws {
             var uring = try Self.ring()
             let storage = UnsafeMutableRawPointer.allocate(byteCount: Self.size, alignment: Self.size)

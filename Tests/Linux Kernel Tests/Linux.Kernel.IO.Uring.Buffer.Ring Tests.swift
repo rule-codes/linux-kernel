@@ -82,7 +82,7 @@
     }
 
     extension Kernel.IO.Uring.Buffer.Ring.Test.Integration {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a read picks a buffer of the registered ring and names its id`() throws {
             var params = Kernel.IO.Uring.Params()
             let descriptor = try Kernel.IO.Uring.setup(

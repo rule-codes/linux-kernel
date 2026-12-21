@@ -48,7 +48,7 @@
     }
 
     extension Kernel.IO.Uring.Test.Unit {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `setup with invalid entries throws`() throws {
             var params = Kernel.IO.Uring.Params()
 
@@ -63,7 +63,7 @@
 
     extension Kernel.IO.Uring.Test.Integration {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `nop round-trip through Slot coroutine`() throws {
 
             var params = Kernel.IO.Uring.Params()
@@ -102,7 +102,7 @@
             #expect(receivedResult == 0)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `batch nop submission via Slot`() throws {
             var params = Kernel.IO.Uring.Params()
             let fd = try Kernel.IO.Uring.setup(
@@ -139,7 +139,7 @@
             #expect(received == Set(tags))
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `repeated next access without advance writes same slot`() throws {
             var params = Kernel.IO.Uring.Params()
             let fd = try Kernel.IO.Uring.setup(
@@ -173,7 +173,7 @@
             #expect(receivedData == secondData)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Slot.entry _modify writes through to mmap'd memory`() throws {
             var params = Kernel.IO.Uring.Params()
             let fd = try Kernel.IO.Uring.setup(

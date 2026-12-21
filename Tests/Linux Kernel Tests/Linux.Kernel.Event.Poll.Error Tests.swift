@@ -45,7 +45,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `wait case stores error code`() {
             let code = Error::Error.Code.posix(EFAULT)
             let error = Kernel.Event.Poll.Error.wait(code)
@@ -82,7 +82,7 @@
             #expect(error.description.contains("epoll_ctl failed"))
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `wait description format`() {
             let code = Error::Error.Code.posix(EFAULT)
             let error = Kernel.Event.Poll.Error.wait(code)
