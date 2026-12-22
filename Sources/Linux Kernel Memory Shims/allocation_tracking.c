@@ -8,17 +8,20 @@
 
 static __thread tracking_counters counters;
 
-// The process-wide count: every thread adds to it, so work on a worker thread is in it.
+// The process-wide count: every thread adds to it, so work on a worker thread is in it. The calling thread's own
+// count is `counters.called`.
 static uint64_t process_calls = 0;
 static uint64_t process_bytes = 0;
 
 static inline void count_call(size_t size) {
     __atomic_fetch_add(&process_calls, 1, __ATOMIC_RELAXED);
     __atomic_fetch_add(&process_bytes, (uint64_t)size, __ATOMIC_RELAXED);
+    counters.called.calls++;
+    counters.called.bytes += (uint64_t)size;
 }
 
-tracking_process_count tracking_process(void) {
-    tracking_process_count count;
+tracking_call_count tracking_process(void) {
+    tracking_call_count count;
     count.calls = __atomic_load_n(&process_calls, __ATOMIC_RELAXED);
     count.bytes = __atomic_load_n(&process_bytes, __ATOMIC_RELAXED);
     return count;

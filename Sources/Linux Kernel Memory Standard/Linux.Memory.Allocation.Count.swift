@@ -24,8 +24,7 @@ extension Linux.Memory.Allocation.Count {
 
     public static func capture() -> Self {
         #if os(Linux)
-            let process = tracking_process()
-            return Self(calls: Cardinal(UInt(process.calls)), bytes: Cardinal(UInt(process.bytes)))
+            Self(tracking_process())
         #else
             Self()
         #endif
@@ -34,9 +33,25 @@ extension Linux.Memory.Allocation.Count {
     public static func measure<Failure: Swift.Error>(
         _ body: () throws(Failure) -> Void
     ) throws(Failure) -> Self {
-        let before = capture()
+        let before = thread()
         try body()
-        let after = capture()
+        let after = thread()
         return Self(calls: after.calls.subtract.saturating(before.calls), bytes: after.bytes.subtract.saturating(before.bytes))
     }
+
+    private static func thread() -> Self {
+        #if os(Linux)
+            Self(unsafe tracking_thread_counters().pointee.called)
+        #else
+            Self()
+        #endif
+    }
 }
+
+#if os(Linux)
+    extension Linux.Memory.Allocation.Count {
+        private init(_ count: tracking_call_count) {
+            self.init(calls: Cardinal(UInt(count.calls)), bytes: Cardinal(UInt(count.bytes)))
+        }
+    }
+#endif

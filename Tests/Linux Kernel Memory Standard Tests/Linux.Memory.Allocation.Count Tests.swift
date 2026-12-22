@@ -21,6 +21,8 @@
 
     let kept = Atomic<Int>(0)
 
+    private let released = Atomic<Bool>(false)
+
     @inline(never)
     func keep(_ block: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
         kept.store(Int(bitPattern: block), ordering: .relaxed)
@@ -30,12 +32,8 @@
     extension `Linux.Memory.Allocation.Count Tests`.Test.Unit {
         @Test
         func `an empty body makes no allocation call`() {
-            var least = Cardinal.max
-            for _ in 0..<200 {
-                let count = Linux.Memory.Allocation.Count.measure {}
-                if count.calls < least { least = count.calls }
-            }
-            #expect(least == 0)
+            let count = Linux.Memory.Allocation.Count.measure {}
+            #expect(count == .init())
         }
 
         @Test
@@ -48,7 +46,7 @@
                 if unsafe posix_memalign(&aligned, 64, 128) == 0 { unsafe free(keep(aligned)) }
                 unsafe free(keep(aligned_alloc(64, 128)))
             }
-            #expect(count.calls >= 6)
+            #expect(count == .init(calls: 6, bytes: 4408))
         }
 
         @Test
@@ -71,23 +69,33 @@
         }
 
         @Test(.timeLimit(.minutes(1)))
-        func `an allocation made on another thread is counted, with its bytes`() {
+        func `an allocation on another thread is in capture and not in measure`() {
+            let before = Linux.Memory.Allocation.Count.capture()
             let count = Linux.Memory.Allocation.Count.measure {
+                released.store(false, ordering: .releasing)
                 var thread = pthread_t()
                 let created = unsafe pthread_create(
                     &thread,
                     nil,
                     { _ in
-                        unsafe free(keep(malloc(8192)))
+                        for _ in 0..<1000 {
+                            unsafe free(keep(malloc(8192)))
+                            unsafe free(keep(calloc(1, 8192)))
+                            unsafe free(keep(realloc(nil, 8192)))
+                        }
+                        released.store(true, ordering: .releasing)
                         return nil
                     },
                     nil
                 )
-                #expect(created == 0)
+                precondition(created == 0)
+                while !released.load(ordering: .acquiring) { sched_yield() }
                 pthread_join(thread, nil)
             }
-            #expect(count.calls >= 1)
-            #expect(count.bytes >= 8192)
+            let after = Linux.Memory.Allocation.Count.capture()
+            #expect(count.calls < 100)
+            #expect(count.bytes < 8192)
+            #expect(after.calls.subtract.saturating(before.calls) >= 3000)
         }
     }
 
