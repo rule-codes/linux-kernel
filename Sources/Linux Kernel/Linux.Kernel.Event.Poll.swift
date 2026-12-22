@@ -4,7 +4,6 @@
     public import ISO_9945_Kernel_Time
     @_spi(Syscall) public import ISO_9945
     import Error
-    internal import Time
 
     internal import ISO_9945_C_Library
 
@@ -141,8 +140,12 @@
             events: inout [Event],
             timeout: Swift.Duration?
         ) throws(Linux.Kernel.Event.Poll.Error) -> Int {
-            let ms = Time::Time.Instant.milliseconds(from: timeout)
-            return try wait(epoll, events: &events, timeout: ms)
+            return try wait(epoll, events: &events, timeout: milliseconds(timeout))
+        }
+
+        package static func milliseconds(_ timeout: Swift.Duration?) -> Int32 {
+            guard let timeout else { return -1 }
+            return Int32(clamping: timeout.attoseconds / 1_000_000_000_000_000)
         }
     }
 

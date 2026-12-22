@@ -70,7 +70,6 @@ let package = Package(
             traits: ["File", "Socket", "Environment", .trait(name: "Loader", condition: .when(traits: ["Loader"]))]
         ),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
-        .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/difference", branch: "main", traits: ["Tagged"]),
     ],
     targets: [
@@ -80,7 +79,6 @@ let package = Package(
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .product(name: "String", package: "string"),
                 .product(name: "Linux", package: "linux"),
-                .product(name: "Time", package: "time"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Environment", package: "iso-9945"),
