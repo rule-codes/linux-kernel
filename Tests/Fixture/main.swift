@@ -2,11 +2,7 @@
 
     import Linux_Kernel_Thread
 
-    #if canImport(Glibc)
-        import Glibc
-    #elseif canImport(Musl)
-        import Musl
-    #endif
+    import ISO_9945_C_Library
 
     @inline(never)
     func descend(_ depth: Int) -> Int {

@@ -1,11 +1,7 @@
 #if os(Linux)
 
     public import Memory
-    #if canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension Memory.Map.Advice {
 

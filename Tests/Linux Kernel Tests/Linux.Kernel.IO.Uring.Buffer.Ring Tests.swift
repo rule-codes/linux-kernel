@@ -5,11 +5,7 @@
     import ISO_9945
     private typealias Kernel = Linux.Kernel
 
-    #if canImport(Glibc)
-        import Glibc
-    #elseif canImport(Musl)
-        import Musl
-    #endif
+    import ISO_9945_C_Library
 
     private func probeProvidedBufferRing() -> Bool {
         guard let count = Kernel.IO.Uring.Buffer.Ring.Count(1) else { return false }

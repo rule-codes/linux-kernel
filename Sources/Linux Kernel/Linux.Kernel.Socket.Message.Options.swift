@@ -2,11 +2,7 @@
 
     public import ISO_9945
     import ISO_9945_Kernel_Socket
-    #if canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.Socket.Message.Options {
 

@@ -3,11 +3,7 @@
 
         public import Loader
         internal import String
-        #if canImport(Glibc)
-            internal import Glibc
-        #elseif canImport(Musl)
-            internal import Musl
-        #endif
+        internal import ISO_9945_C_Library
         internal import Linux_Kernel_Shims
 
         extension Loader.Symbol.Scope {

@@ -8,11 +8,7 @@
     import ISO_9945
     private typealias Kernel = Linux.Kernel
 
-    #if canImport(Glibc)
-        import Glibc
-    #elseif canImport(Musl)
-        import Musl
-    #endif
+    import ISO_9945_C_Library
 
     #if canImport(Linux_Kernel_Shims)
         import Linux_Kernel_Shims

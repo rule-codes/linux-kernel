@@ -3,11 +3,7 @@
     @_spi(Syscall) public import ISO_9945
     import Error
 
-    #if canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     #if canImport(Linux_Kernel_Shims)
         internal import Linux_Kernel_Shims
@@ -50,19 +46,11 @@
 
         public mutating func read() throws(Linux.Kernel.Event.Descriptor.Error) -> UInt64 {
             var value: UInt64 = 0
-            #if canImport(Glibc)
-                let result = unsafe Glibc.read(
-                    descriptor._rawValue,
-                    &value,
-                    MemoryLayout<UInt64>.size
-                )
-            #elseif canImport(Musl)
-                let result = unsafe Musl.read(
-                    descriptor._rawValue,
-                    &value,
-                    MemoryLayout<UInt64>.size
-                )
-            #endif
+            let result = unsafe ISO_9945_C_Library.read(
+                descriptor._rawValue,
+                &value,
+                MemoryLayout<UInt64>.size
+            )
             guard result == MemoryLayout<UInt64>.size else {
                 let code = Error::Error.Code.posix(errno)
                 if code == .posix(EAGAIN) || code == .posix(EWOULDBLOCK) {
@@ -75,19 +63,11 @@
 
         public mutating func write(_ value: UInt64) throws(Linux.Kernel.Event.Descriptor.Error) {
             var val = value
-            #if canImport(Glibc)
-                let result = unsafe Glibc.write(
-                    descriptor._rawValue,
-                    &val,
-                    MemoryLayout<UInt64>.size
-                )
-            #elseif canImport(Musl)
-                let result = unsafe Musl.write(
-                    descriptor._rawValue,
-                    &val,
-                    MemoryLayout<UInt64>.size
-                )
-            #endif
+            let result = unsafe ISO_9945_C_Library.write(
+                descriptor._rawValue,
+                &val,
+                MemoryLayout<UInt64>.size
+            )
             guard result == MemoryLayout<UInt64>.size else {
                 let code = Error::Error.Code.posix(errno)
                 if code == .posix(EAGAIN) || code == .posix(EWOULDBLOCK) {
@@ -103,11 +83,7 @@
 
         package static func signal(rawDescriptor fd: Int32) {
             var val: UInt64 = 1
-            #if canImport(Glibc)
-                let result = unsafe Glibc.write(fd, &val, MemoryLayout<UInt64>.size)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.write(fd, &val, MemoryLayout<UInt64>.size)
-            #endif
+            let result = unsafe ISO_9945_C_Library.write(fd, &val, MemoryLayout<UInt64>.size)
             if result < 0 {
                 let code = Error::Error.Code.posix(errno)
                 if code == .posix(EAGAIN) || code == .posix(EWOULDBLOCK) || code == .posix(EBADF) {

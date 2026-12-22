@@ -3,11 +3,7 @@
     import Linux_Kernel
     import Testing
 
-    #if canImport(Glibc)
-        import Glibc
-    #elseif canImport(Musl)
-        import Musl
-    #endif
+    import ISO_9945_C_Library
 
     extension Clock.Suspending {
         @Suite struct Test {

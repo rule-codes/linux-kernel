@@ -11,11 +11,7 @@
     import ISO_9945_Kernel_Socket
     import ISO_9945_Kernel_Socket_Address
 
-    #if canImport(Glibc)
-        import Glibc
-    #elseif canImport(Musl)
-        import Musl
-    #endif
+    import ISO_9945_C_Library
 
     #if canImport(Linux_Kernel_Shims)
         import Linux_Kernel_Shims

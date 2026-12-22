@@ -1,13 +1,8 @@
+import ISO_9945_C_Library
 import ISO_9945_Kernel_Process
 import Linux_Kernel_Thread
 import Path
 import Testing
-
-#if canImport(Glibc)
-    import Glibc
-#elseif canImport(Musl)
-    import Musl
-#endif
 
 enum `Linux.Thread.Stack Tests` {}
 

@@ -4,11 +4,7 @@
     @_spi(Syscall) public import ISO_9945_Kernel_Signal
     import Error
 
-    #if canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     #if canImport(Linux_Kernel_Shims)
         internal import Linux_Kernel_Shims

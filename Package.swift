@@ -77,6 +77,7 @@ let package = Package(
         .target(
             name: "Linux Kernel",
             dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .product(name: "String", package: "string"),
                 .product(name: "Linux", package: "linux"),
                 .product(name: "Time", package: "time"),
@@ -108,6 +109,7 @@ let package = Package(
         .target(
             name: "Linux Kernel Loader",
             dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945", condition: .when(traits: ["Loader"])),
                 .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Loader", package: "loader", condition: .when(traits: ["Loader"])),
@@ -148,7 +150,8 @@ let package = Package(
         .executableTarget(
             name: "linux-thread-stack-fixture",
             dependencies: [
-                .target(name: "Linux Kernel Thread")
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "Linux Kernel Thread"),
             ],
             path: "Tests/Fixture"
         ),
@@ -195,6 +198,7 @@ let package = Package(
         .testTarget(
             name: "Linux Kernel Thread Tests",
             dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "linux-thread-stack-fixture"),
                 .target(name: "Linux Kernel Thread"),
                 .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
@@ -204,6 +208,7 @@ let package = Package(
         .testTarget(
             name: "Linux Kernel Tests",
             dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Reference Shims", condition: .when(platforms: [.linux])),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),

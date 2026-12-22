@@ -10,11 +10,7 @@ extension Linux.Kernel.File {
     import Path
     public import String
 
-    #if canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
     internal import Linux_Kernel_Shims
 
     extension Linux.Kernel.File.Clone.Capability {
@@ -52,11 +48,7 @@ extension Linux.Kernel.File {
         ) throws(Linux.Kernel.File.Clone.Error.Syscall) -> ISO.`9945`.Kernel.File.Size {
             try unsafe path.withUnsafePointer {
                 cString throws(Linux.Kernel.File.Clone.Error.Syscall) in
-                #if canImport(Glibc)
-                    var statBuf = Glibc.stat()
-                #elseif canImport(Musl)
-                    var statBuf = Musl.stat()
-                #endif
+                var statBuf = ISO_9945_C_Library.stat()
                 let result = unsafe stat(
                     UnsafeRawPointer(cString).assumingMemoryBound(to: CChar.self),
                     &statBuf

@@ -5,11 +5,7 @@
     import Memory
     import Path
 
-    #if canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension Linux.Kernel.Descriptor.Duplicate {
         @frozen public struct Options: OptionSet, Sendable, Equatable, Hashable {

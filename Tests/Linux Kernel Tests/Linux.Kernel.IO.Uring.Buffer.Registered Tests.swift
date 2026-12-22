@@ -6,11 +6,7 @@
     import ISO_9945_Kernel_File
     private typealias Kernel = Linux.Kernel
 
-    #if canImport(Glibc)
-        import Glibc
-    #elseif canImport(Musl)
-        import Musl
-    #endif
+    import ISO_9945_C_Library
 
     extension Kernel.IO.Uring.Register.Buffers {
         enum Test {

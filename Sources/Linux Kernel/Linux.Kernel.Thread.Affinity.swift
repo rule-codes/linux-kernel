@@ -9,13 +9,7 @@ extension Linux.Kernel.Thread {
 
     internal import Linux_Kernel_Shims
 
-    #if canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #elseif canImport(Bionic)
-        internal import Bionic
-    #endif
+    internal import ISO_9945_C_Library
 
     extension Linux.Kernel.Thread.Affinity {
 
