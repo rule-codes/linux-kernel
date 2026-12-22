@@ -81,9 +81,11 @@ extension Linux.Kernel.Thread {
             }
 
             let words = Swift::min(Int(written) / MemoryLayout<UInt>.size, capacity)
-            var cores = Set<Int>()
-            withUnsafeMutablePointer(to: &mask) { maskPtr in
+            return withUnsafeMutablePointer(to: &mask) { maskPtr in
                 unsafe maskPtr.withMemoryRebound(to: UInt.self, capacity: capacity) { longs in
+                    var count = 0
+                    for index in 0..<words { count += unsafe longs[index].nonzeroBitCount }
+                    var cores = Set<Int>(minimumCapacity: count)
                     for index in 0..<words {
                         var word = unsafe longs[index]
                         while word != 0 {
@@ -91,9 +93,9 @@ extension Linux.Kernel.Thread {
                             word &= word - 1
                         }
                     }
+                    return cores
                 }
             }
-            return cores
         }
     }
 

@@ -20,13 +20,13 @@
         public var description: Swift::String {
             switch self {
             case .create(let code):
-                return "epoll_create1 failed (\(code))"
+                return Swift::String("epoll_create1 failed", code: code)
 
             case .ctl(let code):
-                return "epoll_ctl failed (\(code))"
+                return Swift::String("epoll_ctl failed", code: code)
 
             case .wait(let code):
-                return "epoll_wait failed (\(code))"
+                return Swift::String("epoll_wait failed", code: code)
 
             case .interrupted:
                 return "operation interrupted"

@@ -3,6 +3,10 @@ import Linux_Kernel_Process
 import Path
 import Testing
 
+#if os(Linux)
+    import Glibc
+#endif
+
 enum `Linux.Process.Map Tests` {}
 
 extension `Linux.Process.Map Tests` {
@@ -82,6 +86,17 @@ extension `Linux.Process.Map Tests`.Test.Unit {
 
 extension `Linux.Process.Map Tests`.Test.`Edge Case` {
     typealias Mapping = Linux.Process.Mapping
+
+    @Test func `a deleted file keeps its path without the suffix`() throws {
+        let mapping = try #require(Mapping("00400000-00452000 r-xp 00000000 08:02 1 /usr/lib/a.so (deleted)"))
+        #expect(mapping.backing == .deleted(try Path(validating: "/usr/lib/a.so")))
+    }
+
+    @Test func `a number past its width is no mapping`() {
+        #expect(Mapping("10000000000000000-10000000000000001 r-xp 00000000 08:02 1") == nil)
+        #expect(Mapping("00400000-00452000 r-xp 00000000 08:100000000 1") == nil)
+        #expect(Mapping("00400000-00452000 r-xp 00000000 08:0g 1") == nil)
+    }
 
     @Test func `a line with no path has a nil path and is anonymous`() throws {
         let map = try Linux.Process.Map(parsing: `Linux.Process.Map Tests`.manual)
@@ -167,6 +182,17 @@ extension `Linux.Process.Map Tests`.Test.`Edge Case` {
             let map = try Linux.Process.Map(of: .current)
             #expect(map.mappings.contains { $0.backing == .region(.stack) && $0.permissions.read && $0.permissions.write })
             #expect(map.mappings == map.mappings.sorted { $0.range.lowerBound < $1.range.lowerBound })
+        }
+
+        @Test(.timeLimit(.minutes(1)), arguments: [0, 16383, 16384, 16385, 100_000])
+        func `a text of any length is read whole`(length: Int) throws {
+            let name = "/tmp/linux-kernel-text-\(getpid())-\(length)"
+            let bytes = (0..<length).map { UInt8(ascii: "a") + UInt8($0 % 26) }
+            let file = unsafe try #require(fopen(name, "w"))
+            unsafe fwrite(bytes, 1, length, file)
+            unsafe fclose(file)
+            defer { unsafe unlink(name) }
+            #expect(try Linux.Process.text(at: Path(validating: name)) == String(decoding: bytes, as: UTF8.self))
         }
 
         @Test func `the reader reads the current process's own bytes`() throws {

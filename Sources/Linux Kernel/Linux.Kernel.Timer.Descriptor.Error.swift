@@ -16,10 +16,10 @@
         public var description: Swift::String {
             switch self {
             case .create(let code):
-                return "timer descriptor creation failed (\(code))"
+                return Swift::String("timer descriptor creation failed", code: code)
 
             case .set(let code):
-                return "timer descriptor arm failed (\(code))"
+                return Swift::String("timer descriptor arm failed", code: code)
             }
         }
     }

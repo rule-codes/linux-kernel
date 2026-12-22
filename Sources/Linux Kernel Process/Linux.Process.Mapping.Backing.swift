@@ -11,20 +11,22 @@ extension Linux.Process.Mapping {
 
 extension Linux.Process.Mapping.Backing {
 
-    private static let deletedSuffix = " (deleted)"
-
     public init?(_ text: String) {
-        if text.hasPrefix("[") && text.hasSuffix("]") {
-            self = .region(Region(text))
+        self.init(utf8: text.utf8)
+    }
+
+    package init?(utf8 text: some Swift.Collection<UInt8>) {
+        if text.first == UInt8(ascii: "["), text.suffix(1).isEqual(to: "]") {
+            self = .region(Region(utf8: text))
             return
         }
-        let deleted = text.hasSuffix(Self.deletedSuffix)
-        let name = deleted ? String(text.dropLast(Self.deletedSuffix.count)) : text
-        do throws(Path.Error) {
-            let path = try Path(validating: name)
-            self = deleted ? .deleted(path) : .file(path)
-        } catch {
-            return nil
+        let suffix: StaticString = " (deleted)"
+        let isDeleted = text.suffix(suffix.utf8CodeUnitCount).isEqual(to: suffix)
+        let name = isDeleted ? text.dropLast(suffix.utf8CodeUnitCount) : text[...]
+        guard !name.isEmpty, !name.contains(where: { $0 < 0x20 || $0 == 0x7F }) else { return nil }
+        let path = unsafe Path(count: Cardinal(UInt(name.count))) { base in
+            for (offset, byte) in name.enumerated() { unsafe (base + offset).initialize(to: byte) }
         }
+        self = isDeleted ? .deleted(path) : .file(path)
     }
 }

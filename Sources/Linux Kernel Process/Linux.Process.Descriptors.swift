@@ -1,7 +1,8 @@
 #if os(Linux)
 
     public import ISO_9945_Kernel_File
-    internal import ISO_9945_Kernel_Directory
+    @_spi(Syscall) import ISO_9945
+    internal import Linux_Kernel_Shims
 
     extension Linux.Process {
 
@@ -13,28 +14,47 @@
     extension Linux.Process.Descriptors {
 
         public init(of process: ISO.`9945`.Kernel.Process.ID) throws(Linux.Process.Error) {
-            let stream: ISO.`9945`.Kernel.Directory.Stream
-            do throws(Path.String.Error<ISO.`9945`.Kernel.Directory.Error>) {
-                stream = try Path.scope("/proc/\(process.rawValue)/fd") {
-                    (path: borrowing Path.Borrowed) throws(ISO.`9945`.Kernel.Directory.Error) in
-                    try ISO.`9945`.Kernel.Directory.open(at: path)
+            let directory = try Self.directory(of: process)
+            var storage = InlineArray<512, UInt64>(repeating: 0)
+            var span = storage.mutableSpan
+            var count: UInt = 0
+            var isAtEnd = false
+            while !isAtEnd {
+                let entries = span.withUnsafeMutableBytes { buffer in
+                    unsafe Self.entries(of: directory, into: buffer)
                 }
+                guard let entries else { throw .missing }
+                count += entries
+                isAtEnd = entries == 0
+            }
+            count -= min(count, 2)
+            self.count = Cardinal(count)
+        }
+
+        private static func directory(
+            of process: ISO.`9945`.Kernel.Process.ID
+        ) throws(Linux.Process.Error) -> ISO.`9945`.Kernel.Descriptor {
+            let path = Linux.Process.path("/proc/", Swift::String(Int32(process)), "/fd")
+            do throws(Linux.Process.Error) {
+                return try Linux.Process.open(path.view)
             } catch {
                 throw .missing
             }
-            defer { stream.close() }
-            var count: UInt = 0
-            while true {
-                let entry: ISO.`9945`.Kernel.Directory.Entry?
-                do throws(ISO.`9945`.Kernel.Directory.Error) {
-                    entry = try stream.next()
-                } catch {
-                    throw .missing
-                }
-                guard let entry else { break }
-                if !entry.isDotOrDotDot { count += 1 }
+        }
+
+        private static func entries(
+            of directory: borrowing ISO.`9945`.Kernel.Descriptor,
+            into buffer: UnsafeMutableRawBufferPointer
+        ) -> UInt? {
+            let read = unsafe swift_getdents64(directory._rawValue, buffer.baseAddress, buffer.count)
+            guard read >= 0 else { return nil }
+            var entries: UInt = 0
+            var offset = 0
+            while offset < read {
+                offset += Int(unsafe buffer.loadUnaligned(fromByteOffset: offset + 16, as: UInt16.self))
+                entries += 1
             }
-            self.count = Cardinal(count)
+            return entries
         }
     }
 

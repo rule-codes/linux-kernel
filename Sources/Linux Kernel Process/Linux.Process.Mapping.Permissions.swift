@@ -20,13 +20,17 @@ extension Linux.Process.Mapping.Permissions {
     public var isNone: Bool { !read && !write && !execute }
 
     public init?(_ text: some StringProtocol) {
+        self.init(utf8: text.utf8)
+    }
+
+    package init?(utf8 text: some Swift.Collection<UInt8>) {
         func flag(_ byte: UInt8, _ set: Unicode.Scalar) -> Bool? {
             if byte == UInt8(ascii: set) { return true }
             if byte == UInt8(ascii: "-") { return false }
             return nil
         }
 
-        var bytes = text.utf8.makeIterator()
+        var bytes = text.makeIterator()
         guard
             let first = bytes.next(), let second = bytes.next(),
             let third = bytes.next(), let fourth = bytes.next(),

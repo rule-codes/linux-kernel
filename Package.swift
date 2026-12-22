@@ -67,7 +67,7 @@ let package = Package(
         .package(
             url: "https://github.com/rule-codes/iso-9945",
             branch: "main",
-            traits: ["File", "Socket", "Environment", "Directory", .trait(name: "Loader", condition: .when(traits: ["Loader"]))]
+            traits: ["File", "Socket", "Environment", .trait(name: "Loader", condition: .when(traits: ["Loader"]))]
         ),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
@@ -120,9 +120,9 @@ let package = Package(
             name: "Linux Kernel Process",
             dependencies: [
                 .target(name: "Linux Kernel"),
+                .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
-                .product(name: "ISO 9945 Kernel Directory", package: "iso-9945"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Error", package: "error"),
             ]

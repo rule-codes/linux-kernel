@@ -8,7 +8,8 @@
             @usableFromInline internal let descriptor: ISO.`9945`.Kernel.Descriptor
 
             package init(of process: ISO.`9945`.Kernel.Process.ID) throws(Linux.Process.Error) {
-                self.descriptor = try Linux.Process.open("/proc/\(process.rawValue)/mem")
+                let path = Linux.Process.path("/proc/", Swift::String(Int32(process)), "/mem")
+                self.descriptor = try Linux.Process.open(path.view)
             }
         }
     }

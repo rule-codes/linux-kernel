@@ -404,6 +404,10 @@ static inline int swift_sched_getaffinity(int pid, size_t cpusetsize, void *mask
     return (int)syscall(SYS_sched_getaffinity, pid, cpusetsize, mask);
 }
 
+static inline long swift_getdents64(int fd, void *buffer, size_t size) {
+    return syscall(SYS_getdents64, fd, buffer, size);
+}
+
 static inline pid_t swift_gettid(void) {
     return (pid_t)syscall(SYS_gettid);
 }

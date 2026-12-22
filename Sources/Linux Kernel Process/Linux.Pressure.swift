@@ -15,15 +15,28 @@ extension Linux {
 extension Linux.Pressure {
 
     public init(parsing text: some StringProtocol) throws(Linux.Process.Error) {
+        try self.init(utf8: text.utf8)
+    }
+
+    private init(utf8 text: some Swift.Collection<UInt8>) throws(Linux.Process.Error) {
         var some: Double?
         var full: Double?
-        for (offset, line) in text.split(separator: "\n").enumerated() {
-            let fields = line.split(separator: " ")
-            guard let kind = fields.first, kind == "some" || kind == "full" else { continue }
-            guard let field = fields.first(where: { $0.hasPrefix("avg10=") }), let value = Double(field.dropFirst(6)) else {
-                throw .malformed(line: offset + 1)
+        var rest = text[...]
+        var number = 0
+        while !rest.isEmpty {
+            var line = rest.part(before: UInt8(ascii: "\n"))
+            number += 1
+            guard let kind = line.field() else { continue }
+            let isSome = kind.isEqual(to: "some")
+            guard isSome || kind.isEqual(to: "full") else { continue }
+            var average: Double?
+            while average == nil, let field = line.field() {
+                guard field.isPrefixed(by: "avg10=") else { continue }
+                average = Double(Swift::String(decoding: field.dropFirst(6), as: UTF8.self))
+                if average == nil { break }
             }
-            if kind == "some" { some = value } else { full = value }
+            guard let average else { throw .malformed(line: number) }
+            if isSome { some = average } else { full = average }
         }
         guard let some else { throw .malformed(line: 1) }
         self.init(some: some, full: full)
@@ -35,13 +48,14 @@ extension Linux.Pressure {
     extension Linux.Pressure {
 
         public init?(of resource: Resource) throws(Linux.Process.Error) {
-            let text: Swift::String
+            let path = Linux.Process.path("/proc/pressure/", resource.rawValue)
             do throws(Linux.Process.Error) {
-                text = try Linux.Process.text(at: "/proc/pressure/\(resource.rawValue)")
+                self = try unsafe Linux.Process.read(at: path.view) { bytes throws(Linux.Process.Error) in
+                    try unsafe Self(utf8: bytes)
+                }
             } catch  where error == .missing || error == .forbidden {
                 return nil
             }
-            try self.init(parsing: text)
         }
     }
 

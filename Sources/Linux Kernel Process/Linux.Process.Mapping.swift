@@ -48,28 +48,28 @@ extension Linux.Process.Mapping {
 extension Linux.Process.Mapping {
 
     public init?(_ line: some StringProtocol) {
-        let fields = line.split(separator: " ", maxSplits: 5, omittingEmptySubsequences: true)
-        guard fields.count >= 5 else { return nil }
+        self.init(utf8: line.utf8)
+    }
 
-        let bounds = fields[0].split(separator: "-", omittingEmptySubsequences: false)
+    package init?(utf8 line: some Swift.Collection<UInt8>) {
+        var rest = line[...]
+        guard var bounds = rest.field() else { return nil }
+        let first = bounds.part(before: UInt8(ascii: "-"))
         guard
-            bounds.count == 2,
-            let lower = UInt(bounds[0], radix: 16),
-            let upper = UInt(bounds[1], radix: 16),
+            let lower = UInt(digits: first, radix: 16),
+            let upper = UInt(digits: bounds, radix: 16),
             lower <= upper,
-            let permissions = Permissions(fields[1]),
-            let offset = UInt64(fields[2], radix: 16),
-            let device = Device(fields[3]),
-            let inode = UInt64(fields[4], radix: 10)
+            let permissions = rest.field().flatMap({ Permissions(utf8: $0) }),
+            let offset = rest.field().flatMap({ UInt64(digits: $0, radix: 16) }),
+            let device = rest.field().flatMap({ Device(utf8: $0) }),
+            let inode = rest.field().flatMap({ UInt64(digits: $0) })
         else { return nil }
 
         var backing: Backing? = nil
-        if fields.count == 6 {
-            let name = fields[5].drop { $0 == " " }
-            if !name.isEmpty {
-                guard let parsed = Backing(String(name)) else { return nil }
-                backing = parsed
-            }
+        let name = rest.drop { $0 == UInt8(ascii: " ") }
+        if !name.isEmpty {
+            guard let parsed = Backing(utf8: name) else { return nil }
+            backing = parsed
         }
 
         self.init(

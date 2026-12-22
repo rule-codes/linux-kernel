@@ -16,7 +16,7 @@
         public var description: Swift::String {
             switch self {
             case .create(let code):
-                return "signal descriptor creation failed (\(code))"
+                return Swift::String("signal descriptor creation failed", code: code)
             }
         }
     }

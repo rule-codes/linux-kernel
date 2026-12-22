@@ -19,13 +19,13 @@
         public var description: Swift::String {
             switch self {
             case .create(let code):
-                return "event descriptor creation failed (\(code))"
+                return Swift::String("event descriptor creation failed", code: code)
 
             case .read(let code):
-                return "event descriptor read failed (\(code))"
+                return Swift::String("event descriptor read failed", code: code)
 
             case .write(let code):
-                return "event descriptor write failed (\(code))"
+                return Swift::String("event descriptor write failed", code: code)
 
             case .wouldBlock:
                 return "operation would block"

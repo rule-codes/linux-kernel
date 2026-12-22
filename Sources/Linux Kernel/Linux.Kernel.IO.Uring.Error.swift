@@ -21,13 +21,13 @@
         public var description: Swift::String {
             switch self {
             case .setup(let code):
-                return "io_uring_setup failed (\(code))"
+                return Swift::String("io_uring_setup failed", code: code)
 
             case .enter(let code):
-                return "io_uring_enter failed (\(code))"
+                return Swift::String("io_uring_enter failed", code: code)
 
             case .register(let code):
-                return "io_uring_register failed (\(code))"
+                return Swift::String("io_uring_register failed", code: code)
 
             case .interrupted:
                 return "operation interrupted"
