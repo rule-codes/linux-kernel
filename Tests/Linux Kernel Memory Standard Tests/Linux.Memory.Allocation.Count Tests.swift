@@ -50,6 +50,19 @@
         }
 
         @Test
+        func `the capacity of an array follows from its request and not from the free block it came from`() {
+            let blocks = (0..<64).map { _ in unsafe Int(bitPattern: malloc(4104)) }
+            for index in stride(from: 1, to: 64, by: 2) { unsafe free(UnsafeMutableRawPointer(bitPattern: blocks[index])) }
+            let arrays = (0..<32).map { _ in
+                var bytes: [UInt8] = []
+                bytes.reserveCapacity(4088 - 32)
+                return bytes
+            }
+            #expect(Set(arrays.map(\.capacity)) == [4088 - 32])
+            for index in stride(from: 0, to: 64, by: 2) { unsafe free(UnsafeMutableRawPointer(bitPattern: blocks[index])) }
+        }
+
+        @Test
         func `an array kept past its body is counted`() {
             var kept: [Int] = []
             let count = Linux.Memory.Allocation.Count.measure {
