@@ -1,31 +1,285 @@
 # linux-kernel
 
-Use this package when you need what only Linux offers beyond POSIX: eventfd, epoll, io_uring, signalfd, timerfd and pidfd, reflink clones and `copy_file_range`, `renameat2`, `statx`, `openat2`, extended attributes, getrandom, thread affinity, and reading CPU and memory topology from sysfs. Start from `Linux.Kernel` for Linux-only facilities such as `Linux.Kernel.Event.Poll`, `Linux.Kernel.File.Clone` and `Linux.Kernel.IO.Uring`, and from the Linux additions to `` ISO.`9945`.Kernel ``, such as its file open options. It also reads a process as `/proc` shows it (`Linux.Process`, in the product `Linux Kernel Process`) and measures the stacks of its threads (`Linux.Thread.Stack`, in `Linux Kernel Thread`). Each area is its own product. The namespace `Linux` itself comes from linux. For the POSIX interfaces themselves, use iso-9945. For code that must also run on macOS and Windows, use kernel.
+Use this package when you need what only Linux offers beyond POSIX: eventfd, epoll, io_uring, signalfd, timerfd and pidfd, reflink clones and copy_file_range, renameat2, statx, openat2, extended attributes, getrandom, thread affinity, and reading CPU and memory topology from sysfs.
 
-## Laws
+Class: standard.
 
-- Everything is compiled only when building for Linux, apart from a few pieces that also build for Android or the BSDs.
-- The eventfd, epoll, signalfd and timerfd descriptors this package creates are close-on-exec unless you pass other flags. A timerfd uses the monotonic clock unless you pass another. `Linux.Kernel.Timer.Descriptor.arm(at:)` arms it for an absolute time on its clock, or moves it there; it and `disarm()` also clear an expiry not yet read.
-- `Clock.Continuous.now` reads CLOCK_BOOTTIME, which counts while the machine sleeps. `Clock.Suspending.now` reads CLOCK_MONOTONIC, which stops.
-- `Linux.Kernel.Event.Descriptor.signal()` never fails: a counter that is already full, or a descriptor that is already closed, is ignored. Reading or writing a non-blocking event descriptor that is not ready fails as would-block.
-- Read interest on epoll also asks for peer hang-up. Polling into an empty event array returns 0 at once without waiting. A wait interrupted by a signal fails as interrupted rather than with an error code.
-- `Linux.Kernel.File.Clone.Capability.probe(at:)` reports reflink support only for Btrfs and XFS. `Linux.Kernel.File.Clone.Ficlone.attempt(source:destination:)` returns false, rather than throwing, when the filesystem cannot clone or the files are on different devices. `Linux.Kernel.File.Clone.CopyRange.copy(source:destination:length:)` stops without an error if the source ends before `length` bytes.
-- In `Linux.Kernel.Copy.Error`, `EINVAL`, `ENOTSUP`, `EOPNOTSUPP` and `ENOSYS` all mean unsupported. `renameat2` likewise reports `EINVAL` and `ENOSYS` as not supported.
-- Every io_uring prepare method clears the whole submission entry before setting its fields. A `Linux.Kernel.IO.Uring.Offset` made from a negative file offset means the current file position. A `Linux.Kernel.IO.Uring.Length` clamps its count to the 32-bit range.
-- `Linux.Kernel.IO.Uring.next` names the same submission slot until `Linux.Kernel.IO.Uring.advance()` is called, so preparing it twice keeps only the second entry. Advanced entries reach the kernel only after `Linux.Kernel.IO.Uring.flush()`. `Linux.Kernel.IO.Uring.drain(limit:_:)` releases each completion it visits back to the kernel. A `Linux.Kernel.IO.Uring.enter(toSubmit:minComplete:flags:)` interrupted by a signal fails as interrupted rather than with an error code.
-- `Linux.Kernel.IO.Uring.Completion.Queue.Entry.Bytes.transferred` is nil when the operation failed. `Linux.Kernel.IO.Uring.Completion.Queue.Entry.Buffer.index` is nil unless the kernel picked a provided buffer.
-- `Linux.Kernel.IO.Uring.Params.Submission.Thread.idle` reaches the kernel in whole milliseconds, rounded down.
-- `Linux.Kernel.Random.getrandom(_:)` waits until the kernel's entropy pool is ready, may fill fewer bytes than asked, and returns how many it filled. An empty buffer returns 0.
-- `Linux.Kernel.IO.Uring.isSupported` is worked out once per process by setting up and closing a one-entry ring, so later calls give the same answer. Setting `IO_URING_DISABLED` to exactly `1` makes it false.
-- `Random.fill(_:)` fills the whole buffer: it calls `getrandom` again after a short read and after an interruption. A call that returns no bytes is treated as a system error. An empty buffer returns at once.
-- `` ISO.`9945`.Kernel.File.Flush.data(_:) `` syncs a file's data with `fdatasync` and retries when interrupted.
-- `Linux.Process.Map(parsing:)` reads `/proc/<pid>/maps` text as proc(5) gives it. The path is everything after the blanks that follow the inode, so it keeps its spaces and a ` (deleted)` suffix. A blank path is `nil`. The first line that is not a mapping throws `.malformed(line:)`.
-- `Linux.Control.Group.CPU.Quota(of:)` gives the CPU quota that holds for a process: of the quotas of its control group and of each group above it up to the mount of the hierarchy, the one with the least runtime per period. It reads `cpu.max` on cgroup v2, and `cpu.cfs_quota_us` with `cpu.cfs_period_us` on cgroup v1. It is `nil` when no group sets a quota: `max` in `cpu.max`, a negative `cpu.cfs_quota_us`, or no such file. The text initialisers throw `.malformed(line: 1)` for text of another form.
-- `Linux.Control.Group.CPU.Set(of:)` gives the processors the cpuset of a process allows: `cpuset.cpus.effective` on cgroup v2 and `cpuset.effective_cpus` on cgroup v1, from the nearest group that has the file. It is `nil` when no group has it. An empty file is the empty set.
-- A controller that has a cgroup v1 hierarchy is read there, also when a cgroup v2 mount exists beside it. The files of a group are found through `/proc/<pid>/cgroup` and the calling process's `/proc/self/mountinfo`.
-- `Linux.Thread.Stack.Layout` finds the thread stacks. A guard is a mapping with no permissions, or a run of guard pages that `/proc/<pid>/pagemap` marks inside a mapping (`madvise(MADV_GUARD_INSTALL)`, used by glibc 2.42 and later on Linux 6.14 and later). A candidate is the anonymous, readable and writable memory from the end of a guard to the next guard or the end of its mapping. The stacks are the candidates within four pages of the most common candidate size. The main thread's `[stack]` is not one of them.
-- `Linux.Thread.Stack.Use(of:)` gives the number of stacks, their common size and the peak use. The use of a stack runs from its first non-zero byte, read through `/proc/<pid>/mem`, to the top of the stack. A page that cannot be read counts as unused. A process the caller may not read throws `.forbidden`, and a process that does not exist throws `.missing`.
-- `Linux.Kernel.Thread.Affinity.setMask(tid:cores:)` with its default thread ID of 0 applies to the calling thread.
-- `CPU.Core.count` counts distinct physical cores among the online processors and reports 1 when sysfs cannot be read. `CPU.NUMA.state` is uniform when the system has a single node. `Memory.Physical.capacity` is 0 when `/proc/meminfo` cannot be read.
-- Linking the `Linux Kernel Memory Standard` product replaces `malloc`, `calloc`, `realloc`, `posix_memalign`, `aligned_alloc` and `free` for the whole process. `Linux.Memory.Allocation.Statistics` counts per thread, starts counting at once, counts only `malloc` and `free`, and adds up the sizes requested. `Linux.Memory.Allocation.Count` counts every allocation call of the whole process, on every thread, always, with the bytes those calls asked for; in a serial run it holds work done on other threads.
-- The replacement allocator stays in C (`Linux Kernel Memory Shims`): it exports the C symbols `malloc` and the others so that it interposes the C library's allocator, finds the real allocator with `dlsym(RTLD_NEXT, …)`, and serves the allocations `dlsym` itself makes before that is known. Swift cannot do this part: it has no thread-local storage like C's `__thread`, and it cannot promise that a function never reaches the allocator, which inside `malloc` would call `malloc` again. `@_noAllocation` refuses every call to a C function, the real `malloc` included, so it cannot mark an allocator. Without it, a Swift `malloc` built with `@c` hung in a debug build on Linux, and a release build dropped it from the program (Swift 6.4.2). The C side only adds one to the calling thread's counters and gives their address; starting, stopping, resetting and reading them is Swift.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/linux-kernel", branch: "main")`
+- `.product(name: "Linux Kernel", package: "linux-kernel")`
+- `.product(name: "Linux Kernel Control Group", package: "linux-kernel")`
+- `.product(name: "Linux Kernel Loader", package: "linux-kernel")`
+- `.product(name: "Linux Kernel Memory Standard", package: "linux-kernel")`
+- `.product(name: "Linux Kernel Process", package: "linux-kernel")`
+- `.product(name: "Linux Kernel Thread", package: "linux-kernel")`
+
+## Products
+
+- `Linux Kernel` (library)
+- `Linux Kernel Control Group` (library)
+- `Linux Kernel Loader` (library)
+- `Linux Kernel Memory Standard` (library)
+- `Linux Kernel Process` (library)
+- `Linux Kernel Thread` (library)
+
+## Traits
+
+- `Loader`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Linux_Kernel
+
+- `Linux.Kernel` (enum)
+- `Linux.Kernel.Copy` (enum)
+- `Linux.Kernel.Copy.Clone` (enum)
+- `Linux.Kernel.Copy.Error` (enum)
+- `Linux.Kernel.Copy.Range` (enum)
+- `Linux.Kernel.Descriptor` (enum)
+- `Linux.Kernel.Descriptor.Duplicate` (enum)
+- `Linux.Kernel.Descriptor.Duplicate.Options` (struct)
+- `Linux.Kernel.Event` (enum)
+- `Linux.Kernel.Event.Counter` (struct)
+- `Linux.Kernel.Event.Descriptor` (struct)
+- `Linux.Kernel.Event.Descriptor.Error` (enum)
+- `Linux.Kernel.Event.Descriptor.Flags` (struct)
+- `Linux.Kernel.Event.Interest` (struct)
+- `Linux.Kernel.Event.Poll` (struct)
+- `Linux.Kernel.Event.Poll.Create` (enum)
+- `Linux.Kernel.Event.Poll.Create.Options` (struct)
+- `Linux.Kernel.Event.Poll.Data` (typealias)
+- `Linux.Kernel.Event.Poll.Error` (enum)
+- `Linux.Kernel.Event.Poll.Event` (struct)
+- `Linux.Kernel.Event.Poll.Events` (struct)
+- `Linux.Kernel.Event.Poll.Operation` (struct)
+- `Linux.Kernel.File` (enum)
+- `Linux.Kernel.File.Attributes` (enum)
+- `Linux.Kernel.File.Attributes.Extended` (enum)
+- `Linux.Kernel.File.Attributes.Extended.Error` (struct)
+- `Linux.Kernel.File.Attributes.Extended.Resolution` (enum)
+- `Linux.Kernel.File.Clone` (enum)
+- `Linux.Kernel.File.Clone.Capability` (enum)
+- `Linux.Kernel.File.Clone.CopyRange` (enum)
+- `Linux.Kernel.File.Clone.Error` (enum)
+- `Linux.Kernel.File.Clone.Error.Operation` (enum)
+- `Linux.Kernel.File.Clone.Error.Syscall` (enum)
+- `Linux.Kernel.File.Clone.Ficlone` (enum)
+- `Linux.Kernel.File.Clone.Metadata` (enum)
+- `Linux.Kernel.File.Open` (enum)
+- `Linux.Kernel.File.Open.How` (struct)
+- `Linux.Kernel.File.Open.Resolve` (struct)
+- `Linux.Kernel.File.Rename` (enum)
+- `Linux.Kernel.File.Rename.Options` (struct)
+- `Linux.Kernel.File.Statx` (struct)
+- `Linux.Kernel.File.Statx.Attributes` (struct)
+- `Linux.Kernel.File.Statx.Mask` (struct)
+- `Linux.Kernel.File.Statx.Timestamp` (struct)
+- `Linux.Kernel.File.Sync` (struct)
+- `Linux.Kernel.File.Sync.Range` (struct)
+- `Linux.Kernel.File.Sync.Range.Options` (struct)
+- `Linux.Kernel.Futex` (struct)
+- `Linux.Kernel.Futex.Options` (struct)
+- `Linux.Kernel.Futex.Wait` (struct)
+- `Linux.Kernel.Futex.Wait.Entry` (struct)
+- `Linux.Kernel.IO` (enum)
+- `Linux.Kernel.IO.Priority` (struct)
+- `Linux.Kernel.IO.Uring` (struct)
+- `Linux.Kernel.IO.Uring.Accept` (enum)
+- `Linux.Kernel.IO.Uring.Accept.Options` (struct)
+- `Linux.Kernel.IO.Uring.Buffer` (enum)
+- `Linux.Kernel.IO.Uring.Buffer.Group` (struct)
+- `Linux.Kernel.IO.Uring.Buffer.Index` (struct)
+- `Linux.Kernel.IO.Uring.Buffer.Ring` (struct)
+- `Linux.Kernel.IO.Uring.Buffer.Ring.Count` (struct)
+- `Linux.Kernel.IO.Uring.Buffer.Ring.Entry` (struct)
+- `Linux.Kernel.IO.Uring.Buffer.Ring.Options` (struct)
+- `Linux.Kernel.IO.Uring.Buffer.Ring.Registration` (struct)
+- `Linux.Kernel.IO.Uring.Cancel` (struct)
+- `Linux.Kernel.IO.Uring.Cancel.Options` (struct)
+- `Linux.Kernel.IO.Uring.Clock` (enum)
+- `Linux.Kernel.IO.Uring.Completion` (enum)
+- `Linux.Kernel.IO.Uring.Completion.Count` (typealias)
+- `Linux.Kernel.IO.Uring.Completion.Queue` (enum)
+- `Linux.Kernel.IO.Uring.Completion.Queue.Entry` (struct)
+- `Linux.Kernel.IO.Uring.Completion.Queue.Entry.Buffer` (struct)
+- `Linux.Kernel.IO.Uring.Completion.Queue.Entry.Bytes` (struct)
+- `Linux.Kernel.IO.Uring.Completion.Queue.Entry.Options` (struct)
+- `Linux.Kernel.IO.Uring.Completion.Queue.Mask` (struct)
+- `Linux.Kernel.IO.Uring.Completion.Queue.Offsets` (struct)
+- `Linux.Kernel.IO.Uring.Completion.Queue.Options` (struct)
+- `Linux.Kernel.IO.Uring.Delivery` (enum)
+- `Linux.Kernel.IO.Uring.Enter` (enum)
+- `Linux.Kernel.IO.Uring.Enter.Options` (struct)
+- `Linux.Kernel.IO.Uring.Epoll` (struct)
+- `Linux.Kernel.IO.Uring.Error` (enum)
+- `Linux.Kernel.IO.Uring.File` (struct)
+- `Linux.Kernel.IO.Uring.File.Allocate` (enum)
+- `Linux.Kernel.IO.Uring.File.Xattr` (enum)
+- `Linux.Kernel.IO.Uring.File.Xattr.Disposition` (enum)
+- `Linux.Kernel.IO.Uring.Fixed` (struct)
+- `Linux.Kernel.IO.Uring.Fixed.Install` (struct)
+- `Linux.Kernel.IO.Uring.Fixed.Install.Options` (struct)
+- `Linux.Kernel.IO.Uring.Futex` (struct)
+- `Linux.Kernel.IO.Uring.Length` (typealias)
+- `Linux.Kernel.IO.Uring.Memory` (struct)
+- `Linux.Kernel.IO.Uring.Message` (struct)
+- `Linux.Kernel.IO.Uring.Message.Kind` (enum)
+- `Linux.Kernel.IO.Uring.Message.Options` (struct)
+- `Linux.Kernel.IO.Uring.Mmap` (enum)
+- `Linux.Kernel.IO.Uring.Mmap.Offset` (enum)
+- `Linux.Kernel.IO.Uring.Nop` (enum)
+- `Linux.Kernel.IO.Uring.Nop.Options` (struct)
+- `Linux.Kernel.IO.Uring.Offset` (typealias)
+- `Linux.Kernel.IO.Uring.Opcode` (struct)
+- `Linux.Kernel.IO.Uring.Opcode.Ring` (struct)
+- `Linux.Kernel.IO.Uring.Opcode.Ring.Command` (struct)
+- `Linux.Kernel.IO.Uring.Opcode.Ring.Command.Options` (struct)
+- `Linux.Kernel.IO.Uring.Operation` (enum)
+- `Linux.Kernel.IO.Uring.Operation.Data` (typealias)
+- `Linux.Kernel.IO.Uring.Params` (struct)
+- `Linux.Kernel.IO.Uring.Params.Features` (struct)
+- `Linux.Kernel.IO.Uring.Params.Submission` (struct)
+- `Linux.Kernel.IO.Uring.Params.Submission.Thread` (struct)
+- `Linux.Kernel.IO.Uring.Personality` (enum)
+- `Linux.Kernel.IO.Uring.Personality.ID` (typealias)
+- `Linux.Kernel.IO.Uring.Pipe` (struct)
+- `Linux.Kernel.IO.Uring.Poll` (struct)
+- `Linux.Kernel.IO.Uring.Poll.Options` (struct)
+- `Linux.Kernel.IO.Uring.Poll.Trigger` (enum)
+- `Linux.Kernel.IO.Uring.Read` (struct)
+- `Linux.Kernel.IO.Uring.Read.Vectored` (struct)
+- `Linux.Kernel.IO.Uring.Register` (enum)
+- `Linux.Kernel.IO.Uring.Register.Buffers` (struct)
+- `Linux.Kernel.IO.Uring.Register.Buffers.Provided` (struct)
+- `Linux.Kernel.IO.Uring.Register.Cancel` (struct)
+- `Linux.Kernel.IO.Uring.Register.Clock` (struct)
+- `Linux.Kernel.IO.Uring.Register.Eventfd` (struct)
+- `Linux.Kernel.IO.Uring.Register.Files` (struct)
+- `Linux.Kernel.IO.Uring.Register.Files.Alloc` (struct)
+- `Linux.Kernel.IO.Uring.Register.NAPI` (struct)
+- `Linux.Kernel.IO.Uring.Register.Opcode` (struct)
+- `Linux.Kernel.IO.Uring.Register.Personality` (struct)
+- `Linux.Kernel.IO.Uring.Register.Probe` (struct)
+- `Linux.Kernel.IO.Uring.Register.Resource` (struct)
+- `Linux.Kernel.IO.Uring.Register.Restriction` (struct)
+- `Linux.Kernel.IO.Uring.Register.Rings` (struct)
+- `Linux.Kernel.IO.Uring.Register.Rings.Descriptor` (struct)
+- `Linux.Kernel.IO.Uring.Register.Worker` (struct)
+- `Linux.Kernel.IO.Uring.Register.Worker.Affinity` (struct)
+- `Linux.Kernel.IO.Uring.Register.Worker.Kind` (enum)
+- `Linux.Kernel.IO.Uring.Restriction` (enum)
+- `Linux.Kernel.IO.Uring.Restriction.Kind` (enum)
+- `Linux.Kernel.IO.Uring.Send` (struct)
+- `Linux.Kernel.IO.Uring.Send.Zero` (struct)
+- `Linux.Kernel.IO.Uring.Setup` (enum)
+- `Linux.Kernel.IO.Uring.Setup.Options` (struct)
+- `Linux.Kernel.IO.Uring.Slot` (struct)
+- `Linux.Kernel.IO.Uring.Socket` (struct)
+- `Linux.Kernel.IO.Uring.Socket.Command` (struct)
+- `Linux.Kernel.IO.Uring.Socket.Message` (struct)
+- `Linux.Kernel.IO.Uring.Socket.Transfer` (struct)
+- `Linux.Kernel.IO.Uring.Socket.Transfer.Options` (struct)
+- `Linux.Kernel.IO.Uring.Space` (enum)
+- `Linux.Kernel.IO.Uring.Submission` (enum)
+- `Linux.Kernel.IO.Uring.Submission.Count` (typealias)
+- `Linux.Kernel.IO.Uring.Submission.Queue` (enum)
+- `Linux.Kernel.IO.Uring.Submission.Queue.Entry` (struct)
+- `Linux.Kernel.IO.Uring.Submission.Queue.Entry.Options` (struct)
+- `Linux.Kernel.IO.Uring.Submission.Queue.Mask` (struct)
+- `Linux.Kernel.IO.Uring.Submission.Queue.Offsets` (struct)
+- `Linux.Kernel.IO.Uring.Submission.Queue.Options` (struct)
+- `Linux.Kernel.IO.Uring.Sync` (struct)
+- `Linux.Kernel.IO.Uring.Sync.File` (struct)
+- `Linux.Kernel.IO.Uring.Sync.Scope` (enum)
+- `Linux.Kernel.IO.Uring.Target` (enum)
+- `Linux.Kernel.IO.Uring.Timeout` (struct)
+- `Linux.Kernel.IO.Uring.Timeout.Options` (struct)
+- `Linux.Kernel.IO.Uring.Wait` (struct)
+- `Linux.Kernel.IO.Uring.Wait.Options` (struct)
+- `Linux.Kernel.IO.Uring.Wakeup` (enum)
+- `Linux.Kernel.IO.Uring.Wakeup.Error` (enum)
+- `Linux.Kernel.IO.Uring.Wakeup.Result` (struct)
+- `Linux.Kernel.IO.Uring.Write` (struct)
+- `Linux.Kernel.IO.Uring.Write.Vectored` (struct)
+- `Linux.Kernel.IO.Uring.Xattr` (struct)
+- `Linux.Kernel.Pipe` (enum)
+- `Linux.Kernel.Pipe.Options` (struct)
+- `Linux.Kernel.Pipe.Splice` (struct)
+- `Linux.Kernel.Pipe.Splice.Options` (struct)
+- `Linux.Kernel.Process` (enum)
+- `Linux.Kernel.Process.Descriptor` (struct)
+- `Linux.Kernel.Process.Descriptor.Error` (enum)
+- `Linux.Kernel.Random` (enum)
+- `Linux.Kernel.Random.Error` (enum)
+- `Linux.Kernel.Signal` (enum)
+- `Linux.Kernel.Signal.Descriptor` (struct)
+- `Linux.Kernel.Signal.Descriptor.Error` (enum)
+- `Linux.Kernel.Socket` (enum)
+- `Linux.Kernel.Socket.Protocol` (struct)
+- `Linux.Kernel.Socket.Shutdown` (enum)
+- `Linux.Kernel.Socket.Shutdown.Mode` (struct)
+- `Linux.Kernel.Thread` (enum)
+- `Linux.Kernel.Thread.Affinity` (enum)
+- `Linux.Kernel.Thread.Affinity.Error` (enum)
+- `Linux.Kernel.Thread.ID` (struct)
+- `Linux.Kernel.Thread.Name` (struct)
+- `Linux.Kernel.Thread.Name.Error` (enum)
+- `Linux.Kernel.Time` (enum)
+- `Linux.Kernel.Time.Specification` (struct)
+- `Linux.Kernel.Timer` (enum)
+- `Linux.Kernel.Timer.Clock` (enum)
+- `Linux.Kernel.Timer.Descriptor` (struct)
+- `Linux.Kernel.Timer.Descriptor.Error` (enum)
+
+### Linux_Kernel_Control_Group
+
+- `Linux.Control` (enum)
+- `Linux.Control.Group` (enum)
+- `Linux.Control.Group.CPU` (enum)
+- `Linux.Control.Group.CPU.Quota` (struct)
+- `Linux.Control.Group.CPU.Set` (struct)
+
+### Linux_Kernel_Loader
+
+- `Linux.Loader` (enum)
+- `Linux.Loader.Section` (enum)
+
+### Linux_Kernel_Memory_Standard
+
+- `Linux.Memory` (enum)
+- `Linux.Memory.Allocation` (enum)
+- `Linux.Memory.Allocation.Count` (struct)
+- `Linux.Memory.Allocation.Statistics` (struct)
+
+### Linux_Kernel_Process
+
+- `Linux.Pressure` (struct)
+- `Linux.Pressure.Resource` (enum)
+- `Linux.Process` (enum)
+- `Linux.Process.Descriptors` (struct)
+- `Linux.Process.Error` (enum)
+- `Linux.Process.Map` (struct)
+- `Linux.Process.Mapping` (struct)
+- `Linux.Process.Mapping.Backing` (enum)
+- `Linux.Process.Mapping.Backing.Region` (enum)
+- `Linux.Process.Mapping.Device` (struct)
+- `Linux.Process.Mapping.Permissions` (struct)
+- `Linux.Process.Status` (struct)
+
+### Linux_Kernel_Thread
+
+- `Linux.Thread` (enum)
+- `Linux.Thread.Stack` (enum)
+- `Linux.Thread.Stack.Layout` (struct)
+- `Linux.Thread.Stack.Use` (struct)
