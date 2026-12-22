@@ -84,12 +84,10 @@ let package = Package(
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Environment", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
-                .product(name: "ISO 9945 Kernel Memory", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Signal", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Socket", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Socket Address", package: "iso-9945"),
-                .product(name: "ISO 9945 Kernel System", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Thread", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945"),
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
@@ -135,10 +133,7 @@ let package = Package(
                 .target(name: "Linux Kernel Process"),
                 .target(name: "Linux Kernel"),
                 .product(name: "CPU", package: "cpu"),
-                .product(name: "ISO 9945", package: "iso-9945"),
-                .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
                 .product(name: "Path", package: "path"),
-                .product(name: "Error", package: "error"),
             ]
         ),
         .target(
@@ -146,7 +141,6 @@ let package = Package(
             dependencies: [
                 .target(name: "Linux Kernel Process"),
                 .target(name: "Linux Kernel"),
-                .product(name: "ISO 9945 Kernel Thread", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel System", package: "iso-9945"),
                 .product(name: "Error", package: "error"),
             ]
