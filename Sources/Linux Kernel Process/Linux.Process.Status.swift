@@ -4,7 +4,7 @@
 
 extension Linux.Process {
 
-    @frozen public struct Status: Sendable, Hashable {
+    @frozen public struct Status: Hashable {
         public var resident: Cardinal
 
         public var peak: Cardinal
@@ -29,7 +29,7 @@ extension Linux.Process.Status {
         var resident: Cardinal?
         var peak: Cardinal?
         var threads: Cardinal?
-        var rest = text[...]
+        var rest = text.dropFirst(0)
         var number = 0
         while !rest.isEmpty {
             var line = rest.part(before: UInt8(ascii: "\n"))

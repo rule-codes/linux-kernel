@@ -1,5 +1,7 @@
 #if os(Linux)
-    import Linux_Kernel
+    import ISO_9945_C_Library
+    @_spi(Syscall) import ISO_9945
+    @_spi(Syscall) @testable import Linux_Kernel
     import Testing
 
     @Suite struct `Linux.Kernel.Event.Poll Tests` {
@@ -13,6 +15,76 @@
             #expect(Linux.Kernel.Event.Poll.milliseconds(.seconds(Int64.min)) == Int32.min)
             #expect(Linux.Kernel.Event.Poll.milliseconds(Swift.Duration(attoseconds: .max)) == Int32.max)
             #expect(Linux.Kernel.Event.Poll.milliseconds(Swift.Duration(attoseconds: .min)) == Int32.min)
+        }
+    }
+
+    private typealias Poll = Linux.Kernel.Event.Poll
+
+    private func ready(_ poll: borrowing Linux.Kernel.Event.Poll) throws -> [Linux.Kernel.Event.Poll.Event] {
+        var events = [Poll.Event](repeating: .init(), count: 4)
+        let count = Int(bitPattern: try poll.poll(events: &events, timeout: .zero))
+        return Array(events[..<count])
+    }
+
+    extension `Linux.Kernel.Event.Poll Tests` {
+        @Test func `a modified interest reports its new data`() throws {
+            let poll = try Poll()
+            let counter = try Linux.Kernel.Event.Descriptor.create(value: 1)
+            try poll.add(fd: counter.descriptor, event: .init(events: .in, data: .init(_unchecked: 1)))
+            #expect(try ready(poll) == [.init(events: .in, data: .init(_unchecked: 1))])
+
+            try poll.modify(fd: counter.descriptor, event: .init(events: .out, data: .init(_unchecked: 2)))
+            #expect(try ready(poll) == [.init(events: .out, data: .init(_unchecked: 2))])
+        }
+
+        @Test func `a removed descriptor reports nothing and cannot be removed again`() throws {
+            let poll = try Poll()
+            let counter = try Linux.Kernel.Event.Descriptor.create(value: 1)
+            try poll.add(fd: counter.descriptor, event: .init(events: .in))
+            try poll.remove(fd: counter.descriptor)
+            #expect(try ready(poll).isEmpty)
+            #expect(throws: Poll.Error.ctl(.posix(ENOENT))) { try poll.remove(fd: counter.descriptor) }
+        }
+
+        @Test func `a wakeup makes the poll ready`() throws {
+            let poll = try Poll()
+            let counter = try Linux.Kernel.Event.Descriptor.create()
+            let wake = try poll.wakeup(eventfd: counter)
+            #expect(try ready(poll).isEmpty)
+            wake()
+            #expect(try ready(poll) == [.init(events: .in)])
+        }
+    }
+
+    extension `Linux.Kernel.Event.Poll Tests` {
+        @Test func `reading watches for input and for the peer's end`() {
+            #expect(Poll.Events(interest: .read) == [.in, .rdhup])
+            #expect(Poll.Events(interest: .write) == .out)
+            #expect(Poll.Events(interest: [.read, .write, .priority]) == [.in, .rdhup, .out, .pri])
+            #expect(Poll.Events(interest: []) == [])
+        }
+
+        @Test func `a pointer is carried as its address`() {
+            var value = 7
+            withUnsafeMutablePointer(to: &value) { pointer in
+                let address = UInt64(UInt(bitPattern: pointer))
+                #expect(unsafe Poll.Data(UnsafeRawPointer(pointer)).underlying == address)
+                #expect(unsafe Poll.Data(pointer: UnsafePointer(pointer)).underlying == address)
+                #expect(unsafe Poll.Data(pointer: pointer).underlying == address)
+            }
+        }
+
+        @Test func `an event is told apart by its events and by its data`() {
+            var event = Poll.Event(events: .in, data: .init(_unchecked: 1))
+            let original = event
+            event.data = .init(_unchecked: 2)
+            #expect(event.data == .init(_unchecked: 2))
+            #expect(event != original)
+            event.data = original.data
+            event.events = [.in, .out]
+            #expect(event.events == [.in, .out])
+            #expect(event != original)
+            #expect(Set([original, event, original]).count == 2)
         }
     }
 #endif

@@ -7,7 +7,7 @@
 
     extension Linux.Kernel.File.Sync.Range {
 
-        @frozen public struct Options: OptionSet, Sendable {
+        @frozen public struct Options: OptionSet {
             public let rawValue: UInt32
 
             public init(rawValue: UInt32) {

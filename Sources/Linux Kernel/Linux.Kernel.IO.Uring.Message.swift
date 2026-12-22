@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.IO.Uring {
 
-        @frozen public struct Message: Sendable {}
+        @frozen public struct Message {}
     }
 
 #endif

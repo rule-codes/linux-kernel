@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.File.Attributes.Extended {
 
-        @frozen public enum Resolution: Sendable, Hashable {
+        @frozen public enum Resolution: Hashable {
 
             case follow
 

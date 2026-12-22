@@ -32,12 +32,10 @@ extension Linux.Kernel.File {
                     )
                 }
 
-                let fsMagic = statfsBuf.f_type
-                if fsMagic == 0x9123_683E || fsMagic == 0x5846_5342 {
-                    return .reflink
+                switch statfsBuf.f_type {
+                case 0x9123_683E, 0x5846_5342: return .reflink
+                default: return .none
                 }
-
-                return .none
             }
         }
     }

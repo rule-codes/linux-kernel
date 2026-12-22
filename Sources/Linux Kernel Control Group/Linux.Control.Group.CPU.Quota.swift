@@ -2,7 +2,7 @@ import Path
 
 extension Linux.Control.Group.CPU {
 
-    @frozen public struct Quota: Sendable, Hashable {
+    @frozen public struct Quota: Hashable {
         public var runtime: Swift::Duration
 
         public var period: Swift::Duration

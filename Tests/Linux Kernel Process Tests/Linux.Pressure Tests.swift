@@ -30,3 +30,19 @@ extension `Linux.Pressure Tests`.Test {
         }
     }
 }
+
+#if os(Linux)
+    import Glibc
+
+    extension `Linux.Pressure Tests`.Test {
+        @Test(arguments: [Linux.Pressure.Resource.memory, .cpu, .io])
+        func `the machine's pressure is read, or absent where the kernel does not measure it`(
+            resource: Linux.Pressure.Resource
+        ) throws {
+            let isMeasured = unsafe access("/proc/pressure/\(resource.rawValue)", R_OK) == 0
+            let pressure = try Linux.Pressure(of: resource)
+            #expect((pressure != nil) == isMeasured)
+            if let pressure { #expect((0...100).contains(pressure.some)) }
+        }
+    }
+#endif

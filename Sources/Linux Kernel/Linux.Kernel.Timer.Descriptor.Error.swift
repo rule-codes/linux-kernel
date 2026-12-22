@@ -4,7 +4,7 @@
 
     extension Linux.Kernel.Timer.Descriptor {
 
-        @frozen public enum Error: Swift::Error, Sendable, Equatable, Hashable {
+        @frozen public enum Error: Swift::Error, Equatable, Hashable {
 
             case create(Error::Error.Code)
 

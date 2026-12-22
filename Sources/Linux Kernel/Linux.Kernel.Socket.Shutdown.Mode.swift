@@ -4,7 +4,7 @@
 
     extension Linux.Kernel.Socket.Shutdown {
 
-        @frozen public struct Mode: RawRepresentable, Sendable, Equatable, Hashable {
+        @frozen public struct Mode: RawRepresentable, Equatable, Hashable {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {

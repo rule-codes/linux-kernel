@@ -7,7 +7,7 @@
 
     extension Linux.Kernel.IO.Uring {
 
-        @frozen public enum Clock: Sendable, Hashable {
+        @frozen public enum Clock: Hashable {
 
             case monotonic
 

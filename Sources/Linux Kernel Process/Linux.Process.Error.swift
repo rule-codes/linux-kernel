@@ -1,6 +1,6 @@
 extension Linux.Process {
 
-    @frozen public enum Error: Swift::Error, Sendable, Hashable {
+    @frozen public enum Error: Swift::Error, Hashable {
 
         case forbidden
 
@@ -28,12 +28,10 @@ extension Linux.Process.Error {
 
     package init(code: Error::Error.Code) {
         self =
-            if code == .EACCES || code == .EPERM {
-                .forbidden
-            } else if code == .ENOENT {
-                .missing
-            } else {
-                .platform(Error::Error(code: code))
+            switch code {
+            case .EACCES, .EPERM: .forbidden
+            case .ENOENT: .missing
+            default: .platform(Error::Error(code: code))
             }
     }
 }

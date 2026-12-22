@@ -28,7 +28,7 @@
             let entries = UnsafeMutableRawBufferPointer.allocate(byteCount: capacity * 8, alignment: 8)
             defer { unsafe entries.deallocate() }
 
-            while address < range.upperBound {
+            reading: while address < range.upperBound {
                 let wanted = min(capacity, Int((range.upperBound - address) / page))
                 guard wanted > 0 else { break }
                 let offset = ISO.`9945`.Kernel.File.Offset(Int64(bitPattern: UInt64(address / page) * 8))
@@ -43,10 +43,11 @@
                     )
                 } catch  where error.code.isInterrupted {
                     continue
-                } catch  where error.code == .EIO || error.code == .EFAULT || error.code == .EINVAL {
-                    break
                 } catch {
-                    throw Linux.Process.Error(code: error.code)
+                    switch error.code {
+                    case .EIO, .EFAULT, .EINVAL: break reading
+                    default: throw Linux.Process.Error(code: error.code)
+                    }
                 }
                 let read = count / 8
                 guard read > 0 else { break }

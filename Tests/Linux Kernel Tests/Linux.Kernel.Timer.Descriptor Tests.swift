@@ -1,6 +1,7 @@
 #if os(Linux)
     import Cardinal
     @_spi(Syscall) import Linux_Kernel
+    import Linux_Kernel_Reference_Shims
     import Testing
 
     import ISO_9945_C_Library
@@ -14,11 +15,9 @@
     extension Linux.Kernel.Timer.Descriptor.Test.Unit {
 
         static func boottime(after milliseconds: Int64) -> Linux.Kernel.Time.Specification {
-            var now = timespec()
-            unsafe clock_gettime(CLOCK_BOOTTIME, &now)
-            let total = Int64(now.tv_nsec) + milliseconds * 1_000_000
+            let total = swift_linux_clock_nanoseconds(CLOCK_BOOTTIME) + milliseconds * 1_000_000
             return Linux.Kernel.Time.Specification(
-                seconds: Int64(now.tv_sec) + total / 1_000_000_000,
+                seconds: total / 1_000_000_000,
                 nanoseconds: total % 1_000_000_000
             )
         }

@@ -8,7 +8,7 @@
     internal import ISO_9945_C_Library
 
     extension Linux.Kernel.Descriptor.Duplicate {
-        @frozen public struct Options: OptionSet, Sendable, Equatable, Hashable {
+        @frozen public struct Options: OptionSet, Equatable, Hashable {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {

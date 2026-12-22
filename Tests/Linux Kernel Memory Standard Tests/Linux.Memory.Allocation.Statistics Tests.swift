@@ -27,6 +27,15 @@
         }
 
         @Test
+        func `a capture before the stop gives what was counted so far`() {
+            Linux.Memory.Allocation.Statistics.startTracking()
+            unsafe free(keep(malloc(64)))
+            let statistics = Linux.Memory.Allocation.Statistics.capture()
+            #expect(statistics.allocations == 1)
+            #expect(statistics.bytesAllocated == 64)
+        }
+
+        @Test
         func `nothing is counted after stop`() {
             Linux.Memory.Allocation.Statistics.startTracking()
             let stopped = Linux.Memory.Allocation.Statistics.stopTracking()

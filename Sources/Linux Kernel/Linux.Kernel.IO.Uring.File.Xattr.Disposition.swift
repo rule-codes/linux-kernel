@@ -9,7 +9,7 @@
 
     extension Linux.Kernel.IO.Uring.File.Xattr {
 
-        @frozen public enum Disposition: Sendable, Hashable {
+        @frozen public enum Disposition: Hashable {
 
             case createOrReplace
 

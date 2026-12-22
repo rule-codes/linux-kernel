@@ -1,0 +1,227 @@
+#if os(Linux)
+    import Cardinal
+    import Error
+    import ISO_9945_C_Library
+    @_spi(Syscall) import ISO_9945
+    import ISO_9945_Kernel_File
+    @_spi(Syscall) @testable import Linux_Kernel
+    #if canImport(Linux_Kernel_Shims)
+        import Linux_Kernel_Shims
+    #endif
+    import Linux_Kernel_Reference_Shims
+    import Testing
+
+    extension Linux.Kernel.IO.Uring {
+        @Suite(.enabled(if: Linux.Kernel.IO.Uring.isSupported, "needs io_uring")) struct `Ring Tests` {}
+        @Suite struct `Value Tests` {}
+    }
+
+    private typealias Uring = Linux.Kernel.IO.Uring
+
+    private func ring(_ entries: UInt = 2) throws(Linux.Kernel.IO.Uring.Error) -> Linux.Kernel.IO.Uring {
+        var params = Uring.Params()
+        let descriptor = try Uring.setup(entries: .init(_unchecked: Cardinal(entries)), params: &params)
+        return try Uring(descriptor: descriptor, params: params)
+    }
+
+    private func major(_ device: dev_t) -> UInt32 {
+        UInt32((device >> 8) & 0xFFF) | UInt32((device >> 32) & 0xFFFF_F000)
+    }
+
+    private func minor(_ device: dev_t) -> UInt32 {
+        UInt32(device & 0xFF) | UInt32((device >> 12) & 0xFFFF_FF00)
+    }
+
+    extension Linux.Kernel.IO.Uring.`Ring Tests` {
+        @Test func `a ring has room until its entries are taken, and holds them until they are flushed`() throws {
+            var uring = try ring()
+            #expect(uring.hasCapacity == true)
+            for data in 1...2 as ClosedRange<UInt64> {
+                uring.next.entry.nop(data: .init(_unchecked: data))
+                uring.advance()
+            }
+            #expect(uring.hasCapacity == false)
+            #expect(uring.pending == .init(_unchecked: 2))
+            #expect(uring.flush() == .init(_unchecked: 2))
+            #expect(uring.pending == .init(_unchecked: 0))
+            #expect(uring.completionsAvailable == .init(_unchecked: 0))
+
+            _ = try uring.enter(toSubmit: .init(_unchecked: 2), minComplete: .init(_unchecked: 2), flags: .getEvents)
+            #expect(uring.hasCapacity == true)
+            #expect(uring.completionsAvailable == .init(_unchecked: 2))
+            _ = uring.drain(limit: 1) { _ in }
+            #expect(uring.completionsAvailable == .init(_unchecked: 1))
+        }
+
+        @Test func `a wakeup's event descriptor counts its signals and the ring's completions`() throws {
+            var uring = try ring()
+            let wakeup = try uring.createWakeup()
+            wakeup.signal()
+            uring.next.entry.nop(data: 1)
+            uring.advance()
+            _ = try uring.enter(toSubmit: uring.flush(), minComplete: 1, flags: .getEvents)
+            var descriptor = wakeup.eventfd()
+            #expect(try descriptor.read() == 2)
+        }
+
+        @Test func `a second wakeup of one ring is refused`() throws {
+            let uring = try ring()
+            _ = try uring.createWakeup()
+            do throws(Uring.Wakeup.Error) {
+                _ = try uring.createWakeup()
+                Issue.record("a ring takes one event descriptor")
+            } catch {
+                guard case .register(let code) = error else {
+                    Issue.record("the event descriptor was made")
+                    return
+                }
+                #expect(code == .posix(EBUSY))
+            }
+        }
+
+        @Test func `a variable of one turns the ring off`() throws {
+            let name = "LINUX_KERNEL_TESTS_URING_DISABLED"
+            defer { unsafe unsetenv(name) }
+            unsafe setenv(name, "1", 1)
+            #expect(!Uring.isSupported(unless: name))
+            unsafe setenv(name, "0", 1)
+            #expect(Uring.isSupported(unless: name))
+        }
+
+        @Test func `statx through a ring says what stat says`() throws {
+            let directory = try Directory()
+            try directory.write("abcdefgh", to: "file")
+            let path = "\(directory.path)/file"
+            var expected = stat()
+            try #require(unsafe stat(path, &expected) == 0)
+            var times = swift_linux_file_times()
+            try #require(unsafe swift_linux_file_times(path, &times) == 0)
+
+            var uring = try ring()
+            var result = Linux.Kernel.File.Statx()
+            result.mask = .size
+            #expect(result.mask == .size)
+            var status: Int32 = -1
+            try path.withCString { name in
+                try withUnsafeMutablePointer(to: &result) { buffer in
+                    unsafe uring.next.entry.statx(
+                        target: .descriptor(AT_FDCWD),
+                        path: name,
+                        mask: [.basicStats, .birthTime, .mountId],
+                        buffer: buffer,
+                        data: 1,
+                        flags: []
+                    )
+                    uring.advance()
+                    _ = try uring.enter(toSubmit: uring.flush(), minComplete: 1, flags: .getEvents)
+                    _ = uring.drain(limit: 1) { status = $0.res }
+                }
+            }
+            try #require(status == 0)
+            #expect(result.mask.isSuperset(of: .basicStats))
+            #expect(result.size == 8)
+            #expect(result.inode == UInt64(expected.st_ino))
+            #expect(UInt32(result.mode) == expected.st_mode)
+            #expect(result.permissions == .init(rawValue: UInt16(expected.st_mode & 0o7777)))
+            #expect(result.uid.underlying == expected.st_uid)
+            #expect(result.gid.underlying == expected.st_gid)
+            #expect(result.linkCount == 1)
+            #expect(result.blocks == UInt64(expected.st_blocks))
+            #expect(result.blockSize == UInt32(expected.st_blksize))
+            #expect(result.deviceMajor == major(expected.st_dev))
+            #expect(result.deviceMinor == minor(expected.st_dev))
+            #expect(result.rdevMajor == 0)
+            #expect(result.rdevMinor == 0)
+            #expect(result.attributes.isDisjoint(with: [.immutable, .append]))
+            #expect(result.attributesMask.isSuperset(of: result.attributes))
+            #expect(result.mask.contains(.mountId) == (result.mountId != 0))
+
+            typealias Timestamp = Linux.Kernel.File.Statx.Timestamp
+            func timestamp(_ time: swift_linux_time) -> Timestamp {
+                Timestamp(seconds: time.seconds, nanoseconds: time.nanoseconds)
+            }
+            #expect(result.accessTime == timestamp(times.access))
+            #expect(result.changeTime == timestamp(times.change))
+            #expect(result.modificationTime == timestamp(times.modification))
+            #expect(result.modificationTime.seconds == times.modification.seconds)
+            #expect(result.modificationTime.nanoseconds == times.modification.nanoseconds)
+            if result.mask.contains(.birthTime) { #expect(result.birthTime.seconds <= result.changeTime.seconds) }
+        }
+    }
+
+    extension Linux.Kernel.IO.Uring.`Value Tests` {
+        @Test(.timeLimit(.minutes(1))) func `closing a descriptor ends its pipe`() throws {
+            let pipe = try Linux.Kernel.Pipe.pipe2(flags: .closeOnExec) as (read: Int32, write: Int32)
+            let reader = ISO.`9945`.Kernel.Descriptor(_rawValue: pipe.read)
+            Uring.close(ISO.`9945`.Kernel.Descriptor(_rawValue: pipe.write))
+            var byte: UInt8 = 0
+            #expect(unsafe read(reader._rawValue, &byte, 1) == 0)
+        }
+
+        @Test func `an error gives the kernel's code`() {
+            #expect(Uring.Error.setup(.posix(ENOMEM)).code == .posix(ENOMEM))
+            #expect(Uring.Error.enter(.posix(EBADF)).code == .posix(EBADF))
+            #expect(Uring.Error.register(.posix(EBUSY)).code == .posix(EBUSY))
+            #expect(Uring.Error.interrupted.code == .posix(EINTR))
+        }
+
+        private static func completion(result: Int32, flags: UInt32) -> io_uring_cqe {
+            var completion = io_uring_cqe()
+            completion.res = result
+            completion.flags = flags
+            return completion
+        }
+
+        @Test func `a completion gives its bytes only when it succeeded, and says whether more follow`() {
+            let success = Uring.Completion.Queue.Entry(Self.completion(result: 512, flags: 2))
+            #expect(success.bytes.transferred == 512)
+            #expect(success.hasMore)
+            let failure = Uring.Completion.Queue.Entry(Self.completion(result: -EIO, flags: 0))
+            #expect(failure.bytes.transferred == nil)
+            #expect(!failure.hasMore)
+            #expect(success.errorCode == nil)
+            #expect(failure.errorCode == .posix(EIO))
+        }
+
+        @Test func `a length is taken from a buffer, a span or a file size`() {
+            var bytes = [UInt8](repeating: 0, count: 12)
+            bytes.withUnsafeBytes { #expect(unsafe Uring.Length($0) == 12) }
+            bytes.withUnsafeMutableBytes { #expect(unsafe Uring.Length($0) == 12) }
+            #expect(Uring.Length(bytes.span) == 12)
+            let span = bytes.mutableSpan
+            #expect(Uring.Length(span) == 12)
+            #expect(Uring.Length(ISO.`9945`.Kernel.File.Size(4096)) == 4096)
+        }
+
+        @Test func `a file size out of range is clamped to a length`() {
+            #expect(Uring.Length(ISO.`9945`.Kernel.File.Size(Int64(UInt32.max) + 1)).underlying == .max)
+            #expect(Uring.Length(ISO.`9945`.Kernel.File.Size(-1)) == .zero)
+        }
+
+        @Test func `a futex wait entry has the kernel's layout`() {
+            let entry = Linux.Kernel.Futex.Wait.Entry(
+                value: 1,
+                address: 2,
+                flags: UInt32(Linux.Kernel.Futex.Options.privateFlag)
+            )
+            withUnsafeBytes(of: entry) { bytes in
+                #expect(bytes.count == 24)
+                #expect(unsafe bytes.load(as: UInt64.self) == 1)
+                #expect(unsafe bytes.load(fromByteOffset: 8, as: UInt64.self) == 2)
+                #expect(unsafe bytes.load(fromByteOffset: 16, as: UInt64.self) == 128)
+            }
+        }
+
+        @Test func `registration opcodes keep the kernel's numbers`() {
+            typealias Opcode = Linux.Kernel.IO.Uring.Register.Opcode
+            #expect(Opcode.restriction.register.rawValue == 11)
+            #expect(Opcode.worker.affinity.register.rawValue == 17)
+            #expect(Opcode.worker.max.rawValue == 19)
+            #expect(Opcode.rings.descriptor.register.rawValue == 20)
+            #expect(Opcode.cancel.synchronous.rawValue == 24)
+            #expect(Opcode.files.alloc.range.rawValue == 25)
+            #expect(Opcode.napi.register.rawValue == 27)
+            #expect(Opcode.clock.register.rawValue == 29)
+        }
+    }
+#endif

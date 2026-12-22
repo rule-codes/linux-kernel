@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.Futex {
 
-        @frozen public struct Wait: Sendable {}
+        @frozen public struct Wait {}
     }
 
 #endif

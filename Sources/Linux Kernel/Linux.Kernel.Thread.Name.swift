@@ -1,6 +1,6 @@
 extension Linux.Kernel.Thread {
 
-    @frozen public struct Name: Sendable {
+    @frozen public struct Name {
 
         @usableFromInline internal var storage: InlineArray<15, UInt8>
 

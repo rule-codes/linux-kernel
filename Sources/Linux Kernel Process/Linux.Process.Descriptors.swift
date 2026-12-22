@@ -6,7 +6,7 @@
 
     extension Linux.Process {
 
-        @frozen public struct Descriptors: Sendable, Hashable {
+        @frozen public struct Descriptors: Hashable {
             public let count: Cardinal
         }
     }

@@ -22,7 +22,7 @@ extension Linux.Process.Map {
     private init(utf8 text: some Swift.Collection<UInt8>) throws(Linux.Process.Error) {
         var mappings: [Linux.Process.Mapping] = []
         mappings.reserveCapacity(text.count { $0 == UInt8(ascii: "\n") } + 1)
-        var rest = text[...]
+        var rest = text.dropFirst(0)
         var number = 0
         while !rest.isEmpty {
             let line = rest.part(before: UInt8(ascii: "\n"))

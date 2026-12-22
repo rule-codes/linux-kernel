@@ -25,10 +25,6 @@
             public init() {
                 self.cValue = io_uring_sqe()
             }
-
-            internal init(_ cValue: io_uring_sqe) {
-                self.cValue = cValue
-            }
         }
     }
 
@@ -56,15 +52,13 @@
         }
 
         @usableFromInline
-        internal var transferOptions: Linux.Kernel.IO.Uring.Socket.Transfer.Options {
-            get { .init(rawValue: cValue.ioprio) }
-            set { cValue.ioprio = .init(newValue) }
+        internal mutating func setTransferOptions(_ newValue: Linux.Kernel.IO.Uring.Socket.Transfer.Options) {
+            cValue.ioprio = .init(newValue)
         }
 
         @usableFromInline
-        internal var acceptOptions: Linux.Kernel.IO.Uring.Accept.Options {
-            get { .init(rawValue: UInt32(cValue.ioprio)) }
-            set { cValue.ioprio = UInt16(truncatingIfNeeded: UInt32(newValue)) }
+        internal mutating func setAcceptOptions(_ newValue: Linux.Kernel.IO.Uring.Accept.Options) {
+            cValue.ioprio = UInt16(truncatingIfNeeded: UInt32(newValue))
         }
 
         public var offset: Linux.Kernel.IO.Uring.Offset {
@@ -97,79 +91,63 @@
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
 
         @usableFromInline
-        internal var atFlags: ISO.`9945`.Kernel.File.At.Options {
-            get { ISO.`9945`.Kernel.File.At.Options(rawValue: Int32(bitPattern: cValue.rw_flags)) }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue) }
+        internal mutating func setAtFlags(_ newValue: ISO.`9945`.Kernel.File.At.Options) {
+            cValue.rw_flags = UInt32(bitPattern: newValue)
         }
 
         @usableFromInline
-        internal var fileAdvice: ISO.`9945`.Kernel.File.Advice {
-            get { ISO.`9945`.Kernel.File.Advice(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = .init(newValue) }
+        internal mutating func setFileAdvice(_ newValue: ISO.`9945`.Kernel.File.Advice) {
+            cValue.rw_flags = .init(newValue)
         }
 
         @usableFromInline
-        internal var memoryAdvice: Memory.Map.Advice {
-            get { Memory.Map.Advice(rawValue: Int32(bitPattern: cValue.rw_flags)) }
-            set { cValue.rw_flags = UInt32(bitPattern: Int32(newValue)) }
+        internal mutating func setMemoryAdvice(_ newValue: Memory.Map.Advice) {
+            cValue.rw_flags = UInt32(bitPattern: Int32(newValue))
         }
 
         @usableFromInline
-        internal var syncRangeFlags: Linux.Kernel.File.Sync.Range.Options {
-            get { Linux.Kernel.File.Sync.Range.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = .init(newValue) }
+        internal mutating func setSyncRangeFlags(_ newValue: Linux.Kernel.File.Sync.Range.Options) {
+            cValue.rw_flags = .init(newValue)
         }
 
         @usableFromInline
-        internal var pipeCreateFlags: Linux.Kernel.Pipe.Options {
-            get { Linux.Kernel.Pipe.Options(rawValue: Int32(bitPattern: cValue.rw_flags)) }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue) }
+        internal mutating func setPipeCreateFlags(_ newValue: Linux.Kernel.Pipe.Options) {
+            cValue.rw_flags = UInt32(bitPattern: newValue)
         }
 
         @usableFromInline
-        internal var installFlags: Linux.Kernel.IO.Uring.Fixed.Install.Options {
-            get { Linux.Kernel.IO.Uring.Fixed.Install.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = .init(newValue) }
+        internal mutating func setInstallFlags(_ newValue: Linux.Kernel.IO.Uring.Fixed.Install.Options) {
+            cValue.rw_flags = .init(newValue)
         }
 
         @usableFromInline
-        internal var filePermissions: ISO.`9945`.Kernel.File.Permissions {
-            get {
-                ISO.`9945`.Kernel.File.Permissions(rawValue: UInt16(truncatingIfNeeded: cValue.len))
-            }
-            set { cValue.len = UInt32(UInt16(newValue)) }
+        internal mutating func setFilePermissions(_ newValue: ISO.`9945`.Kernel.File.Permissions) {
+            cValue.len = UInt32(UInt16(newValue))
         }
 
         @usableFromInline
-        internal var shutdownMode: Linux.Kernel.Socket.Shutdown.Mode {
-            get { Linux.Kernel.Socket.Shutdown.Mode(rawValue: Int32(bitPattern: cValue.len)) }
-            set { cValue.len = UInt32(bitPattern: newValue) }
+        internal mutating func setShutdownMode(_ newValue: Linux.Kernel.Socket.Shutdown.Mode) {
+            cValue.len = UInt32(bitPattern: newValue)
         }
 
         @usableFromInline
-        internal var listenBacklog: Int32 {
-            get { Int32(bitPattern: UInt32(truncatingIfNeeded: cValue.off)) }
-            set { cValue.off = UInt64(UInt32(bitPattern: newValue)) }
+        internal mutating func setListenBacklog(_ newValue: Int32) {
+            cValue.off = UInt64(UInt32(bitPattern: newValue))
         }
 
         @usableFromInline
-        internal var addressLength: UInt32 {
-            get { UInt32(truncatingIfNeeded: cValue.off) }
-            set { cValue.off = UInt64(newValue) }
+        internal mutating func setAddressLength(_ newValue: UInt32) {
+            cValue.off = UInt64(newValue)
         }
 
         @usableFromInline
-        internal var messageFlags: ISO.`9945`.Kernel.Socket.Message.Options {
-            get {
-                ISO.`9945`.Kernel.Socket.Message.Options(rawValue: Int32(bitPattern: cValue.rw_flags))
-            }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue) }
+        internal mutating func setMessageFlags(_ newValue: ISO.`9945`.Kernel.Socket.Message.Options) {
+            cValue.rw_flags = UInt32(bitPattern: newValue)
         }
 
         @usableFromInline
-        internal var acceptFlags: ISO.`9945`.Kernel.Socket.Options {
-            get { ISO.`9945`.Kernel.Socket.Options(rawValue: Int32(bitPattern: cValue.rw_flags)) }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue) }
+        internal mutating func setAcceptFlags(_ newValue: ISO.`9945`.Kernel.Socket.Options) {
+            cValue.rw_flags = UInt32(bitPattern: newValue)
         }
     }
 
@@ -179,33 +157,28 @@
         internal static let fsyncDatasync: Int32 = Int32(IORING_FSYNC_DATASYNC)
 
         @usableFromInline
-        internal var _fd: Int32 {
-            get { cValue.fd }
-            set { cValue.fd = newValue }
+        internal mutating func setFd(_ newValue: Int32) {
+            cValue.fd = newValue
         }
 
         @usableFromInline
-        internal var _rawLength: UInt32 {
-            get { cValue.len }
-            set { cValue.len = newValue }
+        internal mutating func setRawLength(_ newValue: UInt32) {
+            cValue.len = newValue
         }
 
         @usableFromInline
-        internal var _rawOffset: UInt64 {
-            get { cValue.off }
-            set { cValue.off = newValue }
+        internal mutating func setRawOffset(_ newValue: UInt64) {
+            cValue.off = newValue
         }
 
         @usableFromInline
-        internal var _bufferIndex: Linux.Kernel.IO.Uring.Buffer.Index {
-            get { Linux.Kernel.IO.Uring.Buffer.Index(rawValue: cValue.buf_index) }
-            set { cValue.buf_index = .init(newValue) }
+        internal mutating func setBufferIndex(_ newValue: Linux.Kernel.IO.Uring.Buffer.Index) {
+            cValue.buf_index = .init(newValue)
         }
 
         @usableFromInline
-        internal var _bufferGroup: Linux.Kernel.IO.Uring.Buffer.Group {
-            get { Linux.Kernel.IO.Uring.Buffer.Group(rawValue: cValue.buf_group) }
-            set { cValue.buf_group = .init(newValue) }
+        internal mutating func setBufferGroup(_ newValue: Linux.Kernel.IO.Uring.Buffer.Group) {
+            cValue.buf_group = .init(newValue)
         }
 
         @usableFromInline
@@ -221,11 +194,8 @@
         }
 
         @usableFromInline
-        internal var _addr3: UInt64 {
-            get { withUnsafePointer(to: cValue) { unsafe swift_io_uring_sqe_get_addr3($0) } }
-            set {
-                withUnsafeMutablePointer(to: &cValue) { unsafe swift_io_uring_sqe_set_addr3($0, newValue) }
-            }
+        internal mutating func setAddr3(_ newValue: UInt64) {
+            withUnsafeMutablePointer(to: &cValue) { unsafe swift_io_uring_sqe_set_addr3($0, newValue) }
         }
 
         @usableFromInline
@@ -242,27 +212,23 @@
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
 
         @usableFromInline
-        internal var spliceFlags: Linux.Kernel.Pipe.Splice.Options {
-            get { Linux.Kernel.Pipe.Splice.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = .init(newValue) }
+        internal mutating func setSpliceFlags(_ newValue: Linux.Kernel.Pipe.Splice.Options) {
+            cValue.rw_flags = .init(newValue)
         }
 
         @usableFromInline
-        internal var renameFlags: Linux.Kernel.File.Rename.Options {
-            get { Linux.Kernel.File.Rename.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = .init(newValue) }
+        internal mutating func setRenameFlags(_ newValue: Linux.Kernel.File.Rename.Options) {
+            cValue.rw_flags = .init(newValue)
         }
 
         @usableFromInline
-        internal var messageRingFlags: Linux.Kernel.IO.Uring.Message.Options {
-            get { Linux.Kernel.IO.Uring.Message.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = .init(newValue) }
+        internal mutating func setMessageRingFlags(_ newValue: Linux.Kernel.IO.Uring.Message.Options) {
+            cValue.rw_flags = .init(newValue)
         }
 
         @usableFromInline
-        internal var futexFlags: Linux.Kernel.Futex.Options {
-            get { Linux.Kernel.Futex.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = .init(newValue) }
+        internal mutating func setFutexFlags(_ newValue: Linux.Kernel.Futex.Options) {
+            cValue.rw_flags = .init(newValue)
         }
 
         @usableFromInline
@@ -273,71 +239,58 @@
         }
 
         @usableFromInline
-        internal var waitidFlags: Linux.Kernel.IO.Uring.Wait.Options {
-            get { Linux.Kernel.IO.Uring.Wait.Options(rawValue: cValue.rw_flags) }
-            set { cValue.rw_flags = .init(newValue) }
+        internal mutating func setWaitidFlags(_ newValue: Linux.Kernel.IO.Uring.Wait.Options) {
+            cValue.rw_flags = .init(newValue)
         }
 
         @usableFromInline
-        internal var pollEvents: Linux.Kernel.Event.Poll.Events {
-            get { Linux.Kernel.Event.Poll.Events(rawValue: cValue.poll32_events) }
-            set { cValue.poll32_events = .init(newValue) }
+        internal mutating func setPollEvents(_ newValue: Linux.Kernel.Event.Poll.Events) {
+            cValue.poll32_events = .init(newValue)
         }
 
         @usableFromInline
-        internal var pollOptions: Linux.Kernel.IO.Uring.Poll.Options {
-            get { Linux.Kernel.IO.Uring.Poll.Options(rawValue: cValue.len) }
-            set { cValue.len = .init(newValue) }
+        internal mutating func setPollOptions(_ newValue: Linux.Kernel.IO.Uring.Poll.Options) {
+            cValue.len = .init(newValue)
         }
 
         @usableFromInline
-        internal var waitidKind: ISO.`9945`.Kernel.Process.Wait.Kind {
-            get { ISO.`9945`.Kernel.Process.Wait.Kind(rawValue: Int32(bitPattern: cValue.len)) }
-            set { cValue.len = UInt32(bitPattern: newValue) }
+        internal mutating func setWaitidKind(_ newValue: ISO.`9945`.Kernel.Process.Wait.Kind) {
+            cValue.len = UInt32(bitPattern: newValue)
         }
 
         @usableFromInline
-        internal var waitidOptions: ISO.`9945`.Kernel.Process.Wait.Options {
-            get {
-                ISO.`9945`.Kernel.Process.Wait.Options(rawValue: Int32(bitPattern: cValue.file_index))
-            }
-            set { cValue.file_index = UInt32(bitPattern: newValue) }
+        internal mutating func setWaitidOptions(_ newValue: ISO.`9945`.Kernel.Process.Wait.Options) {
+            cValue.file_index = UInt32(bitPattern: newValue)
         }
 
         @usableFromInline
-        internal var epollOperation: Linux.Kernel.Event.Poll.Operation {
-            get { Linux.Kernel.Event.Poll.Operation(rawValue: Int32(bitPattern: cValue.len)) }
-            set { cValue.len = UInt32(bitPattern: newValue) }
+        internal mutating func setEpollOperation(_ newValue: Linux.Kernel.Event.Poll.Operation) {
+            cValue.len = UInt32(bitPattern: newValue)
         }
 
         @usableFromInline
-        internal var epollMaxEvents: Int32 {
-            get { Int32(bitPattern: cValue.len) }
-            set { cValue.len = UInt32(bitPattern: newValue) }
+        internal mutating func setEpollMaxEvents(_ newValue: Int32) {
+            cValue.len = UInt32(bitPattern: newValue)
         }
 
         @usableFromInline
-        internal var socketDomain: ISO.`9945`.Kernel.Socket.Address.Family {
-            get { ISO.`9945`.Kernel.Socket.Address.Family(rawValue: cValue.fd) }
-            set { cValue.fd = .init(newValue) }
+        internal mutating func setSocketDomain(_ newValue: ISO.`9945`.Kernel.Socket.Address.Family) {
+            cValue.fd = .init(newValue)
         }
 
         @usableFromInline
-        internal var socketKind: ISO.`9945`.Kernel.Socket.Kind {
-            get { ISO.`9945`.Kernel.Socket.Kind(rawValue: Int32(truncatingIfNeeded: cValue.off)) }
-            set { cValue.off = UInt64(UInt32(bitPattern: newValue)) }
+        internal mutating func setSocketKind(_ newValue: ISO.`9945`.Kernel.Socket.Kind) {
+            cValue.off = UInt64(UInt32(bitPattern: newValue))
         }
 
         @usableFromInline
-        internal var socketProtocol: Linux.Kernel.Socket.`Protocol` {
-            get { .init(rawValue: Int32(bitPattern: cValue.len)) }
-            set { cValue.len = UInt32(bitPattern: newValue) }
+        internal mutating func setSocketProtocol(_ newValue: Linux.Kernel.Socket.`Protocol`) {
+            cValue.len = UInt32(bitPattern: newValue)
         }
 
         @usableFromInline
-        internal var socketFlags: ISO.`9945`.Kernel.Socket.Options {
-            get { ISO.`9945`.Kernel.Socket.Options(rawValue: Int32(bitPattern: cValue.rw_flags)) }
-            set { cValue.rw_flags = UInt32(bitPattern: newValue) }
+        internal mutating func setSocketFlags(_ newValue: ISO.`9945`.Kernel.Socket.Options) {
+            cValue.rw_flags = UInt32(bitPattern: newValue)
         }
 
         @usableFromInline
@@ -375,21 +328,13 @@
         }
 
         @usableFromInline
-        internal var targetDirectoryFd: Int32 {
-            get { Int32(bitPattern: cValue.len) }
-            set { cValue.len = UInt32(bitPattern: newValue) }
+        internal mutating func setMessageValue(_ newValue: UInt32) {
+            cValue.len = newValue
         }
 
         @usableFromInline
-        internal var messageValue: UInt32 {
-            get { cValue.len }
-            set { cValue.len = newValue }
-        }
-
-        @usableFromInline
-        internal var messageRingFd: Int32 {
-            get { cValue.fd }
-            set { cValue.fd = newValue }
+        internal mutating func setMessageRingFd(_ newValue: Int32) {
+            cValue.fd = newValue
         }
 
         @usableFromInline
@@ -398,15 +343,13 @@
         }
 
         @usableFromInline
-        internal var bufferCount: Int32 {
-            get { cValue.fd }
-            set { cValue.fd = newValue }
+        internal mutating func setBufferCount(_ newValue: Int32) {
+            cValue.fd = newValue
         }
 
         @usableFromInline
-        internal var bufferStartID: UInt16 {
-            get { UInt16(truncatingIfNeeded: cValue.off) }
-            set { cValue.off = UInt64(newValue) }
+        internal mutating func setBufferStartID(_ newValue: UInt16) {
+            cValue.off = UInt64(newValue)
         }
     }
 

@@ -1,6 +1,6 @@
 extension Linux.Control.Group.CPU {
 
-    @frozen public struct Set: Sendable, Hashable {
+    @frozen public struct Set: Hashable {
         public var processors: Swift::Set<CPU::CPU.Logical.ID>
 
         public init(processors: Swift::Set<CPU::CPU.Logical.ID> = []) {

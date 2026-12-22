@@ -13,10 +13,6 @@
         public struct Entry: Sendable {
 
             internal var cValue: io_uring_buf
-
-            internal init(_ cValue: io_uring_buf) {
-                self.cValue = cValue
-            }
         }
     }
 

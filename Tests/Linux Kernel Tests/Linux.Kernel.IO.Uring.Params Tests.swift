@@ -1,4 +1,7 @@
 #if os(Linux)
+    import CPU
+    import Cardinal
+    import Difference
     import Testing
     import Error
     import Memory
@@ -63,4 +66,25 @@
             #expect(params.flags.contains(.sqAff))
         }
     }
+
+    extension Kernel.IO.Uring.Params.Test.`Edge Case` {
+        @Test(.timeLimit(.minutes(1))) func `a ring offset fits an Int or traps`() async {
+            #expect(_ringByteOffset(Memory.Address.Offset(UInt32.max)) == Int(UInt32.max))
+            await #expect(processExitsWith: .failure) {
+                _ = _ringByteOffset(.init(_unchecked: .positive(.init(Cardinal(UInt.max)))))
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a polling thread's processor fits 32 bits or traps`() async {
+            typealias Thread = Kernel.IO.Uring.Params.Submission.Thread
+            #expect(Thread(cpu: CPU.Logical.ID(_unchecked: .init(UInt(UInt32.max)))).cCpu == .max)
+            await #expect(processExitsWith: .failure) {
+                _ =
+                    Linux.Kernel.IO.Uring.Params.Submission.Thread(
+                        cpu: CPU.Logical.ID(_unchecked: .init(UInt(UInt32.max) + 1))
+                    ).cCpu
+            }
+        }
+    }
+
 #endif

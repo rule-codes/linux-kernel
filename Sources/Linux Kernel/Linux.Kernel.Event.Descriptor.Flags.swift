@@ -2,7 +2,7 @@
     import Error
 
     extension Linux.Kernel.Event.Descriptor {
-        @frozen public struct Flags: Sendable, Equatable, Hashable {
+        @frozen public struct Flags: Equatable, Hashable {
             public let rawValue: Int32
 
             @inlinable

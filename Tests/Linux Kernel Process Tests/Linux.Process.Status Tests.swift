@@ -41,3 +41,16 @@ extension `Linux.Process.Status Tests`.Test {
         }
     }
 }
+
+#if os(Linux)
+    import ISO_9945_Kernel_Process
+
+    extension `Linux.Process.Status Tests`.Test {
+        @Test func `the current process has memory and a thread`() throws {
+            let status = try Linux.Process.Status(of: .current)
+            #expect(status.resident > Cardinal(UInt(0)))
+            #expect(status.peak >= status.resident)
+            #expect(status.threads >= Cardinal(UInt(1)))
+        }
+    }
+#endif

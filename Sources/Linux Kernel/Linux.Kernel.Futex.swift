@@ -7,7 +7,7 @@
 
     extension Linux.Kernel {
 
-        @frozen public struct Futex: Sendable {}
+        @frozen public struct Futex {}
     }
 
 #endif

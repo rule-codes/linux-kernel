@@ -9,7 +9,7 @@
 
     extension Linux.Kernel.IO.Uring.File {
 
-        @frozen public enum Allocate: Sendable, Hashable {
+        @frozen public enum Allocate: Hashable {
 
             case allocate(keepSize: Bool = false)
 

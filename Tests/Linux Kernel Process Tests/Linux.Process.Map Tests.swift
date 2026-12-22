@@ -1,3 +1,4 @@
+import Error
 import ISO_9945_Kernel_Process
 import Linux_Kernel_Process
 import Path
@@ -81,6 +82,34 @@ extension `Linux.Process.Map Tests`.Test.Unit {
         let map = try Linux.Process.Map(parsing: `Linux.Process.Map Tests`.manual)
         #expect(map.mappings.first?.range.lowerBound == 0x0040_0000)
         #expect(map.mappings.last?.backing == .region(.vdso))
+    }
+}
+
+extension `Linux.Process.Map Tests`.Test.Unit {
+    @Test func `each part of a line reads from its own text`() throws {
+        #expect(Mapping.Permissions("rw-s") == .init(read: true, write: true, execute: false, isShared: true))
+        #expect(Mapping.Permissions("rw-") == nil)
+        #expect(Mapping.Device("fd:1a") == .init(major: 0xfd, minor: 0x1a))
+        #expect(Mapping.Device("fd") == nil)
+        #expect(Mapping.Backing("/bin/a (deleted)") == .deleted(try Path(validating: "/bin/a")))
+        #expect(Mapping.Backing("") == nil)
+        #expect(Mapping.Backing("[heap]") == .region(.heap))
+        #expect(Mapping.Backing.Region("[anon:rule]") == .anonymous(name: "rule"))
+    }
+}
+
+extension `Linux.Process.Map Tests`.Test.Unit {
+    @Test(arguments: [
+        (Error::Error.Code.EACCES, Linux.Process.Error.forbidden),
+        (.EPERM, .forbidden),
+        (.ENOENT, .missing),
+        (.EIO, .platform(Error::Error(code: .EIO))),
+    ])
+    func `a code of the kernel says whether the process may be read, or is there`(
+        code: Error::Error.Code,
+        error: Linux.Process.Error
+    ) {
+        #expect(Linux.Process.Error(code: code) == error)
     }
 }
 

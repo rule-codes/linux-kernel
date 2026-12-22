@@ -7,7 +7,7 @@ public import Linux_Kernel
 
 extension Linux.Memory.Allocation {
 
-    @frozen public struct Count: Sendable, Equatable {
+    @frozen public struct Count: Equatable {
 
         public let calls: Cardinal
 

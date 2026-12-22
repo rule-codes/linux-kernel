@@ -1,6 +1,6 @@
 extension Linux.Process.Mapping {
 
-    @frozen public struct Permissions: Sendable, Hashable {
+    @frozen public struct Permissions: Hashable {
         public var read: Bool
         public var write: Bool
         public var execute: Bool

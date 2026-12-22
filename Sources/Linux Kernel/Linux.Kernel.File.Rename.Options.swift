@@ -7,7 +7,7 @@
     import Path
 
     extension Linux.Kernel.File.Rename {
-        @frozen public struct Options: OptionSet, Sendable, Equatable, Hashable {
+        @frozen public struct Options: OptionSet, Equatable, Hashable {
             public let rawValue: UInt32
 
             public init(rawValue: UInt32) {

@@ -53,7 +53,7 @@
             )
             guard result == MemoryLayout<UInt64>.size else {
                 let code = Error::Error.Code.posix(errno)
-                if code == .posix(EAGAIN) || code == .posix(EWOULDBLOCK) {
+                if code == .posix(EAGAIN) {
                     throw .wouldBlock
                 }
                 throw .read(code)
@@ -70,7 +70,7 @@
             )
             guard result == MemoryLayout<UInt64>.size else {
                 let code = Error::Error.Code.posix(errno)
-                if code == .posix(EAGAIN) || code == .posix(EWOULDBLOCK) {
+                if code == .posix(EAGAIN) {
                     throw .wouldBlock
                 }
                 throw .write(code)
@@ -84,13 +84,10 @@
         package static func signal(rawDescriptor fd: Int32) {
             var val: UInt64 = 1
             let result = unsafe ISO_9945_C_Library.write(fd, &val, MemoryLayout<UInt64>.size)
-            if result < 0 {
-                let code = Error::Error.Code.posix(errno)
-                if code == .posix(EAGAIN) || code == .posix(EWOULDBLOCK) || code == .posix(EBADF) {
-
-                } else {
-                    assertionFailure("eventfd signal failed: \(code)")
-                }
+            guard result < 0 else { return }
+            switch errno {
+            case EAGAIN, EBADF: return
+            case let code: assertionFailure("eventfd signal failed: \(Error::Error.Code.posix(code))")
             }
         }
     }

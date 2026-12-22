@@ -10,7 +10,7 @@
 
     extension Linux.Kernel.Event.Poll.Create {
 
-        @frozen public struct Options: OptionSet, Sendable, Hashable {
+        @frozen public struct Options: OptionSet, Hashable {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {

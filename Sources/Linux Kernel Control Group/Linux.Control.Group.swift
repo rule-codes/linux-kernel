@@ -13,7 +13,7 @@ extension Linux.Control.Group {
 extension StringProtocol {
 
     package var trimmingWhitespace: SubSequence {
-        var slice = self[...]
+        var slice = dropFirst(0)
         while let first = slice.first, first.isWhitespace { slice = slice.dropFirst() }
         while let last = slice.last, last.isWhitespace { slice = slice.dropLast() }
         return slice

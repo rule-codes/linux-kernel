@@ -110,9 +110,7 @@
                 of: epoll_event.self,
                 capacity: count
             ) { buffer in
-                guard let baseAddress = buffer.baseAddress else {
-                    preconditionFailure("A temporary allocation with non-zero capacity has a base address")
-                }
+                guard let baseAddress = buffer.baseAddress else { return .success(0) }
                 let result = unsafe epoll_wait(
                     epoll.descriptor._rawValue,
                     baseAddress,

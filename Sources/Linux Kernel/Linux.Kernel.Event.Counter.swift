@@ -3,7 +3,7 @@
 
     extension Linux.Kernel.Event {
 
-        @frozen public struct Counter: RawRepresentable, Sendable, Equatable, Hashable {
+        @frozen public struct Counter: RawRepresentable, Equatable, Hashable {
             public let rawValue: UInt64
 
             @inlinable

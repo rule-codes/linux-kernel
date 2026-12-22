@@ -8,7 +8,7 @@
 
     extension Linux.Kernel.File.Statx {
 
-        @frozen public struct Attributes: OptionSet, Sendable {
+        @frozen public struct Attributes: OptionSet {
             public let rawValue: UInt64
 
             public init(rawValue: UInt64) {

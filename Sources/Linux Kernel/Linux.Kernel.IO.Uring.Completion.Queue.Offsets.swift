@@ -11,7 +11,7 @@
 
     extension Linux.Kernel.IO.Uring.Completion.Queue {
 
-        @frozen public struct Offsets: Sendable, Equatable {
+        @frozen public struct Offsets: Equatable {
 
             public let head: Memory.Address.Offset
 

@@ -6,7 +6,7 @@
 
     extension Linux.Kernel.IO.Uring.Message {
 
-        @frozen public struct Options: OptionSet, Sendable {
+        @frozen public struct Options: OptionSet {
             public let rawValue: UInt32
 
             @inlinable

@@ -1,6 +1,6 @@
 extension Linux.Thread.Stack {
 
-    @frozen public struct Use: Sendable, Hashable {
+    @frozen public struct Use: Hashable {
 
         public var count: Cardinal
 

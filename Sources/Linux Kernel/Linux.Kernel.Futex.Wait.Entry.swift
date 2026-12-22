@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.Futex.Wait {
 
-        @frozen public struct Entry: Sendable, Equatable, Hashable {
+        @frozen public struct Entry: Equatable, Hashable {
 
             public var value: UInt64
 

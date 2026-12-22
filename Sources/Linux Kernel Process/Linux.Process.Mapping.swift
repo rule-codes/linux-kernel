@@ -52,7 +52,7 @@ extension Linux.Process.Mapping {
     }
 
     package init?(utf8 line: some Swift.Collection<UInt8>) {
-        var rest = line[...]
+        var rest = line.dropFirst(0)
         guard var bounds = rest.field() else { return nil }
         let first = bounds.part(before: UInt8(ascii: "-"))
         guard

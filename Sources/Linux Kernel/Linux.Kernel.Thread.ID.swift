@@ -8,7 +8,7 @@
     internal import ISO_9945_C_Library
 
     extension Linux.Kernel.Thread {
-        @frozen public struct ID: Hashable, Sendable, RawRepresentable, CustomStringConvertible {
+        @frozen public struct ID: Hashable, RawRepresentable, CustomStringConvertible {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {

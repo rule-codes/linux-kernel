@@ -29,10 +29,11 @@
                     )
                 } catch  where error.code.isInterrupted {
                     continue
-                } catch  where error.code == .EIO || error.code == .EFAULT {
-                    return 0
                 } catch {
-                    throw Linux.Process.Error(code: error.code)
+                    switch error.code {
+                    case .EIO, .EFAULT: return 0
+                    default: throw Linux.Process.Error(code: error.code)
+                    }
                 }
             }
         }

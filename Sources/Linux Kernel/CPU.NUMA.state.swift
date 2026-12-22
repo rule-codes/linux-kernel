@@ -4,15 +4,18 @@
 
     extension CPU.NUMA {
 
-        public static var state: State {
-            typealias Sysfs = Linux.Kernel.Sysfs
-            guard let online = Sysfs.line(at: Sysfs.Path("/sys/devices/system/node/online")) else {
+        public static var state: State { state(in: Linux.Kernel.Sysfs.Path("/sys/devices/system/node")) }
+
+        internal static func state(in directory: Linux.Kernel.Sysfs.Path) -> State {
+            var onlinePath = directory
+            onlinePath.append("/online")
+            guard let online = Linux.Kernel.Sysfs.line(at: onlinePath) else {
                 return .unavailable
             }
 
             var readable = 0
             online.forEachListed { number in
-                if number >= 0, Self.processors(ofNode: number) != nil { readable += 1 }
+                if number >= 0, processors(ofNode: number, in: directory) != nil { readable += 1 }
             }
 
             switch readable {
@@ -26,7 +29,7 @@
                 var nodes: [Node] = []
                 nodes.reserveCapacity(readable)
                 online.forEachListed { number in
-                    guard let id = UInt(exactly: number), let processors = Self.processors(ofNode: number) else {
+                    guard let id = UInt(exactly: number), let processors = processors(ofNode: number, in: directory) else {
                         return
                     }
                     var set = Set<CPU.Logical.ID>()
@@ -41,8 +44,12 @@
             }
         }
 
-        private static func processors(ofNode number: Int) -> Linux.Kernel.Sysfs.Line? {
-            var path = Linux.Kernel.Sysfs.Path("/sys/devices/system/node/node")
+        private static func processors(
+            ofNode number: Int,
+            in directory: Linux.Kernel.Sysfs.Path
+        ) -> Linux.Kernel.Sysfs.Line? {
+            var path = directory
+            path.append("/node")
             path.append(number)
             path.append("/cpulist")
             return Linux.Kernel.Sysfs.line(at: path)

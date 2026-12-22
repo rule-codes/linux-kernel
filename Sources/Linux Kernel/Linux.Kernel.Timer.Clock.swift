@@ -4,7 +4,7 @@
 
     extension Linux.Kernel.Timer {
 
-        @frozen public enum Clock: Sendable, Hashable {
+        @frozen public enum Clock: Hashable {
 
             case monotonic
 

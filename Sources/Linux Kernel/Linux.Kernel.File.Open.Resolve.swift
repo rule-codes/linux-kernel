@@ -8,7 +8,7 @@
 
     extension Linux.Kernel.File.Open {
 
-        @frozen public struct Resolve: OptionSet, Sendable {
+        @frozen public struct Resolve: OptionSet {
             public let rawValue: UInt64
 
             public init(rawValue: UInt64) {

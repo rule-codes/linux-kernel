@@ -35,18 +35,18 @@
         ) {
             switch self {
             case .descriptor(let fd):
-                sqe._fd = fd
+                sqe.setFd(fd)
 
             case .registered(let index):
-                sqe._fd = Int32(bitPattern: index)
+                sqe.setFd(Int32(bitPattern: index))
                 sqe.flags.insert(.fixedFile)
 
             case .allocate:
-                sqe._fd = Int32(bitPattern: UInt32.max)
+                sqe.setFd(Int32(bitPattern: UInt32.max))
                 sqe.flags.insert(.fixedFile)
 
             case .none:
-                sqe._fd = -1
+                sqe.setFd(-1)
             }
         }
     }

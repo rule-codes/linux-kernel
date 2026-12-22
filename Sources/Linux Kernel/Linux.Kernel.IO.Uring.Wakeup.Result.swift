@@ -8,7 +8,7 @@
 
             public let signal: @Sendable () -> Void
 
-            @usableFromInline internal var _eventfd: Linux.Kernel.Event.Descriptor?
+            @usableFromInline internal let _eventfd: Linux.Kernel.Event.Descriptor
 
             init(
                 signal: @escaping @Sendable () -> Void,
@@ -23,10 +23,7 @@
     extension Linux.Kernel.IO.Uring.Wakeup.Result {
 
         public consuming func eventfd() -> Linux.Kernel.Event.Descriptor {
-            guard let descriptor = _eventfd.take() else {
-                preconditionFailure("The eventfd is present until the result is consumed")
-            }
-            return descriptor
+            return _eventfd
         }
     }
 

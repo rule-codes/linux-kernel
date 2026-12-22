@@ -4,9 +4,13 @@
 
     extension CPU.Core {
 
-        public static var count: Count {
+        public static var count: Count { count(in: Linux.Kernel.Sysfs.Path("/sys/devices/system/cpu")) }
+
+        internal static func count(in directory: Linux.Kernel.Sysfs.Path) -> Count {
             typealias Sysfs = Linux.Kernel.Sysfs
-            guard let online = Sysfs.line(at: Sysfs.Path("/sys/devices/system/cpu/online")) else {
+            var onlinePath = directory
+            onlinePath.append("/online")
+            guard let online = Sysfs.line(at: onlinePath) else {
                 return Count(_unchecked: Cardinal(1 as UInt))
             }
 
@@ -20,7 +24,8 @@
                 var stored = 0
                 online.forEachListed { cpu in
                     guard stored < listed else { return }
-                    var topology = Sysfs.Path("/sys/devices/system/cpu/cpu")
+                    var topology = directory
+                    topology.append("/cpu")
                     topology.append(cpu)
                     topology.append("/topology/")
                     var corePath = topology

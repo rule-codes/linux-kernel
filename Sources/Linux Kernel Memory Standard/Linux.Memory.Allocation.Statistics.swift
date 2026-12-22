@@ -7,7 +7,7 @@ public import Linux_Kernel
 
 extension Linux.Memory.Allocation {
 
-    @frozen public struct Statistics: Sendable, Equatable {
+    @frozen public struct Statistics: Equatable {
 
         public let allocations: Cardinal
 

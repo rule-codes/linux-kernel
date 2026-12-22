@@ -27,11 +27,10 @@
             }
 
             let err = errno
-            if err == EOPNOTSUPP || err == ENOTSUP || err == EINVAL || err == EXDEV {
-                return false
+            switch err {
+            case EOPNOTSUPP, EINVAL, EXDEV: return false
+            default: throw .platform(code: .posix(err), operation: .ficlone)
             }
-
-            throw .platform(code: .posix(err), operation: .ficlone)
         }
     }
 

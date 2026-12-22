@@ -10,7 +10,7 @@
 
     extension Linux.Kernel.File.Attributes.Extended {
 
-        @frozen public struct Error: Swift::Error, Sendable {
+        @frozen public struct Error: Swift::Error {
             public let code: Error::Error.Code
 
             public init(code: Error::Error.Code) {

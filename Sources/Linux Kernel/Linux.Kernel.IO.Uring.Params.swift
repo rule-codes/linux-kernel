@@ -9,7 +9,7 @@
 
     extension Linux.Kernel.IO.Uring {
 
-        @frozen public struct Params: Sendable, Equatable {
+        @frozen public struct Params: Equatable {
 
             public private(set) var sqEntries: Linux.Kernel.IO.Uring.Submission.Count
 

@@ -1,6 +1,6 @@
 extension Linux {
 
-    @frozen public struct Pressure: Sendable, Hashable {
+    @frozen public struct Pressure: Hashable {
         public var some: Double
 
         public var full: Double?
@@ -21,7 +21,7 @@ extension Linux.Pressure {
     private init(utf8 text: some Swift.Collection<UInt8>) throws(Linux.Process.Error) {
         var some: Double?
         var full: Double?
-        var rest = text[...]
+        var rest = text.dropFirst(0)
         var number = 0
         while !rest.isEmpty {
             var line = rest.part(before: UInt8(ascii: "\n"))
@@ -53,8 +53,11 @@ extension Linux.Pressure {
                 self = try unsafe Linux.Process.read(at: path.view) { bytes throws(Linux.Process.Error) in
                     try unsafe Self(utf8: bytes)
                 }
-            } catch  where error == .missing || error == .forbidden {
-                return nil
+            } catch {
+                switch error {
+                case .missing, .forbidden: return nil
+                default: throw error
+                }
             }
         }
     }

@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.IO.Uring.Sync {
 
-        @frozen public enum Scope: Sendable, Hashable {
+        @frozen public enum Scope: Hashable {
 
             case all
 

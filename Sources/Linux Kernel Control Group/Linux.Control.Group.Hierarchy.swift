@@ -37,7 +37,7 @@ extension Linux.Control.Group.Hierarchy {
     private init(membership: Linux.Control.Group.Membership, mount: Linux.Control.Group.Mount) {
         let relative: Substring =
             if mount.root == "/" {
-                membership.path.string[...]
+                membership.path.string.dropFirst(0)
             } else if membership.path.string.hasPrefix(mount.root + "/") {
                 membership.path.string.dropFirst(mount.root.count)
             } else {

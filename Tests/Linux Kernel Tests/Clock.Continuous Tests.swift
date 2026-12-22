@@ -1,6 +1,7 @@
 #if os(Linux)
     import Clock
     import Linux_Kernel
+    import Linux_Kernel_Reference_Shims
     import Testing
 
     import ISO_9945_C_Library
@@ -22,9 +23,7 @@
         }
 
         static func reading() -> Duration {
-            var ts = timespec()
-            unsafe clock_gettime(CLOCK_BOOTTIME, &ts)
-            return .seconds(ts.tv_sec) + .nanoseconds(ts.tv_nsec)
+            .nanoseconds(swift_linux_clock_nanoseconds(CLOCK_BOOTTIME))
         }
     }
 #endif

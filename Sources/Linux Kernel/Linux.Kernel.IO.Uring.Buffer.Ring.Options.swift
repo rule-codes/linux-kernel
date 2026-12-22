@@ -4,7 +4,7 @@
 
     extension Linux.Kernel.IO.Uring.Buffer.Ring {
 
-        @frozen public struct Options: OptionSet, Sendable {
+        @frozen public struct Options: OptionSet {
             public let rawValue: UInt16
 
             @inlinable

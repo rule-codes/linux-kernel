@@ -41,7 +41,7 @@ extension Linux.Control.Group.Mount {
 
     private static func unescaped(_ field: some StringProtocol) -> Swift::String {
         var bytes: [UInt8] = []
-        var rest = field.utf8[...]
+        var rest = field.utf8.dropFirst(0)
         while let byte = rest.first {
             let digits = rest.dropFirst().prefix(3)
             if byte == UInt8(ascii: "\\"), digits.count == 3,

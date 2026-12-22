@@ -118,10 +118,10 @@
 
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
             entry.opcode = .read.standard
-            entry._fd = fds[0]
+            entry.setFd(fds[0])
             entry.len = .init(UInt32(size))
             entry.offset = .zero
-            entry._bufferGroup = group
+            entry.setBufferGroup(group)
             entry.flags.insert(.bufferSelect)
             entry.data = 0xB0F
             uring.next.entry = entry

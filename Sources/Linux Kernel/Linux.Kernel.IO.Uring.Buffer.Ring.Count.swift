@@ -4,7 +4,7 @@
 
     extension Linux.Kernel.IO.Uring.Buffer.Ring {
 
-        @frozen public struct Count: Sendable, Equatable, Hashable {
+        @frozen public struct Count: Equatable, Hashable {
             public let rawValue: UInt16
 
             @usableFromInline

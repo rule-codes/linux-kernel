@@ -1,6 +1,6 @@
 extension Linux.Pressure {
 
-    @frozen public enum Resource: Swift::String, Sendable, Hashable, CaseIterable {
+    @frozen public enum Resource: Swift::String, Hashable, CaseIterable {
         case memory
 
         case cpu

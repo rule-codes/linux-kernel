@@ -103,8 +103,8 @@
             target.apply(to: &self)
             unsafe self.setAddr(addr)
             unsafe self.setOffset(length)
-            self.acceptFlags = flags
-            if delivery == .multishot { self.acceptOptions = .multishot }
+            self.setAcceptFlags(flags)
+            if delivery == .multishot { self.setAcceptOptions(.multishot) }
             self.data = data
         }
 
@@ -136,7 +136,7 @@
             target.apply(to: &self)
             unsafe self.setAddr(buffer)
             self.len = length
-            self.messageFlags = flags
+            self.setMessageFlags(flags)
             self.data = data
         }
 
@@ -153,7 +153,7 @@
             target.apply(to: &self)
             unsafe self.setAddr(buffer)
             self.len = length
-            self.messageFlags = flags
+            self.setMessageFlags(flags)
             self.data = data
         }
 
@@ -170,10 +170,10 @@
             self.opcode = .socket.receive
             target.apply(to: &self)
             self.len = length
-            self.messageFlags = flags
-            self._bufferGroup = bufferGroup
+            self.setMessageFlags(flags)
+            self.setBufferGroup(bufferGroup)
             self.flags.insert(.bufferSelect)
-            if delivery == .multishot { self.transferOptions = .multishot }
+            if delivery == .multishot { self.setTransferOptions(.multishot) }
             self.data = data
         }
     }
@@ -191,7 +191,7 @@
             self.opcode = .read.vectored.standard
             target.apply(to: &self)
             unsafe self.setAddr(vectors.baseAddress)
-            self._rawLength = UInt32(vectors.count)
+            self.setRawLength(UInt32(vectors.count))
             self.offset = offset
             self.data = data
         }
@@ -207,7 +207,7 @@
             self.opcode = .write.vectored.standard
             target.apply(to: &self)
             unsafe self.setAddr(vectors.baseAddress)
-            self._rawLength = UInt32(vectors.count)
+            self.setRawLength(UInt32(vectors.count))
             self.offset = offset
             self.data = data
         }
@@ -227,7 +227,7 @@
             unsafe self.setAddr(buffer)
             self.len = length
             self.offset = offset
-            self._bufferIndex = bufferIndex
+            self.setBufferIndex(bufferIndex)
             self.data = data
         }
 
@@ -246,7 +246,7 @@
             unsafe self.setAddr(buffer)
             self.len = length
             self.offset = offset
-            self._bufferIndex = bufferIndex
+            self.setBufferIndex(bufferIndex)
             self.data = data
         }
 
@@ -262,9 +262,9 @@
             self.opcode = .read.vectored.fixed
             target.apply(to: &self)
             unsafe self.setAddr(vectors.baseAddress)
-            self._rawLength = UInt32(vectors.count)
+            self.setRawLength(UInt32(vectors.count))
             self.offset = offset
-            self._bufferIndex = bufferIndex
+            self.setBufferIndex(bufferIndex)
             self.data = data
         }
 
@@ -280,9 +280,9 @@
             self.opcode = .write.vectored.fixed
             target.apply(to: &self)
             unsafe self.setAddr(vectors.baseAddress)
-            self._rawLength = UInt32(vectors.count)
+            self.setRawLength(UInt32(vectors.count))
             self.offset = offset
-            self._bufferIndex = bufferIndex
+            self.setBufferIndex(bufferIndex)
             self.data = data
         }
 
@@ -299,7 +299,7 @@
             target.apply(to: &self)
             self.len = length
             self.offset = offset
-            self._bufferGroup = bufferGroup
+            self.setBufferGroup(bufferGroup)
             self.flags.insert(.bufferSelect)
             self.data = data
         }
@@ -325,7 +325,7 @@
             self.addr = offsets.input.underlying
             self.offset = offsets.output
             self.len = length
-            self.spliceFlags = flags
+            self.setSpliceFlags(flags)
             self.data = data
         }
 
@@ -342,7 +342,7 @@
             target.apply(to: &self)
             self.setSpliceSource(source)
             self.len = length
-            self.spliceFlags = flags
+            self.setSpliceFlags(flags)
             self.data = data
         }
 
@@ -378,7 +378,7 @@
             unsafe self.setAddr(path)
 
             self.opFlags = Int32(access) | Int32(options)
-            self.filePermissions = mode
+            self.setFilePermissions(mode)
             self.data = data
         }
 
@@ -393,7 +393,7 @@
             self.opcode = .file.openat2
             target.apply(to: &self)
             unsafe self.setAddr(path)
-            self._rawLength = UInt32(MemoryLayout<Linux.Kernel.File.Open.How>.size)
+            self.setRawLength(UInt32(MemoryLayout<Linux.Kernel.File.Open.How>.size))
             unsafe self.setOffset(how)
             self.data = data
         }
@@ -411,8 +411,8 @@
             self.opcode = .file.statx
             target.apply(to: &self)
             unsafe self.setAddr(path)
-            self.atFlags = flags
-            self._rawLength = .init(mask)
+            self.setAtFlags(flags)
+            self.setRawLength(.init(mask))
             unsafe self.setOffset(buffer)
             self.data = data
         }
@@ -430,9 +430,9 @@
             self.opcode = .file.renameat
             target.apply(to: &self)
             unsafe self.setAddr(oldPath)
-            self._rawLength = UInt32(bitPattern: newDirFd)
+            self.setRawLength(UInt32(bitPattern: newDirFd))
             unsafe self.setOffset(newPath)
-            self.renameFlags = flags
+            self.setRenameFlags(flags)
             self.data = data
         }
 
@@ -447,7 +447,7 @@
             self.opcode = .file.unlinkat
             target.apply(to: &self)
             unsafe self.setAddr(path)
-            self.atFlags = flags
+            self.setAtFlags(flags)
             self.data = data
         }
 
@@ -462,7 +462,7 @@
             self.opcode = .file.mkdirat
             target.apply(to: &self)
             unsafe self.setAddr(path)
-            self._rawLength = mode
+            self.setRawLength(mode)
             self.data = data
         }
 
@@ -494,9 +494,9 @@
             self.opcode = .file.linkat
             target.apply(to: &self)
             unsafe self.setAddr(oldPath)
-            self._rawLength = UInt32(bitPattern: newDirFd)
+            self.setRawLength(UInt32(bitPattern: newDirFd))
             unsafe self.setOffset(newPath)
-            self.atFlags = flags
+            self.setAtFlags(flags)
             self.data = data
         }
 
@@ -513,7 +513,7 @@
             target.apply(to: &self)
 
             self.addr = length
-            self._rawLength = UInt32(bitPattern: mode.rawBits)
+            self.setRawLength(UInt32(bitPattern: mode.rawBits))
             self.offset = offset
             self.data = data
         }
@@ -531,10 +531,10 @@
         ) {
             self = .init()
             self.opcode = .socket.create
-            self.socketDomain = domain
-            self.socketFlags = flags
-            self.socketProtocol = `protocol`
-            self.socketKind = kind
+            self.setSocketDomain(domain)
+            self.setSocketFlags(flags)
+            self.setSocketProtocol(`protocol`)
+            self.setSocketKind(kind)
             self.data = data
         }
 
@@ -549,7 +549,7 @@
             self.opcode = .socket.bind
             target.apply(to: &self)
             unsafe self.setAddr(address)
-            self.addressLength = length
+            self.setAddressLength(length)
             self.data = data
         }
 
@@ -562,7 +562,7 @@
             self = .init()
             self.opcode = .socket.listen
             target.apply(to: &self)
-            self.listenBacklog = backlog
+            self.setListenBacklog(backlog)
             self.data = data
         }
 
@@ -577,8 +577,8 @@
             self.opcode = .socket.message.send
             target.apply(to: &self)
             unsafe self.setAddr(message)
-            self._rawLength = 1
-            self.messageFlags = flags
+            self.setRawLength(1)
+            self.setMessageFlags(flags)
             self.data = data
         }
 
@@ -593,8 +593,8 @@
             self.opcode = .socket.message.receive
             target.apply(to: &self)
             unsafe self.setAddr(message)
-            self._rawLength = 1
-            self.messageFlags = flags
+            self.setRawLength(1)
+            self.setMessageFlags(flags)
             self.data = data
         }
 
@@ -612,8 +612,8 @@
             target.apply(to: &self)
             unsafe self.setAddr(buffer)
             self.len = length
-            self.messageFlags = flags
-            self.transferOptions = transfer
+            self.setMessageFlags(flags)
+            self.setTransferOptions(transfer)
             self.data = data
         }
 
@@ -629,9 +629,9 @@
             self.opcode = .send.zero.msg
             target.apply(to: &self)
             unsafe self.setAddr(message)
-            self._rawLength = 1
-            self.messageFlags = flags
-            self.transferOptions = transfer
+            self.setRawLength(1)
+            self.setMessageFlags(flags)
+            self.setTransferOptions(transfer)
             self.data = data
         }
 
@@ -644,7 +644,7 @@
             self = .init()
             self.opcode = .socket.shutdown
             target.apply(to: &self)
-            self.shutdownMode = how
+            self.setShutdownMode(how)
             self.data = data
         }
 
@@ -660,7 +660,7 @@
             self.opcode = .epoll.ctl
             target.apply(to: &self)
             unsafe self.setAddr(event)
-            self.epollOperation = operation
+            self.setEpollOperation(operation)
             self.setEpollDescriptor(descriptor)
             self.data = data
         }
@@ -676,7 +676,7 @@
             self.opcode = .epoll.wait
             target.apply(to: &self)
             unsafe self.setAddr(events)
-            self.epollMaxEvents = maxEvents
+            self.setEpollMaxEvents(maxEvents)
             self.data = data
         }
     }
@@ -695,8 +695,8 @@
             self.opcode = .timeout.standard
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             unsafe self.setAddr(timespec)
-            self._rawLength = 1
-            self._rawOffset = UInt64(count)
+            self.setRawLength(1)
+            self.setRawOffset(UInt64(count))
             self.configureTimeout(clock: clock, options: delivery == .multishot ? .multishot : [])
             self.data = data
         }
@@ -713,8 +713,8 @@
             self.opcode = .timeout.standard
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             unsafe self.setAddr(timespec)
-            self._rawLength = 1
-            self._rawOffset = UInt64(count)
+            self.setRawLength(1)
+            self.setRawOffset(UInt64(count))
             let options: Linux.Kernel.IO.Uring.Timeout.Options =
                 delivery == .multishot ? [.absolute, .multishot] : .absolute
             self.configureTimeout(clock: clock, options: options)
@@ -773,7 +773,7 @@
             self.opcode = .timeout.link
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             unsafe self.setAddr(timespec)
-            self._rawLength = 1
+            self.setRawLength(1)
             self.configureTimeout(clock: clock)
             self.data = data
         }
@@ -788,7 +788,7 @@
             self.opcode = .timeout.link
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             unsafe self.setAddr(timespec)
-            self._rawLength = 1
+            self.setRawLength(1)
             self.configureTimeout(clock: clock, options: .absolute)
             self.data = data
         }
@@ -804,10 +804,10 @@
             self = .init()
             self.opcode = .poll.add
             target.apply(to: &self)
-            self.pollEvents = events
+            self.setPollEvents(events)
             var options = trigger.option
             if delivery == .multishot { options.insert(.multishot) }
-            self.pollOptions = options
+            self.setPollOptions(options)
             self.data = data
         }
 
@@ -836,10 +836,10 @@
         ) {
             self = .init()
             self.opcode = .ring.msg
-            self.messageRingFd = fd
-            self.messageValue = value
+            self.setMessageRingFd(fd)
+            self.setMessageValue(value)
             self.setMessageTarget(targetData)
-            self.messageRingFlags = flags
+            self.setMessageRingFlags(flags)
             self.data = data
         }
 
@@ -854,11 +854,11 @@
         ) {
             self = .init()
             self.opcode = .buffer.provide
-            self.bufferCount = count
+            self.setBufferCount(count)
             unsafe self.setAddr(buffer)
             self.len = length
-            self.bufferStartID = startId
-            self._bufferGroup = group
+            self.setBufferStartID(startId)
+            self.setBufferGroup(group)
             self.data = data
         }
 
@@ -870,8 +870,8 @@
         ) {
             self = .init()
             self.opcode = .buffer.remove
-            self.bufferCount = count
-            self._bufferGroup = group
+            self.setBufferCount(count)
+            self.setBufferGroup(group)
             self.data = data
         }
 
@@ -886,8 +886,8 @@
             self.opcode = .file.update
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             unsafe self.setAddr(fds)
-            self._rawLength = count
-            self._rawOffset = UInt64(offset)
+            self.setRawLength(count)
+            self.setRawOffset(UInt64(offset))
             self.data = data
         }
 
@@ -912,8 +912,8 @@
         ) {
             self = .init()
             self.opcode = .fixed.install
-            self._fd = Int32(bitPattern: fd)
-            self.installFlags = flags
+            self.setFd(Int32(bitPattern: fd))
+            self.setInstallFlags(flags)
             self.data = data
         }
 
@@ -927,7 +927,7 @@
             self.opcode = .pipe.create
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             unsafe self.setAddr(fds)
-            self.pipeCreateFlags = flags
+            self.setPipeCreateFlags(flags)
             self.data = data
         }
 
@@ -950,10 +950,10 @@
             self = .init()
             self.opcode = .wait.id
             self.setWaitidProcess(id)
-            self.waitidKind = kind
+            self.setWaitidKind(kind)
             unsafe self.setOffset(info)
-            self.waitidOptions = options
-            self.waitidFlags = flags
+            self.setWaitidOptions(options)
+            self.setWaitidFlags(flags)
             self.data = data
         }
     }
@@ -973,7 +973,7 @@
             target.apply(to: &self)
             self.offset = offset
             self.len = length
-            self.fileAdvice = advice
+            self.setFileAdvice(advice)
             self.data = data
         }
 
@@ -989,7 +989,7 @@
             Linux.Kernel.IO.Uring.Target.none.apply(to: &self)
             unsafe self.setAddr(addr)
             self.len = length
-            self.memoryAdvice = advice
+            self.setMemoryAdvice(advice)
             self.data = data
         }
 
@@ -1006,7 +1006,7 @@
             target.apply(to: &self)
             self.offset = offset
             self.len = length
-            self.syncRangeFlags = flags
+            self.setSyncRangeFlags(flags)
             self.data = data
         }
     }
@@ -1026,8 +1026,8 @@
 
             unsafe self.setAddr(futex)
             self.offset = Linux.Kernel.IO.Uring.Offset(value)
-            self.futexFlags = flags
-            self._addr3 = mask
+            self.setFutexFlags(flags)
+            self.setAddr3(mask)
             self.data = data
         }
 
@@ -1044,8 +1044,8 @@
 
             unsafe self.setAddr(futex)
             self.offset = Linux.Kernel.IO.Uring.Offset(value)
-            self.futexFlags = flags
-            self._addr3 = mask
+            self.setFutexFlags(flags)
+            self.setAddr3(mask)
             self.data = data
         }
 
@@ -1060,8 +1060,8 @@
             self.opcode = .futex.waitv
 
             unsafe self.setAddr(entries)
-            self._rawLength = count
-            self.futexFlags = flags
+            self.setRawLength(count)
+            self.setFutexFlags(flags)
             self.data = data
         }
     }
