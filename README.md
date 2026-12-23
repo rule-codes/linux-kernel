@@ -88,6 +88,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel.File.Sync` (struct)
 - `Linux.Kernel.File.Sync.Range` (struct)
 - `Linux.Kernel.File.Sync.Range.Options` (struct)
+- `Linux.Kernel.File.System` (enum)
 - `Linux.Kernel.Futex` (struct)
 - `Linux.Kernel.Futex.Options` (struct)
 - `Linux.Kernel.Futex.Wait` (struct)
@@ -264,6 +265,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ### Linux_Kernel_Process
 
+- `Linux.Mount` (struct)
+- `Linux.Mount.Table` (struct)
 - `Linux.Pressure` (struct)
 - `Linux.Pressure.Resource` (enum)
 - `Linux.Process` (enum)

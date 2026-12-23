@@ -84,6 +84,36 @@
             #expect(throws: File.Clone.Error.Syscall.self) { try File.Clone.Capability.probe(at: missing.view) }
         }
 
+        @Test(arguments: ["/", "/proc"])
+        func `the stats of a file system give its magic number and what statvfs gives`(name: String) throws {
+            let path = try Path(validating: name)
+            let stats = try File.System.stats(path: path.view)
+            let standard = try ISO.`9945`.Kernel.File.System.Stats.get(path: path.view)
+            #expect(stats.type != nil)
+            #expect((stats.type == .proc) == (name == "/proc"))
+            #expect(stats.options == standard.options)
+            #expect(stats.fsid == standard.fsid)
+            #expect(stats.blockSize == standard.blockSize)
+            #expect(stats.blocks == standard.blocks)
+            #expect(stats.files == standard.files)
+            #expect(stats.nameMax == standard.nameMax)
+        }
+
+        @Test func `the stats of a descriptor are those of its file system`() throws {
+            let raw = unsafe ISO_9945_C_Library.open("/proc/self/stat", O_RDONLY | O_CLOEXEC)
+            try #require(raw >= 0)
+            let stats = try File.System.stats(ISO.`9945`.Kernel.Descriptor(_rawValue: raw))
+            let processes: Path = "/proc"
+            #expect(stats == (try File.System.stats(path: processes.view)))
+            #expect(throws: ISO.`9945`.Kernel.File.System.Stats.Error.handle(.invalid)) {
+                try File.System.stats(ISO.`9945`.Kernel.Descriptor.invalid)
+            }
+            let missing: Path = "/nowhere/file"
+            #expect(throws: ISO.`9945`.Kernel.File.System.Stats.Error.path(.notFound)) {
+                try File.System.stats(path: missing.view)
+            }
+        }
+
         @Test func `a data flush needs a descriptor`() throws {
             let directory = try Directory()
             let file = try directory.open("file")

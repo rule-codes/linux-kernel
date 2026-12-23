@@ -17,26 +17,13 @@ extension Linux.Kernel.File {
         public static func probe(
             at path: borrowing Path.Borrowed
         ) throws(Linux.Kernel.File.Clone.Error.Syscall) -> Linux.Kernel.File.Clone.Capability {
-            try unsafe path.withUnsafePointer {
-                cString throws(Linux.Kernel.File.Clone.Error.Syscall) in
-                var statfsBuf = statfs()
-                let result = unsafe statfs(
-                    UnsafeRawPointer(cString).assumingMemoryBound(to: CChar.self),
-                    &statfsBuf
-                )
-
-                guard result == 0 else {
-                    throw Linux.Kernel.File.Clone.Error.Syscall.platform(
-                        code: .posix(errno),
-                        operation: .statfs
-                    )
-                }
-
-                switch statfsBuf.f_type {
-                case 0x9123_683E, 0x5846_5342: return .reflink
-                default: return .none
-                }
+            let stats: ISO.`9945`.Kernel.File.System.Stats
+            do throws(Error::Error) {
+                stats = try Linux.Kernel.File.System.read(path)
+            } catch {
+                throw .platform(code: error.code, operation: .statfs)
             }
+            return stats.type == .btrfs || stats.type == .xfs ? .reflink : .none
         }
     }
 
