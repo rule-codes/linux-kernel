@@ -1,4 +1,5 @@
 public import ISO_9945
+internal import ISO_9945_Kernel_File
 public import Memory
 
 extension Int32 {
@@ -21,6 +22,10 @@ extension Int32 {
         @usableFromInline
         internal init(_ flags: Linux.Kernel.Event.Descriptor.Flags) {
             self = flags.rawValue
+        }
+
+        internal init(_ options: ISO.`9945`.Kernel.File.At.Options) {
+            self = options.rawValue
         }
     }
 

@@ -334,6 +334,10 @@ static inline uint64_t swift_statx_get_mnt_id(const struct statx *stx) {
 extern long int syscall(long int __sysno, ...) __attribute__((__nothrow__, __leaf__));
 extern int ioctl(int __fd, unsigned long int __request, ...) __attribute__((__nothrow__, __leaf__));
 
+static inline int swift_statx(int dirfd, const char *path, int flags, unsigned int mask, struct statx *stx) {
+    return (int)syscall(SYS_statx, dirfd, path, flags, mask, stx);
+}
+
 #include <stddef.h>
 #include <sys/types.h>
 

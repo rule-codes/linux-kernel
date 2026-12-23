@@ -48,4 +48,12 @@
         public static let mountId = Self(rawValue: UInt32(STATX_MNT_ID))
     }
 
+    extension UInt32 {
+
+        @usableFromInline
+        internal init(_ mask: Linux.Kernel.File.Statx.Mask) {
+            self = mask.rawValue
+        }
+    }
+
 #endif
