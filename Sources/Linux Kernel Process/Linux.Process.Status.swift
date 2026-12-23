@@ -9,11 +9,14 @@ extension Linux.Process {
 
         public var peak: Cardinal
 
+        public var virtual: Cardinal
+
         public var threads: Cardinal
 
-        public init(resident: Cardinal, peak: Cardinal, threads: Cardinal) {
+        public init(resident: Cardinal, peak: Cardinal, virtual: Cardinal, threads: Cardinal) {
             self.resident = resident
             self.peak = peak
+            self.virtual = virtual
             self.threads = threads
         }
     }
@@ -28,6 +31,7 @@ extension Linux.Process.Status {
     private init(utf8 text: some Swift.Collection<UInt8>) throws(Linux.Process.Error) {
         var resident: Cardinal?
         var peak: Cardinal?
+        var virtual: Cardinal?
         var threads: Cardinal?
         var rest = text.dropFirst(0)
         var number = 0
@@ -37,7 +41,8 @@ extension Linux.Process.Status {
             let key = line.part(before: UInt8(ascii: ":"))
             let isThreads = key.isEqual(to: "Threads")
             let isResident = key.isEqual(to: "VmRSS")
-            guard isThreads || isResident || key.isEqual(to: "VmHWM") else { continue }
+            let isPeak = key.isEqual(to: "VmHWM")
+            guard isThreads || isResident || isPeak || key.isEqual(to: "VmSize") else { continue }
             line = line.drop { $0 == UInt8(ascii: "\t") || $0 == UInt8(ascii: " ") }
             guard let field = line.field(), let value = UInt(digits: field) else { throw .malformed(line: number) }
             if isThreads {
@@ -48,10 +53,16 @@ extension Linux.Process.Status {
             guard let unit = line.field(), unit.isEqual(to: "kB"), line.field() == nil, !overflowed else {
                 throw .malformed(line: number)
             }
-            if isResident { resident = Cardinal(bytes) } else { peak = Cardinal(bytes) }
+            if isResident {
+                resident = Cardinal(bytes)
+            } else if isPeak {
+                peak = Cardinal(bytes)
+            } else {
+                virtual = Cardinal(bytes)
+            }
         }
-        guard let resident, let peak, let threads else { throw .malformed(line: number + 1) }
-        self.init(resident: resident, peak: peak, threads: threads)
+        guard let resident, let peak, let virtual, let threads else { throw .malformed(line: number + 1) }
+        self.init(resident: resident, peak: peak, virtual: virtual, threads: threads)
     }
 }
 

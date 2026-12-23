@@ -13,6 +13,7 @@ extension `Linux.Process.Status Tests` {
         State:\tS (sleeping)
         Pid:\t1
         VmPeak:\t  912340 kB
+        VmSize:\t  900000 kB
         VmHWM:\t  301212 kB
         VmRSS:\t  250000 kB
         Threads:\t14
@@ -22,16 +23,23 @@ extension `Linux.Process.Status Tests` {
 }
 
 extension `Linux.Process.Status Tests`.Test {
-    @Test func `the resident and peak bytes and the threads are read from their lines`() throws {
+    @Test func `the resident, peak and virtual bytes and the threads are read from their lines`() throws {
         let status = try Linux.Process.Status(parsing: `Linux.Process.Status Tests`.status)
         #expect(status.resident == Cardinal(UInt(250_000 * 1024)))
         #expect(status.peak == Cardinal(UInt(301_212 * 1024)))
+        #expect(status.virtual == Cardinal(UInt(900_000 * 1024)))
         #expect(status.threads == Cardinal(UInt(14)))
+    }
+
+    @Test func `a status without its virtual line is malformed`() {
+        #expect(throws: Linux.Process.Error.malformed(line: 4)) {
+            try Linux.Process.Status(parsing: "VmRSS:\t1 kB\nVmHWM:\t1 kB\nThreads:\t1\n")
+        }
     }
 
     @Test func `a status without its resident line is malformed`() {
         #expect(throws: Linux.Process.Error.self) {
-            try Linux.Process.Status(parsing: "VmHWM:\t1 kB\nThreads:\t1\n")
+            try Linux.Process.Status(parsing: "VmSize:\t1 kB\nVmHWM:\t1 kB\nThreads:\t1\n")
         }
     }
 
@@ -50,6 +58,7 @@ extension `Linux.Process.Status Tests`.Test {
             let status = try Linux.Process.Status(of: .current)
             #expect(status.resident > Cardinal(UInt(0)))
             #expect(status.peak >= status.resident)
+            #expect(status.virtual >= status.resident)
             #expect(status.threads >= Cardinal(UInt(1)))
         }
     }
