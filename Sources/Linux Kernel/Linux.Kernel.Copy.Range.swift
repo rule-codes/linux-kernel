@@ -20,7 +20,7 @@
             toFd destinationFd: Int32,
             destOffset: inout ISO.`9945`.Kernel.File.Offset,
             length: ISO.`9945`.Kernel.File.Size
-        ) throws(Linux.Kernel.Copy.Error) -> ISO.`9945`.Kernel.File.Size {
+        ) throws(ISO.`9945`.Kernel.Copy.Error) -> ISO.`9945`.Kernel.File.Size {
             var srcOff = off_t(sourceOffset.underlying)
             var dstOff = off_t(destOffset.underlying)
 
@@ -36,7 +36,7 @@
             )
 
             guard result >= 0 else {
-                throw Linux.Kernel.Copy.Error(posixErrno: errno)
+                throw ISO.`9945`.Kernel.Copy.Error(posixErrno: errno)
             }
 
             sourceOffset = ISO.`9945`.Kernel.File.Offset(Int64(srcOff))
@@ -50,7 +50,7 @@
             to destination: borrowing ISO.`9945`.Kernel.Descriptor,
             destOffset: inout ISO.`9945`.Kernel.File.Offset,
             length: ISO.`9945`.Kernel.File.Size
-        ) throws(Linux.Kernel.Copy.Error) -> ISO.`9945`.Kernel.File.Size {
+        ) throws(ISO.`9945`.Kernel.Copy.Error) -> ISO.`9945`.Kernel.File.Size {
             try copy(
                 fromFd: source._rawValue,
                 sourceOffset: &sourceOffset,

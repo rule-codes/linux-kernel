@@ -49,7 +49,7 @@
             let target = try directory.open("target")
             let isCloned = try File.Clone.Ficlone.attempt(source: source, destination: target)
             #expect(try directory.text(of: "target") == (isCloned ? "abcdefgh" : ""))
-            do throws(Copy.Error) {
+            do throws(ISO.`9945`.Kernel.Copy.Error) {
                 try Copy.Clone.perform(from: source, to: target)
                 #expect(isCloned)
             } catch {
@@ -62,7 +62,7 @@
             let directory = try Directory()
             let target = try directory.open("target")
             let none = ISO.`9945`.Kernel.Descriptor.invalid
-            #expect(throws: Copy.Error.invalidDescriptor) { try Copy.Clone.perform(from: none, to: target) }
+            #expect(throws: ISO.`9945`.Kernel.Copy.Error.invalidDescriptor) { try Copy.Clone.perform(from: none, to: target) }
             #expect(throws: File.Clone.Error.Syscall.self) {
                 try File.Clone.Ficlone.attempt(source: none, destination: target)
             }

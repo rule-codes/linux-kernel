@@ -109,11 +109,9 @@ let package = Package(
         .target(
             name: "Linux Kernel Loader",
             dependencies: [
-                .product(name: "ISO 9945 C Library", package: "iso-9945", condition: .when(traits: ["Loader"])),
                 .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Loader", package: "loader", condition: .when(traits: ["Loader"])),
-                .product(name: "String", package: "string", condition: .when(traits: ["Loader"])),
                 .product(name: "ISO 9945", package: "iso-9945", condition: .when(traits: ["Loader"])),
                 .product(name: "ISO 9945 Loader", package: "iso-9945", condition: .when(traits: ["Loader"])),
             ]

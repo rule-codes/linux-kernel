@@ -2,8 +2,8 @@
     #if os(Linux) || os(FreeBSD) || os(OpenBSD) || os(Android)
 
         public import Loader
-        internal import String
-        internal import ISO_9945_C_Library
+        internal import ISO_9945
+        internal import ISO_9945_Loader
         internal import Linux_Kernel_Shims
 
         extension Loader.Symbol.Scope {
@@ -30,24 +30,7 @@
                 name: UnsafePointer<CChar>,
                 in scope: Scope
             ) throws(Loader.Error) -> UnsafeRawPointer {
-                _ = unsafe dlerror()
-
-                let sym = unsafe dlsym(scope.dlsymHandle, name)
-
-                if let errorCStr = unsafe dlerror() {
-                    let u8Ptr = unsafe UnsafeRawPointer(errorCStr).assumingMemoryBound(to: UInt8.self)
-                    let view = unsafe String::String.Borrowed(
-                        u8Ptr,
-                        count: String::String.count(of: u8Ptr)
-                    )
-                    throw .symbol(unsafe Loader.Message(copying: view))
-                }
-
-                guard let sym = unsafe sym else {
-                    throw .symbol(Loader.Message(ascii: "symbol resolved to NULL (no dlerror)"))
-                }
-
-                return UnsafeRawPointer(sym)
+                try unsafe Loader.Symbol.lookup(name: name, handle: scope.dlsymHandle)
             }
         }
 

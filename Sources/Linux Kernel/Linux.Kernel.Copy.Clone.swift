@@ -17,17 +17,17 @@
         internal static func perform(
             fromFd sourceFd: Int32,
             toFd destinationFd: Int32
-        ) throws(Linux.Kernel.Copy.Error) {
+        ) throws(ISO.`9945`.Kernel.Copy.Error) {
             let result = swift_ficlone(destinationFd, sourceFd)
             guard result == 0 else {
-                throw Linux.Kernel.Copy.Error(posixErrno: errno)
+                throw ISO.`9945`.Kernel.Copy.Error(posixErrno: errno)
             }
         }
 
         public static func perform(
             from source: borrowing ISO.`9945`.Kernel.Descriptor,
             to destination: borrowing ISO.`9945`.Kernel.Descriptor
-        ) throws(Linux.Kernel.Copy.Error) {
+        ) throws(ISO.`9945`.Kernel.Copy.Error) {
             try perform(fromFd: source._rawValue, toFd: destination._rawValue)
         }
     }

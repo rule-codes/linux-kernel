@@ -44,7 +44,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel` (enum)
 - `Linux.Kernel.Copy` (enum)
 - `Linux.Kernel.Copy.Clone` (enum)
-- `Linux.Kernel.Copy.Error` (enum)
 - `Linux.Kernel.Copy.Range` (enum)
 - `Linux.Kernel.Descriptor` (enum)
 - `Linux.Kernel.Descriptor.Duplicate` (enum)
