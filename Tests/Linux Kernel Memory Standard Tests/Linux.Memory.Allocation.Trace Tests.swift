@@ -1,0 +1,68 @@
+#if os(Linux)
+
+    import Cardinal
+    import Glibc
+    import Linux_Kernel
+    import Linux_Kernel_Memory_Standard
+    import Testing
+
+    @inline(never)
+    private func tracedNamedAllocation() {
+        unsafe free(keep(malloc(40)))
+    }
+
+    @inline(never)
+    private func tracedShallowAllocation() {
+        unsafe free(keep(malloc(56)))
+    }
+
+    @inline(never)
+    private func tracedUncountedAllocation() {
+        unsafe free(keep(malloc(72)))
+    }
+
+    private func named(_ name: String, in trace: Linux.Memory.Allocation.Trace) -> [Linux.Memory.Allocation.Trace.Call] {
+        let frames = Linux.Memory.Allocation.Trace.frames(trace.calls.flatMap(\.addresses))
+        return trace.calls.filter { call in
+            call.addresses.contains { frames[$0]?.symbol?.contains(name) == true }
+        }
+    }
+
+    @Suite
+    struct `Linux.Memory.Allocation.Trace Tests` {
+        @Test
+        func `a function that no module exports is named, with each of its calls and its bytes`() throws {
+            let trace = try #require(
+                Linux.Memory.Allocation.Trace.record(depth: Cardinal(32), capacity: Cardinal(4096)) {
+                    for _ in 0..<3 { tracedNamedAllocation() }
+                }
+            )
+            let calls = named("tracedNamedAllocation", in: trace)
+            #expect(calls.map(\.bytes) == [Cardinal(40), Cardinal(40), Cardinal(40)])
+            let innermost = try #require(calls.first?.addresses.first)
+            #expect(Linux.Memory.Allocation.Trace.frames([innermost])[innermost]?.symbol?.contains("tracedNamedAllocation") == true)
+        }
+
+        @Test
+        func `the depth bounds the addresses of a call`() throws {
+            let trace = try #require(
+                Linux.Memory.Allocation.Trace.record(depth: .one, capacity: Cardinal(4096)) {
+                    tracedShallowAllocation()
+                }
+            )
+            #expect(trace.calls.allSatisfy { $0.addresses.count == 1 })
+            #expect(named("tracedShallowAllocation", in: trace).count == 1)
+        }
+
+        @Test
+        func `a recording changes no count`() {
+            let plain = Linux.Memory.Allocation.Count.measure { tracedUncountedAllocation() }
+            var recorded = Linux.Memory.Allocation.Count()
+            _ = Linux.Memory.Allocation.Trace.record(depth: Cardinal(32), capacity: Cardinal(4096)) {
+                recorded = Linux.Memory.Allocation.Count.measure { tracedUncountedAllocation() }
+            }
+            #expect(plain == recorded)
+        }
+    }
+
+#endif

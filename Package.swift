@@ -23,6 +23,7 @@ let package = Package(
         .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym)")
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/tis-elf", branch: "main"),
         .package(url: "https://github.com/rule-codes/linux", branch: "main"),
         .package(url: "https://github.com/rule-codes/clock", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
@@ -164,6 +165,8 @@ let package = Package(
                 .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Memory Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .product(name: "TIS ELF", package: "tis-elf"),
             ]
         ),
         .target(

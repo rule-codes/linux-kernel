@@ -1,4 +1,5 @@
 #define _GNU_SOURCE
+#include "include/allocation_trace.h"
 #include "include/allocation_tracking.h"
 #include <dlfcn.h>
 #include <pthread.h>
@@ -14,7 +15,12 @@ static __thread tracking_counters counters;
 static uint64_t process_calls = 0;
 static uint64_t process_bytes = 0;
 
-static inline void count_call(size_t size) {
+static inline void count_call(size_t size, void* caller) {
+#if defined(__linux__)
+    if (__atomic_load_n(&allocation_trace_active, __ATOMIC_RELAXED) != 0) allocation_trace_add(size, caller);
+#else
+    (void)caller;
+#endif
     __atomic_fetch_add(&process_calls, 1, __ATOMIC_RELAXED);
     __atomic_fetch_add(&process_bytes, (uint64_t)size, __ATOMIC_RELAXED);
     counters.called.calls++;
@@ -100,7 +106,7 @@ void* malloc(size_t size) {
     void* ptr = real_malloc(padded(size));
     if (ptr != NULL) {
         write_request(ptr, size);
-        count_call(size);
+        count_call(size, __builtin_return_address(0));
         counters.counted.allocations++;
         counters.counted.bytes_allocated += size;
     }
@@ -121,7 +127,7 @@ void* calloc(size_t count, size_t size) {
     void* ptr = real_calloc(1, padded(total));
     if (ptr != NULL) {
         write_request(ptr, total);
-        count_call(total);
+        count_call(total, __builtin_return_address(0));
     }
     return ptr;
 }
@@ -132,7 +138,7 @@ void* realloc(void* old, size_t size) {
     void* ptr = real_realloc(old, old != NULL && size == 0 ? 0 : padded(size));
     if (ptr != NULL) {
         write_request(ptr, size);
-        count_call(size);
+        count_call(size, __builtin_return_address(0));
     }
     return ptr;
 }
@@ -142,7 +148,7 @@ int posix_memalign(void** out, size_t alignment, size_t size) {
     int result = real_posix_memalign(out, alignment, padded(size));
     if (result == 0) {
         write_request(*out, size);
-        count_call(size);
+        count_call(size, __builtin_return_address(0));
     }
     return result;
 }
@@ -152,7 +158,7 @@ void* aligned_alloc(size_t alignment, size_t size) {
     void* ptr = real_aligned_alloc(alignment, padded(size));
     if (ptr != NULL) {
         write_request(ptr, size);
-        count_call(size);
+        count_call(size, __builtin_return_address(0));
     }
     return ptr;
 }
