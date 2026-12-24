@@ -11,7 +11,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/linux-kernel", branch: "main")`
 - `.product(name: "Linux Kernel", package: "linux-kernel")`
 - `.product(name: "Linux Kernel Control Group", package: "linux-kernel")`
-- `.product(name: "Linux Kernel Loader", package: "linux-kernel")`
+- `.product(name: "Linux Kernel Loader", package: "linux-kernel")`, which needs `traits: ["Loader"]` on the `.package` line
 - `.product(name: "Linux Kernel Memory Standard", package: "linux-kernel")`
 - `.product(name: "Linux Kernel Process", package: "linux-kernel")`
 - `.product(name: "Linux Kernel Thread", package: "linux-kernel")`
@@ -83,6 +83,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel.File.Rename.Options` (struct)
 - `Linux.Kernel.File.Statx` (struct)
 - `Linux.Kernel.File.Statx.Attributes` (struct)
+- `Linux.Kernel.File.Statx.Error` (struct)
 - `Linux.Kernel.File.Statx.Mask` (struct)
 - `Linux.Kernel.File.Statx.Timestamp` (struct)
 - `Linux.Kernel.File.Sync` (struct)
@@ -107,7 +108,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel.IO.Uring.Buffer.Ring.Options` (struct)
 - `Linux.Kernel.IO.Uring.Buffer.Ring.Registration` (struct)
 - `Linux.Kernel.IO.Uring.Cancel` (struct)
-- `Linux.Kernel.IO.Uring.Cancel.Options` (struct)
 - `Linux.Kernel.IO.Uring.Clock` (enum)
 - `Linux.Kernel.IO.Uring.Completion` (enum)
 - `Linux.Kernel.IO.Uring.Completion.Count` (typealias)
@@ -118,7 +118,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel.IO.Uring.Completion.Queue.Entry.Options` (struct)
 - `Linux.Kernel.IO.Uring.Completion.Queue.Mask` (struct)
 - `Linux.Kernel.IO.Uring.Completion.Queue.Offsets` (struct)
-- `Linux.Kernel.IO.Uring.Completion.Queue.Options` (struct)
 - `Linux.Kernel.IO.Uring.Delivery` (enum)
 - `Linux.Kernel.IO.Uring.Enter` (enum)
 - `Linux.Kernel.IO.Uring.Enter.Options` (struct)
@@ -139,13 +138,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel.IO.Uring.Message.Options` (struct)
 - `Linux.Kernel.IO.Uring.Mmap` (enum)
 - `Linux.Kernel.IO.Uring.Mmap.Offset` (enum)
-- `Linux.Kernel.IO.Uring.Nop` (enum)
-- `Linux.Kernel.IO.Uring.Nop.Options` (struct)
 - `Linux.Kernel.IO.Uring.Offset` (typealias)
 - `Linux.Kernel.IO.Uring.Opcode` (struct)
 - `Linux.Kernel.IO.Uring.Opcode.Ring` (struct)
-- `Linux.Kernel.IO.Uring.Opcode.Ring.Command` (struct)
-- `Linux.Kernel.IO.Uring.Opcode.Ring.Command.Options` (struct)
 - `Linux.Kernel.IO.Uring.Operation` (enum)
 - `Linux.Kernel.IO.Uring.Operation.Data` (typealias)
 - `Linux.Kernel.IO.Uring.Params` (struct)
@@ -187,7 +182,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel.IO.Uring.Setup.Options` (struct)
 - `Linux.Kernel.IO.Uring.Slot` (struct)
 - `Linux.Kernel.IO.Uring.Socket` (struct)
-- `Linux.Kernel.IO.Uring.Socket.Command` (struct)
 - `Linux.Kernel.IO.Uring.Socket.Message` (struct)
 - `Linux.Kernel.IO.Uring.Socket.Transfer` (struct)
 - `Linux.Kernel.IO.Uring.Socket.Transfer.Options` (struct)
@@ -199,7 +193,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel.IO.Uring.Submission.Queue.Entry.Options` (struct)
 - `Linux.Kernel.IO.Uring.Submission.Queue.Mask` (struct)
 - `Linux.Kernel.IO.Uring.Submission.Queue.Offsets` (struct)
-- `Linux.Kernel.IO.Uring.Submission.Queue.Options` (struct)
 - `Linux.Kernel.IO.Uring.Sync` (struct)
 - `Linux.Kernel.IO.Uring.Sync.File` (struct)
 - `Linux.Kernel.IO.Uring.Sync.Scope` (enum)
@@ -279,6 +272,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Process.Mapping.Device` (struct)
 - `Linux.Process.Mapping.Permissions` (struct)
 - `Linux.Process.Status` (struct)
+- `Linux.Process.Transfer` (struct)
+- `Linux.Process.Transfer.Bytes` (struct)
 
 ### Linux_Kernel_Thread
 
