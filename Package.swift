@@ -24,6 +24,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/tis-elf", branch: "main"),
+        .package(url: "https://github.com/rule-codes/dwarf", branch: "main"),
         .package(url: "https://github.com/rule-codes/linux", branch: "main"),
         .package(url: "https://github.com/rule-codes/clock", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
@@ -167,6 +168,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .product(name: "TIS ELF", package: "tis-elf"),
+                .product(name: "DWARF", package: "dwarf"),
             ]
         ),
         .target(

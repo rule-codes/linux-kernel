@@ -6,6 +6,8 @@
     import Linux_Kernel_Memory_Standard
     import Testing
 
+    private let tracedNamedAllocationLine: UInt = #line + 4
+
     @inline(never)
     private func tracedNamedAllocation() {
         unsafe free(keep(malloc(40)))
@@ -40,7 +42,10 @@
             let calls = named("tracedNamedAllocation", in: trace)
             #expect(calls.map(\.bytes) == [Cardinal(40), Cardinal(40), Cardinal(40)])
             let innermost = try #require(calls.first?.addresses.first)
-            #expect(Linux.Memory.Allocation.Trace.frames([innermost])[innermost]?.symbol?.contains("tracedNamedAllocation") == true)
+            let frame = Linux.Memory.Allocation.Trace.frames([innermost])[innermost]
+            #expect(frame?.symbol?.contains("tracedNamedAllocation") == true)
+            #expect(frame?.file?.hasSuffix("Linux.Memory.Allocation.Trace Tests.swift") == true)
+            #expect(frame?.line == Cardinal(tracedNamedAllocationLine))
         }
 
         @Test
