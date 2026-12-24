@@ -1,5 +1,6 @@
 internal import DWARF
 internal import Linux_Kernel
+internal import Path
 internal import TIS_ELF
 
 #if os(Linux)
@@ -11,7 +12,7 @@ internal import TIS_ELF
 
             let end: UInt64
 
-            let file: String
+            let file: Path
 
             let number: UInt
         }
@@ -35,17 +36,26 @@ internal import TIS_ELF
             }
             var lines: [Self] = []
             for program in programs {
-                let paths = program.files.map { file in
+                let paths = program.files.map { file -> Path? in
                     let directory = Int(clamping: file.directory)
-                    guard !file.name.hasPrefix("/"), program.directories.indices.contains(directory),
-                        !program.directories[directory].isEmpty
-                    else { return file.name }
-                    return "\(program.directories[directory])/\(file.name)"
+                    let name =
+                        if !file.name.hasPrefix("/"), program.directories.indices.contains(directory),
+                            !program.directories[directory].isEmpty
+                        {
+                            "\(program.directories[directory])/\(file.name)"
+                        } else {
+                            file.name
+                        }
+                    do throws(Path.Error) {
+                        return try Path(validating: name)
+                    } catch {
+                        return nil
+                    }
                 }
                 for (row, next) in zip(program.rows, program.rows.dropFirst()) where !row.isSequenceEnd {
                     let file = Int(clamping: row.file)
-                    guard next.address > row.address, paths.indices.contains(file) else { continue }
-                    lines.append(Self(start: row.address, end: next.address, file: paths[file], number: UInt(row.line)))
+                    guard next.address > row.address, paths.indices.contains(file), let path = paths[file] else { continue }
+                    lines.append(Self(start: row.address, end: next.address, file: path, number: UInt(row.line)))
                 }
             }
             return lines.sorted { $0.start < $1.start }

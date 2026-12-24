@@ -1,5 +1,6 @@
 internal import Cardinal
 public import Linux_Kernel
+internal import Path
 internal import TIS_ELF
 
 #if os(Linux)
@@ -16,7 +17,7 @@ extension Linux.Memory.Allocation.Trace {
     private static func names(_ addresses: some Swift.Sequence<UInt>) -> [UInt: Frame] {
         var frames: [UInt: Frame] = [:]
         #if os(Linux)
-            var modules: [String: Module] = [:]
+            var modules: [Path: Module] = [:]
             for address in addresses where frames[address] == nil {
                 var module: UnsafePointer<CChar>?
                 var file: UnsafePointer<CChar>?
@@ -25,15 +26,20 @@ extension Linux.Memory.Allocation.Trace {
                 var symbolAddress: UInt = 0
                 let found = unsafe allocation_trace_locate(address, &module, &file, &base, &symbol, &symbolAddress)
                 guard found != 0, let module = unsafe module, let file = unsafe file else { continue }
-                let path = unsafe String(cString: file)
-                let table = modules[path] ?? Module(reading: path)
-                modules[path] = table
-                let line = table.line(at: address - 1, loadedAt: base)
+                let table: Module?
+                do throws(Path.Error) {
+                    let path = try Path(validating: unsafe String(cString: file))
+                    table = modules[path] ?? Module(reading: path)
+                    modules[path] = table
+                } catch {
+                    table = nil
+                }
+                let line = table?.line(at: address - 1, loadedAt: base)
                 let function: (name: String, start: UInt)? =
                     if let symbol = unsafe symbol {
                         (unsafe String(cString: symbol), symbolAddress)
                     } else {
-                        table.function(at: address - 1, loadedAt: base)
+                        table?.function(at: address - 1, loadedAt: base)
                     }
                 frames[address] = Frame(
                     module: unsafe String(cString: module),
@@ -59,7 +65,7 @@ extension Linux.Memory.Allocation.Trace {
 
             let lines: [Line]
 
-            init(reading path: String) {
+            init(reading path: Path) {
                 let file: TIS.ELF.File
                 do throws(TIS.ELF.Error) {
                     file = try TIS.ELF.File(Self.bytes(of: path))
@@ -95,7 +101,7 @@ extension Linux.Memory.Allocation.Trace {
             return (symbol.name, UInt(symbol.value) + bias)
         }
 
-        func line(at address: UInt, loadedAt base: UInt) -> (file: String, number: UInt)? {
+        func line(at address: UInt, loadedAt base: UInt) -> (file: Path, number: UInt)? {
             let value = UInt64(address - (relative ? base : 0))
             var low = 0
             var high = lines.count
@@ -107,8 +113,8 @@ extension Linux.Memory.Allocation.Trace {
             return (lines[low - 1].file, lines[low - 1].number)
         }
 
-        private static func bytes(of path: String) -> [UInt8] {
-            guard let stream = unsafe fopen(path, "rb") else { return [] }
+        private static func bytes(of path: Path) -> [UInt8] {
+            guard let stream = unsafe fopen(path.string, "rb") else { return [] }
             defer { _ = unsafe fclose(stream) }
             var bytes: [UInt8] = []
             var block = [UInt8](repeating: 0, count: 1 << 16)

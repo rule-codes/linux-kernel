@@ -4,6 +4,7 @@
     import Glibc
     import Linux_Kernel
     import Linux_Kernel_Memory_Standard
+    import Path
     import Testing
 
     private let tracedNamedAllocationLine: UInt = #line + 4
@@ -44,7 +45,7 @@
             let innermost = try #require(calls.first?.addresses.first)
             let frame = Linux.Memory.Allocation.Trace.frames([innermost])[innermost]
             #expect(frame?.symbol?.contains("tracedNamedAllocation") == true)
-            #expect(frame?.file?.hasSuffix("Linux.Memory.Allocation.Trace Tests.swift") == true)
+            #expect(frame?.file?.string.hasSuffix("Linux.Memory.Allocation.Trace Tests.swift") == true)
             #expect(frame?.line == Cardinal(tracedNamedAllocationLine))
         }
 

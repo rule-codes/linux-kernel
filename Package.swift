@@ -167,6 +167,7 @@ let package = Package(
                 .target(name: "Linux Kernel Memory Shims", condition: .when(platforms: [.linux])),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .product(name: "Path", package: "path"),
                 .product(name: "TIS ELF", package: "tis-elf"),
                 .product(name: "DWARF", package: "dwarf"),
             ]
@@ -181,6 +182,7 @@ let package = Package(
                 .target(name: "Linux Kernel Memory Standard"),
                 .target(name: "Linux Kernel"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(
