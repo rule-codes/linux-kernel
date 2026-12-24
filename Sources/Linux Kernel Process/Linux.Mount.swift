@@ -1,8 +1,10 @@
 public import ISO_9945_Kernel_File
 public import Path
+import Product_Macro
 
 extension Linux {
 
+    @Memberwise
     public struct Mount: Sendable, Hashable {
 
         public var id: UInt64
@@ -17,37 +19,13 @@ extension Linux {
 
         public var options: [Swift::String]
 
-        public var tags: [Swift::String]
+        public var tags: [Swift::String] = []
 
         public var kind: Swift::String
 
         public var source: Swift::String
 
         public var superblock: [Swift::String]
-
-        public init(
-            id: UInt64,
-            parent: UInt64,
-            device: ISO.`9945`.Kernel.Device,
-            root: Path,
-            point: Path,
-            options: [Swift::String],
-            tags: [Swift::String] = [],
-            kind: Swift::String,
-            source: Swift::String,
-            superblock: [Swift::String]
-        ) {
-            self.id = id
-            self.parent = parent
-            self.device = device
-            self.root = root
-            self.point = point
-            self.options = options
-            self.tags = tags
-            self.kind = kind
-            self.source = source
-            self.superblock = superblock
-        }
     }
 }
 

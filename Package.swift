@@ -73,6 +73,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/difference", branch: "main", traits: ["Tagged"]),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -125,6 +126,7 @@ let package = Package(
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Error", package: "error"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -168,6 +170,7 @@ let package = Package(
                 .product(name: "Path", package: "path"),
                 .product(name: "TIS ELF", package: "tis-elf"),
                 .product(name: "DWARF", package: "dwarf"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(

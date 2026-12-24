@@ -1,36 +1,22 @@
 public import Path
+import Product_Macro
 
 extension Linux.Process {
 
+    @Memberwise
     @frozen public struct Mapping: Sendable, Hashable {
 
         public var range: Range<UInt>
 
         public var permissions: Permissions
 
-        public var offset: UInt64
+        public var offset: UInt64 = 0
 
-        public var device: Device
+        public var device: Device = Device(major: 0, minor: 0)
 
-        public var inode: ISO.`9945`.Kernel.Inode
+        public var inode: ISO.`9945`.Kernel.Inode = 0
 
         public var backing: Backing?
-
-        public init(
-            range: Range<UInt>,
-            permissions: Permissions,
-            offset: UInt64 = 0,
-            device: Device = Device(major: 0, minor: 0),
-            inode: ISO.`9945`.Kernel.Inode = 0,
-            backing: Backing? = nil
-        ) {
-            self.range = range
-            self.permissions = permissions
-            self.offset = offset
-            self.device = device
-            self.inode = inode
-            self.backing = backing
-        }
     }
 }
 

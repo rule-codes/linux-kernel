@@ -1,9 +1,11 @@
 public import Cardinal
 public import Linux_Kernel
 public import Path
+import Product_Macro
 
 extension Linux.Memory.Allocation.Trace {
 
+    @Memberwise
     public struct Frame: Equatable, Sendable {
 
         public let module: String
@@ -12,16 +14,10 @@ extension Linux.Memory.Allocation.Trace {
 
         public let offset: Cardinal
 
+        @Default(nil)
         public let file: Path?
 
+        @Default(nil)
         public let line: Cardinal?
-
-        public init(module: String, symbol: String?, offset: Cardinal, file: Path? = nil, line: Cardinal? = nil) {
-            self.module = module
-            self.symbol = symbol
-            self.offset = offset
-            self.file = file
-            self.line = line
-        }
     }
 }
