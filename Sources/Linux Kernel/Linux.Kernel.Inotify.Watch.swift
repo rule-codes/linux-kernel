@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.Inotify {
 
-        @frozen public struct Watch: RawRepresentable, Hashable, Sendable {
+        @frozen public struct Watch: RawRepresentable, Hashable {
             public let rawValue: Int32
 
             public init(rawValue: Int32) {

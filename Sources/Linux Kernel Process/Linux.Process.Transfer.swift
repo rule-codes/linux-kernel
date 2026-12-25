@@ -4,7 +4,7 @@
 
 extension Linux.Process {
 
-    @frozen public struct Transfer: Hashable, Sendable {
+    @frozen public struct Transfer: Hashable {
         public var calls: Bytes
 
         public var storage: Bytes

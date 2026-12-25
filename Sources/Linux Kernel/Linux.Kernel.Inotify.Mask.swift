@@ -5,7 +5,7 @@
 
     extension Linux.Kernel.Inotify {
 
-        @frozen public struct Mask: OptionSet, Hashable, Sendable {
+        @frozen public struct Mask: OptionSet, Hashable {
             public let rawValue: UInt32
 
             public init(rawValue: UInt32) {

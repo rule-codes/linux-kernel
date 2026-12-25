@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.Inotify {
 
-        @frozen public struct Cookie: RawRepresentable, Hashable, Sendable {
+        @frozen public struct Cookie: RawRepresentable, Hashable {
             public let rawValue: UInt32
 
             public init(rawValue: UInt32) {

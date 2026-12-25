@@ -1,6 +1,6 @@
 extension Linux.Process.Transfer {
 
-    @frozen public struct Bytes: Hashable, Sendable {
+    @frozen public struct Bytes: Hashable {
         public var read: Cardinal
 
         public var written: Cardinal

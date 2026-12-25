@@ -122,6 +122,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
+                .product(name: "String", package: "string"),
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
                 .product(name: "Path", package: "path"),
@@ -208,7 +209,9 @@ let package = Package(
             name: "Linux Kernel Process Tests",
             dependencies: [
                 .target(name: "Linux Kernel Process"),
+                .target(name: "Linux Kernel"),
                 .product(name: "Error", package: "error"),
+                .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),

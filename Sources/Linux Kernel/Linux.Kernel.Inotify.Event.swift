@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.Inotify {
 
-        @frozen public struct Event: Hashable, Sendable {
+        @frozen public struct Event: Hashable {
 
             public let watch: Watch?
 
