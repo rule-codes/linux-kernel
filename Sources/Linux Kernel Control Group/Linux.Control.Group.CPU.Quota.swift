@@ -17,12 +17,17 @@ extension Linux.Control.Group.CPU {
 extension Linux.Control.Group.CPU.Quota {
 
     public init?(maximum text: some StringProtocol) throws(Linux.Process.Error) {
-        let fields = text.split(whereSeparator: \.isWhitespace)
-        guard fields.count == 2, let period = Linux.Control.Group.microseconds(fields[1]), period > 0 else {
+        var rest = text.drop(while: \.isWhitespace)
+        let limit = rest.prefix { !$0.isWhitespace }
+        rest = rest.dropFirst(limit.count).drop(while: \.isWhitespace)
+        let length = rest.prefix { !$0.isWhitespace }
+        guard rest.dropFirst(length.count).allSatisfy(\.isWhitespace),
+            let period = Linux.Control.Group.microseconds(length), period > 0
+        else {
             throw .malformed(line: 1)
         }
-        if fields[0] == "max" { return nil }
-        guard let runtime = Linux.Control.Group.microseconds(fields[0]), runtime > 0 else {
+        if limit == "max" { return nil }
+        guard let runtime = Linux.Control.Group.microseconds(limit), runtime > 0 else {
             throw .malformed(line: 1)
         }
         self.init(runtime: .microseconds(runtime), period: .microseconds(period))

@@ -68,12 +68,14 @@ extension Linux.Control.Group.Hierarchy {
             of process: ISO.`9945`.Kernel.Process.ID,
             controller: Swift::String
         ) throws(Linux.Process.Error) {
-            let memberships = try Linux.Control.Group.Membership.all(
-                parsing: try Linux.Process.text(at: "/proc/\(process.rawValue)/cgroup")
-            )
-            let mounts = Linux.Control.Group.Mount.all(
-                parsing: try Linux.Process.text(at: "/proc/self/mountinfo")
-            )
+            let cgroup = Linux.Process.path("/proc/", Swift::String(Int32(process)), "/cgroup")
+            let memberships = try unsafe Linux.Process.read(at: cgroup.view) { bytes throws(Linux.Process.Error) in
+                try Linux.Control.Group.Membership.all(parsing: unsafe Swift::String(decoding: bytes, as: UTF8.self))
+            }
+            let mountinfo = Linux.Process.path("/proc/", "self", "/mountinfo")
+            let mounts = try unsafe Linux.Process.read(at: mountinfo.view) { bytes in
+                unsafe Linux.Control.Group.Mount.all(utf8: bytes)
+            }
             self.init(controller: controller, memberships: memberships, mounts: mounts)
         }
     }

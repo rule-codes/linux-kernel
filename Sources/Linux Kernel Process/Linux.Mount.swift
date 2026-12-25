@@ -79,25 +79,61 @@ extension Linux.Mount {
         )
     }
 
+    package static func controlGroups(utf8 text: UnsafeBufferPointer<UInt8>) -> [Linux.Mount] {
+        var mounts: [Linux.Mount] = []
+        var rest = unsafe text[...]
+        while unsafe !rest.isEmpty {
+            let line = unsafe rest.part(before: UInt8(ascii: "\n"))
+            var fields = unsafe line
+            while let field = unsafe fields.field(), unsafe !field.isEqual(to: "-") {}
+            guard let kind = unsafe fields.field(), unsafe kind.isPrefixed(by: "cgroup"),
+                let mount = unsafe Linux.Mount(utf8: line)
+            else { continue }
+            mounts.append(mount)
+        }
+        return mounts
+    }
+
     private static func list(_ field: some Swift.Collection<UInt8>) -> [Swift::String] {
-        field.split(separator: UInt8(ascii: ",")).map { text($0) }
+        let comma = UInt8(ascii: ",")
+        var texts: [Swift::String] = []
+        texts.reserveCapacity(field.count { $0 == comma } + 1)
+        var rest = field.dropFirst(0)
+        while !rest.isEmpty {
+            let part = rest.part(before: comma)
+            if !part.isEmpty { texts.append(text(part)) }
+        }
+        return texts
     }
 
     private static func text(_ field: some Swift.Collection<UInt8>) -> Swift::String {
-        Swift::String(decoding: field.unescaped(), as: UTF8.self)
+        field.isEscaped
+            ? Swift::String(decoding: field.unescaped(), as: UTF8.self)
+            : Swift::String(decoding: field, as: UTF8.self)
     }
 }
 
 extension Path {
 
     fileprivate init?(escaped field: some Swift.Collection<UInt8>) {
-        let bytes = field.unescaped()
+        if field.isEscaped {
+            self.init(plain: field.unescaped())
+        } else {
+            self.init(plain: field)
+        }
+    }
+
+    private init?(plain bytes: some Swift.Collection<UInt8>) {
         guard !bytes.isEmpty, !bytes.contains(0) else { return nil }
-        self.init(bytes.span)
+        self = unsafe Path(count: Cardinal(UInt(bytes.count))) { base in
+            for (offset, byte) in bytes.enumerated() { unsafe (base + offset).initialize(to: byte) }
+        }
     }
 }
 
 extension Swift::Collection where Element == UInt8 {
+
+    fileprivate var isEscaped: Bool { contains(UInt8(ascii: "\\")) }
 
     fileprivate func unescaped() -> [UInt8] {
         var bytes: [UInt8] = []

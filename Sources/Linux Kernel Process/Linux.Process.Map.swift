@@ -21,7 +21,6 @@ extension Linux.Process.Map {
 
     private init(utf8 text: some Swift.Collection<UInt8>) throws(Linux.Process.Error) {
         var mappings: [Linux.Process.Mapping] = []
-        mappings.reserveCapacity(text.count { $0 == UInt8(ascii: "\n") } + 1)
         var rest = text.dropFirst(0)
         var number = 0
         while !rest.isEmpty {
@@ -29,6 +28,7 @@ extension Linux.Process.Map {
             number += 1
             if line.isEmpty { continue }
             guard let mapping = Linux.Process.Mapping(utf8: line) else { throw .malformed(line: number) }
+            if mappings.isEmpty { mappings.reserveCapacity(text.count { $0 == UInt8(ascii: "\n") } + 1) }
             mappings.append(mapping)
         }
         self.init(mappings)

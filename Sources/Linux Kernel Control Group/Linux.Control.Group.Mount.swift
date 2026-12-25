@@ -36,6 +36,11 @@ extension Linux.Control.Group.Mount {
     }
 
     package static func all(parsing text: some StringProtocol) -> [Self] {
-        text.split(separator: "\n").compactMap { Self($0) }
+        var copy = Swift::String(text)
+        return copy.withUTF8 { bytes in unsafe all(utf8: bytes) }
+    }
+
+    package static func all(utf8 text: UnsafeBufferPointer<UInt8>) -> [Self] {
+        unsafe Linux.Mount.controlGroups(utf8: text).compactMap { Self($0) }
     }
 }

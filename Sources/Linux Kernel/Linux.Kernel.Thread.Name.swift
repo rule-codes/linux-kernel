@@ -11,7 +11,7 @@ extension Linux.Kernel.Thread {
             self.count = count
         }
 
-        public init(_ bytes: some Swift.Sequence<UInt8>) throws(Linux.Kernel.Thread.Name.Error) {
+        @inlinable public init(_ bytes: some Swift.Sequence<UInt8>) throws(Linux.Kernel.Thread.Name.Error) {
             var storage = InlineArray<15, UInt8>(repeating: 0)
             var count = 0
             for byte in bytes {
@@ -40,13 +40,14 @@ extension Linux.Kernel.Thread.Name {
 
 extension Linux.Kernel.Thread.Name: Equatable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.bytes == rhs.bytes
+        lhs.count == rhs.count && (0..<lhs.count).allSatisfy { lhs.storage[$0] == rhs.storage[$0] }
     }
 }
 
 extension Linux.Kernel.Thread.Name: Hashable {
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(bytes)
+        hasher.combine(count)
+        for index in 0..<count { hasher.combine(storage[index]) }
     }
 }
 

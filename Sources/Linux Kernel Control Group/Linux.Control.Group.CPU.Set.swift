@@ -13,10 +13,13 @@ extension Linux.Control.Group.CPU.Set {
 
     public init(parsing text: some StringProtocol) throws(Linux.Process.Error) {
         var processors = Swift::Set<CPU::CPU.Logical.ID>()
-        for part in text.trimmingWhitespace.split(separator: ",") {
-            let bounds = part.split(separator: "-", omittingEmptySubsequences: false)
-            guard bounds.count <= 2, let lower = bounds.first, let upper = bounds.last,
-                let first = UInt(lower), let last = UInt(upper), first <= last
+        var rest = text.trimmingWhitespace.utf8.dropFirst(0)
+        while !rest.isEmpty {
+            var bounds = rest.part(before: UInt8(ascii: ","))
+            if bounds.isEmpty { continue }
+            let isRange = bounds.contains(UInt8(ascii: "-"))
+            let lower = bounds.part(before: UInt8(ascii: "-"))
+            guard let first = UInt(digits: lower), let last = UInt(digits: isRange ? bounds : lower), first <= last
             else {
                 throw .malformed(line: 1)
             }

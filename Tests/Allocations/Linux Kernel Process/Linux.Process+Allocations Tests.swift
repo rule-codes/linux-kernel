@@ -24,6 +24,17 @@
             }
         }
 
+        // CEILING: The array of mounts is one; the root, mount point, options, tags and superblock options of the mount are one each. The reading call reads the mount table of its machine, so the parsing of a fixed one is counted for it.
+        @Test
+        func `Linux.Mount.Table.init(of:) allocates what its mounts hold`() {
+            let text = "36 35 98:0 / /mnt rw,noatime shared:1 - ext4 /dev/root rw,errors=continue\n"
+            Self.record("Linux.Mount.Table.init(of:)", expected: 6) {
+                do throws(Linux.Process.Error) {
+                    Benchmark.consume(try Linux.Mount.Table(parsing: text))
+                } catch {}
+            }
+        }
+
         // CEILING: The backing of a file holds its path: one allocation.
         @Test
         func `Linux.Process.Mapping.Backing.init(_:) owns its path`() {
