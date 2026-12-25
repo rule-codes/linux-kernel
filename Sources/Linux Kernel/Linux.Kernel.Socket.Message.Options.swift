@@ -9,6 +9,8 @@
         public static let more = Self(rawValue: Int32(MSG_MORE))
 
         public static let confirm = Self(rawValue: Int32(MSG_CONFIRM))
+
+        public static let waitForOne = Self(rawValue: 0x10000)
     }
 
 #endif

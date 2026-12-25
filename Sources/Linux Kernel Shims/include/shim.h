@@ -427,6 +427,54 @@ static inline ssize_t swift_getrandom(void *buf, size_t buflen, unsigned int fla
     return syscall(SYS_getrandom, buf, buflen, flags);
 }
 
+#include <sys/sendfile.h>
+#include <sys/socket.h>
+#include <linux/vm_sockets.h>
+
+enum { swift_sol_udp = 17, swift_udp_segment = 103, swift_udp_gro = 104 };
+
+struct swift_mmsghdr {
+    struct msghdr header;
+    unsigned int length;
+};
+
+struct swift_datagram {
+    struct iovec vector;
+    struct sockaddr_storage address;
+    uint64_t control[4];
+};
+
+static inline int swift_sendmmsg(int fd, struct swift_mmsghdr *messages, unsigned int count, int flags) {
+    return (int)syscall(SYS_sendmmsg, fd, messages, count, flags);
+}
+
+static inline int swift_recvmmsg(int fd, struct swift_mmsghdr *messages, unsigned int count, int flags) {
+    return (int)syscall(SYS_recvmmsg, fd, messages, count, flags, (void *)0);
+}
+
+static inline void swift_udp_segment_set(struct msghdr *message, uint64_t *control, uint16_t size) {
+    message->msg_control = control;
+    message->msg_controllen = CMSG_SPACE(sizeof(size));
+    __builtin_memset(control, 0, CMSG_SPACE(sizeof(size)));
+    struct cmsghdr *entry = CMSG_FIRSTHDR(message);
+    entry->cmsg_level = swift_sol_udp;
+    entry->cmsg_type = swift_udp_segment;
+    entry->cmsg_len = CMSG_LEN(sizeof(size));
+    __builtin_memcpy(CMSG_DATA(entry), &size, sizeof(size));
+}
+
+static inline int swift_udp_segment_received(const struct msghdr *message) {
+    struct msghdr copy = *message;
+    for (struct cmsghdr *entry = CMSG_FIRSTHDR(&copy); entry; entry = CMSG_NXTHDR(&copy, entry)) {
+        if (entry->cmsg_level == swift_sol_udp && entry->cmsg_type == swift_udp_gro) {
+            int size = 0;
+            __builtin_memcpy(&size, CMSG_DATA(entry), sizeof(size));
+            return size;
+        }
+    }
+    return 0;
+}
+
 #ifndef RENAME_NOREPLACE
 #define RENAME_NOREPLACE (1 << 0)
 #endif
