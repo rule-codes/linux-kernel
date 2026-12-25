@@ -25,7 +25,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/tis-elf", branch: "main"),
         .package(url: "https://github.com/rule-codes/dwarf", branch: "main"),
-        .package(url: "https://github.com/rule-codes/linux", branch: "main"),
+        .package(url: "https://github.com/rule-codes/linux-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/clock", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(
@@ -81,7 +81,7 @@ let package = Package(
             dependencies: [
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .product(name: "String", package: "string"),
-                .product(name: "Linux", package: "linux"),
+                .product(name: "Linux", package: "linux-publications"),
                 .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Environment", package: "iso-9945"),
