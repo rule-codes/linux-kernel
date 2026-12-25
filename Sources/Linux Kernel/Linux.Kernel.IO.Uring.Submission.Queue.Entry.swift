@@ -30,6 +30,18 @@
 
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
 
+        public init(bytes: InlineArray<64, UInt8>) {
+            self.init()
+            withUnsafeMutableBytes(of: &cValue) { destination in
+                bytes.span.withUnsafeBufferPointer { source in
+                    unsafe destination.copyBytes(from: source)
+                }
+            }
+        }
+    }
+
+    extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
+
         public var opcode: Linux.Kernel.IO.Uring.Opcode {
             get { Linux.Kernel.IO.Uring.Opcode(rawValue: cValue.opcode) }
             set { cValue.opcode = .init(newValue) }
@@ -159,6 +171,11 @@
         @usableFromInline
         internal mutating func setFd(_ newValue: Int32) {
             cValue.fd = newValue
+        }
+
+        @usableFromInline
+        internal mutating func setFileSlot(_ newValue: UInt32) {
+            cValue.file_index = newValue + 1
         }
 
         @usableFromInline

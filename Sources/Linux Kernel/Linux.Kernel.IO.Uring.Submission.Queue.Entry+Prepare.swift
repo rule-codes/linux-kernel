@@ -383,6 +383,20 @@
         }
 
         @inlinable @unsafe
+        public mutating func openat(
+            target: borrowing Linux.Kernel.IO.Uring.Target,
+            path: UnsafePointer<CChar>,
+            slot: UInt32,
+            access: ISO.`9945`.Kernel.File.Open.Access = .readOnly,
+            mode: ISO.`9945`.Kernel.File.Permissions = .none,
+            data: Linux.Kernel.IO.Uring.Operation.Data,
+            options: ISO.`9945`.Kernel.File.Open.Options = []
+        ) {
+            unsafe self.openat(target: target, path: path, access: access, mode: mode, data: data, options: options)
+            self.setFileSlot(slot)
+        }
+
+        @inlinable @unsafe
         public mutating func openat2(
             target: borrowing Linux.Kernel.IO.Uring.Target,
             path: UnsafePointer<CChar>,

@@ -47,7 +47,7 @@
         private static func result(of uring: inout Kernel.IO.Uring) throws(Kernel.IO.Uring.Error) -> Int32 {
             _ = try uring.enter(toSubmit: uring.flush(), minComplete: 1, flags: .getEvents)
             var result: Int32 = .min
-            _ = uring.drain(limit: 4) { completion in result = completion.res }
+            _ = uring.drain(limit: 4) { completion in result = completion.result }
             return result
         }
 

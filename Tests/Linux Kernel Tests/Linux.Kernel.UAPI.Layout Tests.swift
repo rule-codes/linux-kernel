@@ -36,7 +36,7 @@
     extension `Layout Tests`.Unit {
         @Test
         func `every declared size offset and constant is listed`() {
-            #expect(`Layout Tests`.declared.count == 126)
+            #expect(`Layout Tests`.declared.count == 138)
         }
 
         @Test

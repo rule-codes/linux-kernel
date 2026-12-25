@@ -40,16 +40,4 @@
         }
     }
 
-    extension Linux.Kernel.IO.Uring.Error {
-
-        var code: Error::Error.Code {
-            switch self {
-            case .setup(let code): code
-            case .enter(let code): code
-            case .register(let code): code
-            case .interrupted: .EINTR
-            }
-        }
-    }
-
 #endif

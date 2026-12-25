@@ -91,7 +91,7 @@
                 limit: 16
             ) { cqe in
                 receivedData = cqe.data
-                receivedResult = cqe.res
+                receivedResult = cqe.result
             }
             #expect(drained.underlying.rawValue == 1)
             #expect(receivedData == nopData)

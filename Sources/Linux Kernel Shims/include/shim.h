@@ -72,6 +72,13 @@
 #define FICLONE 0x40049409
 #endif
 
+#ifndef _LINUX_TIME_TYPES_H
+struct __kernel_timespec {
+    long long tv_sec;
+    long long tv_nsec;
+};
+#endif
+
 #ifndef LINUX_IO_URING_H
 
 struct io_uring_sqe {
@@ -187,6 +194,31 @@ struct io_uring_params {
     struct io_sqring_offsets sq_off;
     struct io_cqring_offsets cq_off;
 };
+
+struct io_uring_getevents_arg {
+    uint64_t sigmask;
+    uint32_t sigmask_sz;
+    uint32_t min_wait_usec;
+    uint64_t ts;
+};
+
+struct io_uring_probe_op {
+    uint8_t op;
+    uint8_t resv;
+    uint16_t flags;
+    uint32_t resv2;
+};
+
+struct io_uring_probe {
+    uint8_t last_op;
+    uint8_t ops_len;
+    uint16_t resv;
+    uint32_t resv2[3];
+    struct io_uring_probe_op ops[];
+};
+
+#define IORING_REGISTER_PROBE 8
+#define IO_URING_OP_SUPPORTED (1U << 0)
 
 #define IORING_FSYNC_DATASYNC (1U << 0)
 #define IORING_TIMEOUT_ABS (1U << 0)
@@ -363,6 +395,26 @@ static inline int swift_io_uring_enter(
     unsigned int flags, void *sig, size_t sigsz
 ) {
     return (int)syscall(SYS_io_uring_enter, fd, to_submit, min_complete, flags, sig, sigsz);
+}
+
+static inline int swift_io_uring_enter_timeout(
+    int fd, unsigned int to_submit, unsigned int min_complete,
+    unsigned int flags, long long seconds, long long nanoseconds
+) {
+    struct __kernel_timespec limit = { .tv_sec = seconds, .tv_nsec = nanoseconds };
+    struct io_uring_getevents_arg argument = { .ts = (uintptr_t)&limit };
+    return (int)syscall(SYS_io_uring_enter, fd, to_submit, min_complete, flags, &argument, sizeof(argument));
+}
+
+static inline int swift_io_uring_probe(int fd, uint8_t opcode) {
+    union {
+        struct io_uring_probe probe;
+        unsigned char bytes[sizeof(struct io_uring_probe) + 256 * sizeof(struct io_uring_probe_op)];
+    } storage = { .bytes = { 0 } };
+    if (syscall(SYS_io_uring_register, fd, IORING_REGISTER_PROBE, &storage, 256) < 0) {
+        return -1;
+    }
+    return opcode <= storage.probe.last_op && (storage.probe.ops[opcode].flags & IO_URING_OP_SUPPORTED) != 0;
 }
 
 static inline int swift_io_uring_register(

@@ -132,7 +132,7 @@
             var result: Int32 = -1
             var picked: Kernel.IO.Uring.Buffer.Index?
             _ = uring.drain(limit: 4) { completion in
-                result = completion.res
+                result = completion.result
                 picked = completion.buffer.index
             }
 

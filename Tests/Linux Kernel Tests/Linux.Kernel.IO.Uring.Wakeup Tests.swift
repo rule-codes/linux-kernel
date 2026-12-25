@@ -114,7 +114,7 @@
                     )
                     uring.advance()
                     _ = try uring.enter(toSubmit: uring.flush(), minComplete: 1, flags: .getEvents)
-                    _ = uring.drain(limit: 1) { status = $0.res }
+                    _ = uring.drain(limit: 1) { status = $0.result }
                 }
             }
             try #require(status == 0)
@@ -149,6 +149,175 @@
         }
     }
 
+    private func nanoseconds(_ count: Int64) -> Linux.Kernel.Time.Specification {
+        Linux.Kernel.Time.Specification(seconds: 0, nanoseconds: count)
+    }
+
+    private func taken(_ uring: borrowing Linux.Kernel.IO.Uring) -> [UInt64] {
+        var data: [UInt64] = []
+        while let completion = uring.take() { data.append(completion.data.underlying) }
+        return data
+    }
+
+    private func submitNops(_ uring: inout Linux.Kernel.IO.Uring, _ data: [UInt64]) {
+        for value in data {
+            uring.next.entry.nop(data: .init(_unchecked: value))
+            uring.advance()
+        }
+    }
+
+    extension Linux.Kernel.IO.Uring.`Ring Tests` {
+        @Test(.timeLimit(.minutes(1))) func `a wait ends at its time limit`() throws {
+            let uring = try ring()
+            #expect(throws: Uring.Error.expired) {
+                try uring.enter(toSubmit: 0, minComplete: 1, timeout: .milliseconds(20), flags: [])
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a wait with a time limit ends by a completion`() throws {
+            var uring = try ring()
+            var delay = nanoseconds(20_000_000)
+            try withUnsafePointer(to: &delay) { pointer in
+                unsafe uring.next.entry.timeout(after: pointer, data: 7)
+                uring.advance()
+                _ = try uring.enter(toSubmit: uring.flush(), minComplete: 0, flags: [])
+            }
+            #expect(taken(uring) == [])
+            _ = try uring.enter(toSubmit: 0, minComplete: 1, timeout: .seconds(60), flags: [])
+            #expect(taken(uring) == [7])
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a call that submits says how much, not that its time ended`() throws {
+            var uring = try ring()
+            submitNops(&uring, [1])
+            let submitted = try uring.enter(
+                toSubmit: uring.flush(),
+                minComplete: 2,
+                timeout: .milliseconds(20),
+                flags: []
+            )
+            #expect(submitted == 1)
+            #expect(taken(uring) == [1])
+        }
+
+        @Test func `an unregistered event descriptor lets the ring take another`() throws {
+            let uring = try ring()
+            _ = try uring.createWakeup()
+            try uring.unregisterEventfd()
+            _ = try uring.createWakeup()
+            try uring.unregisterEventfd()
+            #expect(throws: Uring.Error.register(.posix(ENXIO))) { try uring.unregisterEventfd() }
+        }
+
+        @Test func `a file opened into a slot of the table is read from it, and the table is registered again`() throws {
+            let directory = try Directory()
+            try directory.write("abcdefgh", to: "file")
+            var uring = try ring()
+            try uring.register(emptyFiles: 2)
+            #expect(throws: Uring.Error.register(.posix(EBUSY))) { try uring.register(emptyFiles: 2) }
+
+            var opened: Int32 = -1
+            try "\(directory.path)/file".withCString { path in
+                unsafe uring.next.entry.openat(target: .descriptor(AT_FDCWD), path: path, slot: 1, data: 1)
+                uring.advance()
+                _ = try uring.enter(toSubmit: uring.flush(), minComplete: 1, flags: .getEvents)
+                _ = uring.drain(limit: 1) { opened = $0.result }
+            }
+            try #require(opened == 0)
+
+            var bytes = [UInt8](repeating: 0, count: 8)
+            var read: Int32 = -1
+            try bytes.withUnsafeMutableBytes { buffer in
+                unsafe uring.next.entry.read(
+                    target: .registered(1),
+                    buffer: buffer.baseAddress!,
+                    length: 8,
+                    offset: 0,
+                    data: 2
+                )
+                uring.advance()
+                _ = try uring.enter(toSubmit: uring.flush(), minComplete: 1, flags: .getEvents)
+                _ = uring.drain(limit: 1) { read = $0.result }
+            }
+            #expect(read == 8)
+            #expect(bytes == Array("abcdefgh".utf8))
+
+            try uring.unregisterFiles()
+            let descriptors: [Int32] = [-1, 0]
+            try uring.register(files: descriptors.span)
+            try uring.unregisterFiles()
+            #expect(throws: Uring.Error.register(.posix(ENXIO))) { try uring.unregisterFiles() }
+        }
+
+        @Test func `a ring says which operations the kernel supports`() throws {
+            let uring = try ring()
+            #expect(try uring.supports(.nop))
+            #expect(try uring.supports(.read.standard))
+            #expect(try !uring.supports(.init(rawValue: 255)))
+        }
+
+        @Test func `a made ring holds the features and setup flags the kernel reported`() throws {
+            var params = Uring.Params(flags: .clamp)
+            let descriptor = try Uring.setup(entries: 2, params: &params)
+            let uring = try Uring(descriptor: descriptor, params: params)
+            #expect(uring.features == params.features)
+            #expect(uring.setupOptions == .clamp)
+        }
+
+        @Test func `a borrowed ring gives its completions, one at a time or drained`() throws {
+            var uring = try ring()
+            submitNops(&uring, [1, 2])
+            _ = try uring.enter(toSubmit: uring.flush(), minComplete: 2, flags: .getEvents)
+            #expect(taken(uring) == [1, 2])
+            #expect(uring.take() == nil)
+        }
+
+        @Test func `a visitor that drains its own ring sees each completion once`() throws {
+            var uring = try ring()
+            submitNops(&uring, [1, 2])
+            _ = try uring.enter(toSubmit: uring.flush(), minComplete: 2, flags: .getEvents)
+            var data: [UInt64] = []
+            let outer = uring.drain(limit: 2) { completion in
+                data.append(completion.data.underlying)
+                _ = uring.drain(limit: 2) { data.append($0.data.underlying) }
+            }
+            #expect(outer == 1)
+            #expect(data == [1, 2])
+            #expect(uring.completionsAvailable == 0)
+        }
+
+        @Test func `an entry made from the 64 bytes of a kernel entry is submitted`() throws {
+            var raw = io_uring_sqe()
+            raw.opcode = .init(Uring.Opcode.nop)
+            raw.user_data = 9
+            let bytes = withUnsafeBytes(of: raw) { unsafe $0.load(as: InlineArray<64, UInt8>.self) }
+
+            var uring = try ring()
+            uring.next.entry = .init(bytes: bytes)
+            #expect(uring.next.entry.opcode == .nop)
+            #expect(uring.next.entry.data == 9)
+            uring.advance()
+            _ = try uring.enter(toSubmit: uring.flush(), minComplete: 1, flags: .getEvents)
+            let taken = uring.take()
+            let completion = try #require(taken)
+            #expect(completion.data == 9)
+            #expect(completion.result == 0)
+            #expect(completion.flags.rawValue == 0)
+        }
+
+        @Test func `an entry the kernel left behind is counted and can be submitted again`() throws {
+            var uring = try ring()
+            submitNops(&uring, [1, 2])
+            #expect(uring.flush() == 2)
+            #expect(uring.unconsumed == 2)
+            #expect(try uring.enter(toSubmit: 1, minComplete: 0, flags: []) == 1)
+            #expect(uring.unconsumed == 1)
+            #expect(try uring.enter(toSubmit: uring.unconsumed, minComplete: 2, flags: .getEvents) == 1)
+            #expect(uring.unconsumed == 0)
+            #expect(taken(uring) == [1, 2])
+        }
+    }
+
     extension Linux.Kernel.IO.Uring.`Value Tests` {
         @Test(.timeLimit(.minutes(1))) func `closing a descriptor ends its pipe`() throws {
             let pipe = try Linux.Kernel.Pipe.pipe2(flags: .closeOnExec) as (read: Int32, write: Int32)
@@ -163,6 +332,7 @@
             #expect(Uring.Error.enter(.posix(EBADF)).code == .posix(EBADF))
             #expect(Uring.Error.register(.posix(EBUSY)).code == .posix(EBUSY))
             #expect(Uring.Error.interrupted.code == .posix(EINTR))
+            #expect(Uring.Error.expired.code == .posix(ETIME))
         }
 
         private static func completion(result: Int32, flags: UInt32) -> io_uring_cqe {

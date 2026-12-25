@@ -2,6 +2,7 @@
 
     import ISO_9945
     public import Error
+    internal import ISO_9945_C_Library
 
     extension Linux.Kernel.IO.Uring {
 
@@ -14,6 +15,21 @@
             case register(Error::Error.Code)
 
             case interrupted
+
+            case expired
+        }
+    }
+
+    extension Linux.Kernel.IO.Uring.Error {
+
+        public var code: Error::Error.Code {
+            switch self {
+            case .setup(let code): code
+            case .enter(let code): code
+            case .register(let code): code
+            case .interrupted: .EINTR
+            case .expired: .posix(ETIME)
+            }
         }
     }
 
@@ -31,6 +47,9 @@
 
             case .interrupted:
                 return "operation interrupted"
+
+            case .expired:
+                return "io_uring_enter reached its time limit"
             }
         }
     }

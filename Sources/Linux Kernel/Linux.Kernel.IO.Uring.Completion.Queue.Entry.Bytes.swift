@@ -11,7 +11,7 @@
 
     extension Linux.Kernel.IO.Uring.Completion.Queue.Entry.Bytes {
         public var transferred: Int? {
-            entry.isSuccess ? Int(entry.res) : nil
+            entry.isSuccess ? Int(entry.result) : nil
         }
     }
 

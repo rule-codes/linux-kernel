@@ -29,8 +29,7 @@
             Linux.Kernel.IO.Uring.Operation.Data(_unchecked: cValue.user_data)
         }
 
-        @usableFromInline
-        internal var res: Int32 {
+        public var result: Int32 {
             cValue.res
         }
 
@@ -42,23 +41,23 @@
     extension Linux.Kernel.IO.Uring.Completion.Queue.Entry {
 
         public var isSuccess: Bool {
-            res >= 0
+            result >= 0
         }
 
         public var isError: Bool {
-            res < 0
+            result < 0
         }
 
         public var isCancelled: Bool {
-            res == -Int32(ECANCELED)
+            result == -Int32(ECANCELED)
         }
 
         public var isExpired: Bool {
-            res == -Int32(ETIME)
+            result == -Int32(ETIME)
         }
 
         public var errorCode: Error::Error.Code? {
-            isError ? .posix(-res) : nil
+            isError ? .posix(-result) : nil
         }
     }
 

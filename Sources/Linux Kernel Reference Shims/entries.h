@@ -1,4 +1,16 @@
 #define SWIFT_LINUX_UAPI_ENTRIES \
+    SIZE(struct __kernel_timespec) \
+    SIZE(struct io_uring_getevents_arg) \
+    OFFSET(struct io_uring_getevents_arg, sigmask) \
+    OFFSET(struct io_uring_getevents_arg, sigmask_sz) \
+    OFFSET(struct io_uring_getevents_arg, ts) \
+    SIZE(struct io_uring_probe) \
+    OFFSET(struct io_uring_probe, last_op) \
+    OFFSET(struct io_uring_probe, ops) \
+    SIZE(struct io_uring_probe_op) \
+    OFFSET(struct io_uring_probe_op, flags) \
+    CONSTANT(IORING_REGISTER_PROBE) \
+    CONSTANT(IO_URING_OP_SUPPORTED) \
     SIZE(struct io_uring_sqe) \
     OFFSET(struct io_uring_sqe, opcode) \
     OFFSET(struct io_uring_sqe, flags) \

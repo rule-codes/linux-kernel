@@ -38,6 +38,9 @@
 
             @usableFromInline let singleMmap: Bool
 
+            public let features: Params.Features
+            public let setupOptions: Setup.Options
+
             @usableFromInline let sqRingAddr: Memory::Memory.Address
             @usableFromInline let sqRingSize: ISO.`9945`.Kernel.File.Size
             @usableFromInline let cqRingAddr: Memory::Memory.Address
@@ -59,12 +62,14 @@
                 cqMask: Completion.Queue.Mask,
                 cqes: UnsafePointer<Completion.Queue.Entry>,
                 singleMmap: Bool,
+                features: Params.Features,
                 sqRingAddr: Memory::Memory.Address,
                 sqRingSize: ISO.`9945`.Kernel.File.Size,
                 cqRingAddr: Memory::Memory.Address,
                 cqRingSize: ISO.`9945`.Kernel.File.Size,
                 sqeAddr: Memory::Memory.Address,
-                sqeSize: ISO.`9945`.Kernel.File.Size
+                sqeSize: ISO.`9945`.Kernel.File.Size,
+                setupOptions: Setup.Options
             ) {
                 self.ringDescriptor = consume ringDescriptor
                 unsafe self.sqHead = unsafe sqHead
@@ -80,6 +85,8 @@
                 self.sqeHead = 0
                 self.sqeTail = 0
                 self.singleMmap = singleMmap
+                self.features = features
+                self.setupOptions = setupOptions
                 self.sqRingAddr = sqRingAddr
                 self.sqRingSize = sqRingSize
                 self.cqRingAddr = cqRingAddr
@@ -129,9 +136,35 @@
                 nil,
                 0
             )
+            return try submitted(result)
+        }
+
+        public static func enter(
+            _ fd: borrowing ISO.`9945`.Kernel.Descriptor,
+            toSubmit: Submission.Count,
+            minComplete: Completion.Count,
+            timeout: Swift.Duration,
+            flags: Enter.Options
+        ) throws(Linux.Kernel.IO.Uring.Error) -> Submission.Count {
+            let (seconds, attoseconds) = max(timeout, .zero).components
+            let result = swift_io_uring_enter_timeout(
+                fd._rawValue,
+                UInt32(toSubmit),
+                UInt32(minComplete),
+                .init(flags.union([.getEvents, .extArg])),
+                seconds,
+                attoseconds / 1_000_000_000
+            )
+            return try submitted(result)
+        }
+
+        private static func submitted(
+            _ result: Int32
+        ) throws(Linux.Kernel.IO.Uring.Error) -> Submission.Count {
             guard result >= 0 else {
                 let code = Error::Error.Code.posix(errno)
                 if code.posix == EINTR { throw .interrupted }
+                if code.posix == ETIME { throw .expired }
                 throw .enter(code)
             }
             return Submission.Count(_unchecked: Cardinal(UInt(result)))
@@ -175,6 +208,21 @@
                 ringDescriptor,
                 toSubmit: toSubmit,
                 minComplete: minComplete,
+                flags: flags
+            )
+        }
+
+        public func enter(
+            toSubmit: Submission.Count,
+            minComplete: Completion.Count,
+            timeout: Swift.Duration,
+            flags: Enter.Options
+        ) throws(Error) -> Submission.Count {
+            try Self.enter(
+                ringDescriptor,
+                toSubmit: toSubmit,
+                minComplete: minComplete,
+                timeout: timeout,
                 flags: flags
             )
         }
@@ -325,12 +373,14 @@
                         )
                 ),
                 singleMmap: isSingleMmap,
+                features: params.features,
                 sqRingAddr: unsafe Memory::Memory.Address(sq),
                 sqRingSize: ISO.`9945`.Kernel.File.Size(sqMmapSz),
                 cqRingAddr: unsafe Memory::Memory.Address(cq),
                 cqRingSize: ISO.`9945`.Kernel.File.Size(cqMmapSz),
                 sqeAddr: unsafe Memory::Memory.Address(sqe),
-                sqeSize: ISO.`9945`.Kernel.File.Size(sqeSz)
+                sqeSize: ISO.`9945`.Kernel.File.Size(sqeSz),
+                setupOptions: params.flags
             )
         }
     }
@@ -376,28 +426,38 @@
         public var pending: Submission.Count {
             Submission.Count(_unchecked: Cardinal(UInt(sqeTail &- sqeHead)))
         }
+
+        public var unconsumed: Submission.Count {
+            let head = unsafe CPU.Atomic.load(sqHead, ordering: .acquiring)
+            return Submission.Count(_unchecked: Cardinal(UInt(sqeHead &- head)))
+        }
     }
 
     extension Linux.Kernel.IO.Uring {
 
-        public mutating func drain(
+        public func take() -> Completion.Queue.Entry? {
+            let head = unsafe cqHead.pointee
+            let tail = unsafe CPU.Atomic.load(cqTail, ordering: .acquiring)
+            guard head != tail else { return nil }
+
+            // SAFETY: the slot is the head masked by the ring mask, and the entry is copied out before the
+            // head is published, which is when the kernel may write the slot again.
+            let entry = unsafe cqes[cqMask.slot(for: head)]
+            unsafe CPU.Atomic.store(cqHead, head &+ 1, ordering: .releasing)
+            return entry
+        }
+
+        public func drain(
             limit: Completion.Count,
             _ visitor: (Completion.Queue.Entry) -> Void
         ) -> Completion.Count {
-
-            var head = unsafe cqHead.pointee
-            let tail = unsafe CPU.Atomic.load(cqTail, ordering: .acquiring)
-            let maxCount = Int(bitPattern: limit)
+            let maximum = min(Int(bitPattern: limit), Int(bitPattern: completionsAvailable))
             var count = 0
 
-            while head != tail, count < maxCount {
-                let slot = cqMask.slot(for: head)
-                unsafe visitor(cqes[slot])
-                head &+= 1
+            while count < maximum, let entry = take() {
+                visitor(entry)
                 count += 1
             }
-
-            unsafe CPU.Atomic.store(cqHead, head, ordering: .releasing)
             return Completion.Count(_unchecked: Cardinal(UInt(count)))
         }
 
