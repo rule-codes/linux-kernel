@@ -105,7 +105,7 @@
         ) throws(Linux.Kernel.Event.Poll.Error) -> Int {
             guard !events.isEmpty else { return 0 }
 
-            let count = events.count
+            let count = unsafe Swift.min(events.count, 1024 / MemoryLayout<epoll_event>.stride)
             let outcome: Result<Int, Linux.Kernel.Event.Poll.Error> = withUnsafeTemporaryAllocation(
                 of: epoll_event.self,
                 capacity: count

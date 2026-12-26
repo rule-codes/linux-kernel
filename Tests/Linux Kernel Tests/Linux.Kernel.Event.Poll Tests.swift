@@ -37,6 +37,33 @@
             #expect(try ready(poll) == [.init(events: .out, data: .init(_unchecked: 2))])
         }
 
+        @Test func `one wait reports no more than fit the stack and the next reports the rest`() throws {
+            let poll = try Poll()
+
+            func watch(_ index: Int) throws {
+                guard index < 100 else { return try drain() }
+                let counter = try Linux.Kernel.Event.Descriptor.create(value: 1)
+                let data = Poll.Data(_unchecked: UInt64(index))
+                try poll.add(fd: counter.descriptor, event: .init(events: [.in, .et], data: data))
+                try watch(index + 1)
+                _ = consume counter
+            }
+
+            func drain() throws {
+                var events = [Poll.Event](repeating: .init(), count: 256)
+                let first = Int(bitPattern: try poll.poll(events: &events, timeout: .zero))
+                var reported = events[..<first].map(\.data)
+                let second = Int(bitPattern: try poll.poll(events: &events, timeout: .zero))
+                reported += events[..<second].map(\.data)
+
+                #expect(first < 100)
+                #expect(first + second == 100)
+                #expect(Set(reported).count == 100)
+            }
+
+            try watch(0)
+        }
+
         @Test func `a removed descriptor reports nothing and cannot be removed again`() throws {
             let poll = try Poll()
             let counter = try Linux.Kernel.Event.Descriptor.create(value: 1)
