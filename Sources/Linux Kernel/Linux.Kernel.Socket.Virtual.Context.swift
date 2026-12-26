@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.Socket.Virtual {
 
-        @frozen public struct Context: RawRepresentable, Sendable, Equatable, Hashable {
+        @frozen public struct Context: RawRepresentable, Equatable, Hashable {
             public let rawValue: UInt32
 
             public init(rawValue: UInt32) {

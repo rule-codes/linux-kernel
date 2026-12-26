@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.Socket.Batch {
 
-        public enum Error: Swift::Error, Sendable, Equatable {
+        public enum Error: Swift::Error, Equatable {
             case full
             case oversized
             case segment
