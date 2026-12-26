@@ -1,10 +1,10 @@
 #if Loader
     #if os(Linux) || os(FreeBSD) || os(OpenBSD) || os(Android)
 
-        internal import Linux_Kernel
+        internal import Linux
         internal import Loader
 
-        extension Linux_Kernel::Linux.Loader.Section {
+        extension Linux::Linux.Loader.Section {
 
             internal struct Search {
                 let slot: Slot
@@ -12,7 +12,7 @@
             }
         }
 
-        extension Linux_Kernel::Linux.Loader.Section.Search {
+        extension Linux::Linux.Loader.Section.Search {
 
             mutating func collect(from sections: UnsafeRawPointer) {
                 let word = MemoryLayout<UInt>.stride

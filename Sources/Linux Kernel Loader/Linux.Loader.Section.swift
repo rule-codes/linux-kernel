@@ -1,15 +1,15 @@
 #if Loader
     #if os(Linux) || os(FreeBSD) || os(OpenBSD) || os(Android)
 
-        public import Linux_Kernel
+        public import Linux
         public import Loader
 
-        extension Linux_Kernel::Linux.Loader {
+        extension Linux::Linux.Loader {
 
             @frozen public enum Section: Sendable {}
         }
 
-        extension Linux_Kernel::Linux.Loader.Section {
+        extension Linux::Linux.Loader.Section {
 
             public static func all(_ name: Loader.Section.Name) -> [Loader.Section.Bounds] {
                 guard let sectionName = name.elf else {

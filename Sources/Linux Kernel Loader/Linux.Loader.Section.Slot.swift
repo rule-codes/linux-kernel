@@ -1,9 +1,9 @@
 #if Loader
     #if os(Linux) || os(FreeBSD) || os(OpenBSD) || os(Android)
 
-        internal import Linux_Kernel
+        internal import Linux
 
-        extension Linux_Kernel::Linux.Loader.Section {
+        extension Linux::Linux.Loader.Section {
 
             internal struct Slot {
                 let name: StaticString
@@ -12,7 +12,7 @@
             }
         }
 
-        extension Linux_Kernel::Linux.Loader.Section.Slot {
+        extension Linux::Linux.Loader.Section.Slot {
 
             static let all: [Self] = [
                 Self(name: "swift5_protocols", index: 0, version: 1),
