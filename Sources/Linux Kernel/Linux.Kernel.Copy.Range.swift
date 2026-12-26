@@ -9,7 +9,7 @@
 
     extension Linux.Kernel.Copy {
 
-        @frozen public enum Range: Sendable {}
+        public enum Range: Sendable {}
     }
 
     extension Linux.Kernel.Copy.Range {

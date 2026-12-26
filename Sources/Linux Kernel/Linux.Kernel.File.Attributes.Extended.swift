@@ -11,7 +11,7 @@
 
     extension Linux.Kernel.File.Attributes {
 
-        @frozen public enum Extended {}
+        public enum Extended {}
     }
 
     extension Linux.Kernel.File.Attributes.Extended {

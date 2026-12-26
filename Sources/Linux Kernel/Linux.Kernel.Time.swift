@@ -2,7 +2,7 @@
 
     extension Linux.Kernel {
 
-        @frozen public enum Time: Sendable {}
+        public enum Time: Sendable {}
     }
 
 #endif

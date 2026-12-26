@@ -9,7 +9,7 @@
 
     extension Linux.Kernel.Descriptor {
 
-        @frozen public enum Duplicate: Sendable {}
+        public enum Duplicate: Sendable {}
     }
 
     extension Linux.Kernel.Descriptor.Duplicate {

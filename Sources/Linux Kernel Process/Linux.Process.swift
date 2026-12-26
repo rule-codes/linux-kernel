@@ -1,4 +1,4 @@
 extension Linux {
 
-    @frozen public enum Process {}
+    public enum Process {}
 }

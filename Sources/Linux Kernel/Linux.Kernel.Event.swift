@@ -1,4 +1,4 @@
 extension Linux.Kernel {
 
-    @frozen public enum Event: Sendable {}
+    public enum Event: Sendable {}
 }

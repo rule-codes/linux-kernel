@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring.Mmap {
-        @frozen public enum Offset {
+        public enum Offset {
         }
     }
 

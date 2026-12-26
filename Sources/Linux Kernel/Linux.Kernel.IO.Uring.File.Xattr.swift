@@ -2,7 +2,7 @@
 
     extension Linux.Kernel.IO.Uring.File {
 
-        @frozen public enum Xattr {}
+        public enum Xattr {}
     }
 
 #endif

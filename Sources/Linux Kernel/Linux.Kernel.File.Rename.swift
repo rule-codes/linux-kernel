@@ -13,7 +13,7 @@
 
     extension Linux.Kernel.File {
 
-        @frozen public enum Rename: Sendable {}
+        public enum Rename: Sendable {}
     }
 
     extension Linux.Kernel.File.Rename {

@@ -1,6 +1,6 @@
 extension Linux.Control {
 
-    @frozen public enum Group {}
+    public enum Group {}
 }
 
 extension Linux.Control.Group {

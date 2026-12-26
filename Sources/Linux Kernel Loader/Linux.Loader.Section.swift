@@ -6,7 +6,7 @@
 
         extension Linux::Linux.Loader {
 
-            @frozen public enum Section: Sendable {}
+            public enum Section: Sendable {}
         }
 
         extension Linux::Linux.Loader.Section {

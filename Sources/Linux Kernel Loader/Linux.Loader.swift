@@ -5,7 +5,7 @@
 
         extension Linux::Linux {
 
-            @frozen public enum Loader: Sendable {}
+            public enum Loader: Sendable {}
         }
 
     #endif

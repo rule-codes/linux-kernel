@@ -3,7 +3,7 @@
     public import ISO_9945
     extension Linux.Kernel.IO.Uring {
 
-        @frozen public enum Completion {}
+        public enum Completion {}
     }
 
     extension Linux.Kernel.IO.Uring.Completion {

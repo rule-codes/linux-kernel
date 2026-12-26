@@ -3,7 +3,7 @@
     import ISO_9945
     extension Linux.Kernel.IO.Uring {
 
-        @frozen public enum Wakeup {}
+        public enum Wakeup {}
     }
 
 #endif

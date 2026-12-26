@@ -9,7 +9,7 @@
 
     extension Linux.Kernel {
 
-        @frozen public enum Random: Sendable {}
+        public enum Random: Sendable {}
     }
 
     extension Linux.Kernel.Random {

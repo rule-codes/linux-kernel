@@ -9,7 +9,7 @@
 
     extension Linux.Kernel.Copy {
 
-        @frozen public enum Clone: Sendable {}
+        public enum Clone: Sendable {}
     }
 
     extension Linux.Kernel.Copy.Clone {

@@ -1,5 +1,5 @@
 extension Linux.Kernel.File {
-    @frozen public enum Clone: Sendable {}
+    public enum Clone: Sendable {}
 }
 
 #if os(Linux)

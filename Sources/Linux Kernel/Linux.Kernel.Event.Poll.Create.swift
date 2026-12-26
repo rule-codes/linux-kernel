@@ -4,7 +4,7 @@
 
     extension Linux.Kernel.Event.Poll {
 
-        @frozen public enum Create {}
+        public enum Create {}
     }
 
 #endif

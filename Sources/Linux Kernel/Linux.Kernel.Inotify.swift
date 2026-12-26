@@ -10,7 +10,7 @@
 
     extension Linux.Kernel {
 
-        @frozen public enum Inotify: Sendable {}
+        public enum Inotify: Sendable {}
     }
 
     extension Linux.Kernel.Inotify {

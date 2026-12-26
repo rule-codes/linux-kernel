@@ -1,4 +1,4 @@
 extension Linux {
 
-    @frozen public enum Control {}
+    public enum Control {}
 }

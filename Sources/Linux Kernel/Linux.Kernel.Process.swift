@@ -1,4 +1,4 @@
 extension Linux.Kernel {
 
-    @frozen public enum Process: Sendable {}
+    public enum Process: Sendable {}
 }

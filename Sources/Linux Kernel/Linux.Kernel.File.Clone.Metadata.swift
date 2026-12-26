@@ -1,4 +1,4 @@
 extension Linux.Kernel.File.Clone {
 
-    @frozen public enum Metadata: Sendable {}
+    public enum Metadata: Sendable {}
 }

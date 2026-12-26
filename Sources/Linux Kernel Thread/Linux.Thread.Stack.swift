@@ -1,4 +1,4 @@
 extension Linux.Thread {
 
-    @frozen public enum Stack {}
+    public enum Stack {}
 }

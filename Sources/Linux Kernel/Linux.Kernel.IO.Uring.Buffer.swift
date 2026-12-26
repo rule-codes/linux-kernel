@@ -2,7 +2,7 @@
 
     import ISO_9945
     extension Linux.Kernel.IO.Uring {
-        @frozen public enum Buffer {
+        public enum Buffer {
         }
     }
 
