@@ -12,19 +12,21 @@
             )
         }
 
+        private static var refusedFiles: UInt { (1 << 20) + 1 }
+
         public func register(files: Span<Int32>) throws(Error) {
             try files.withUnsafeBufferPointer { pointer throws(Error) in
                 try unsafe self.register(
                     opcode: .files.register,
                     argument: UnsafeMutableRawPointer(mutating: pointer.baseAddress),
-                    count: UInt32(pointer.count)
+                    count: UInt32(clamping: pointer.count)
                 )
             }
         }
 
         public func register(emptyFiles count: File.Count) throws(Error) {
-            let slots = [Int32](repeating: -1, count: Int(bitPattern: count))
-            try self.register(files: slots.span)
+            let empty = [Int32](repeating: -1, count: Int(min(UInt(count), Self.refusedFiles)))
+            try self.register(files: empty.span)
         }
 
         public func unregisterFiles() throws(Error) {

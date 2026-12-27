@@ -14,43 +14,31 @@
         @safe
         @frozen public struct Ring: ~Copyable {
 
+            @usableFromInline let mapping: Linux.Kernel.IO.Uring.Mapping
             @usableFromInline let base: UnsafeMutablePointer<Entry>
             @usableFromInline let shared: UnsafeMutablePointer<UInt16>
-            @usableFromInline let size: Int
 
             public let entries: Count
 
             @usableFromInline var tail: UInt16 = 0
-
-            deinit {
-                unsafe munmap(UnsafeMutableRawPointer(base), size)
-            }
         }
     }
 
     extension Linux.Kernel.IO.Uring.Buffer.Ring {
 
         public init(entries: Count) throws(Linux.Kernel.IO.Uring.Error) {
-            let size = Int(entries.rawValue) * MemoryLayout<Entry>.stride
-            guard
-                let memory = unsafe mmap(
-                    nil,
-                    size,
-                    PROT_READ | PROT_WRITE,
-                    MAP_PRIVATE | MAP_ANONYMOUS,
-                    -1,
-                    0
-                ),
-                unsafe memory != MAP_FAILED
-            else {
-                throw .setup(.posix(errno))
-            }
+            let mapping = try Linux.Kernel.IO.Uring.Mapping(
+                size: Int(entries.rawValue) * MemoryLayout<Entry>.stride,
+                flags: MAP_PRIVATE | MAP_ANONYMOUS,
+                descriptor: -1,
+                offset: 0
+            )
             // SAFETY: the mapping holds `entries` slots of `io_uring_buf`, and the tail is a field of the first.
-            unsafe self.base = unsafe memory.bindMemory(to: Entry.self, capacity: Int(entries.rawValue))
+            unsafe self.base = unsafe mapping.base.assumingMemoryBound(to: Entry.self)
             // SAFETY: the tail is the `resv` field of the first slot, at a fixed offset inside the mapping.
-            unsafe self.shared = unsafe memory.advanced(by: Int(swift_io_uring_buf_ring_tail_offset))
+            unsafe self.shared = unsafe mapping.base.advanced(by: Int(swift_io_uring_buf_ring_tail_offset))
                 .assumingMemoryBound(to: UInt16.self)
-            self.size = size
+            self.mapping = mapping
             self.entries = entries
             self.tail = 0
         }

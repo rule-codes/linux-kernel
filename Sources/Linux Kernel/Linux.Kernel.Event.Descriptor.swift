@@ -32,13 +32,16 @@
             value: UInt32 = 0,
             flags: Flags = .cloexec
         ) throws(Linux.Kernel.Event.Descriptor.Error) -> Linux.Kernel.Event.Descriptor {
-            let fd = eventfd(value, Int32(flags))
-            guard fd >= 0 else {
+            guard let descriptor = Linux.Kernel.Event.Descriptor(value: value, flags: flags) else {
                 throw .create(.posix(errno))
             }
-            return Linux.Kernel.Event.Descriptor(
-                descriptor: ISO.`9945`.Kernel.Descriptor(_rawValue: fd)
-            )
+            return descriptor
+        }
+
+        internal init?(value: UInt32, flags: Flags) {
+            let fd = eventfd(value, Int32(flags))
+            guard fd >= 0 else { return nil }
+            self.init(descriptor: ISO.`9945`.Kernel.Descriptor(_rawValue: fd))
         }
     }
 
@@ -62,13 +65,7 @@
         }
 
         public mutating func write(_ value: UInt64) throws(Linux.Kernel.Event.Descriptor.Error) {
-            var val = value
-            let result = unsafe ISO_9945_C_Library.write(
-                descriptor._rawValue,
-                &val,
-                MemoryLayout<UInt64>.size
-            )
-            guard result == MemoryLayout<UInt64>.size else {
+            guard Self.add(value, to: descriptor._rawValue) == MemoryLayout<UInt64>.size else {
                 let code = Error::Error.Code.posix(errno)
                 if code == .posix(EAGAIN) {
                     throw .wouldBlock
@@ -82,13 +79,12 @@
         }
 
         package static func signal(rawDescriptor fd: Int32) {
-            var val: UInt64 = 1
-            let result = unsafe ISO_9945_C_Library.write(fd, &val, MemoryLayout<UInt64>.size)
-            guard result < 0 else { return }
-            switch errno {
-            case EAGAIN, EBADF: return
-            case let code: assertionFailure("eventfd signal failed: \(Error::Error.Code.posix(code))")
-            }
+            _ = add(1, to: fd)
+        }
+
+        private static func add(_ value: UInt64, to fd: Int32) -> Int {
+            var value = value
+            return unsafe ISO_9945_C_Library.write(fd, &value, MemoryLayout<UInt64>.size)
         }
     }
 

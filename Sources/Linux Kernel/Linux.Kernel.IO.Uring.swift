@@ -24,7 +24,7 @@
             @usableFromInline let sqHead: UnsafeMutablePointer<UInt32>
             @usableFromInline let sqTail: UnsafeMutablePointer<UInt32>
             @usableFromInline let sqMask: Submission.Queue.Mask
-            @usableFromInline let sqEntries: Submission.Count
+            @usableFromInline let sqEntries: UInt32
             @usableFromInline let sqArray: UnsafeMutablePointer<UInt32>
             @usableFromInline let sqes: UnsafeMutablePointer<Submission.Queue.Entry>
 
@@ -36,17 +36,12 @@
             @usableFromInline var sqeHead: UInt32 = 0
             @usableFromInline var sqeTail: UInt32 = 0
 
-            @usableFromInline let singleMmap: Bool
-
             public let features: Params.Features
             public let setupOptions: Setup.Options
 
-            @usableFromInline let sqRingAddr: Memory::Memory.Address
-            @usableFromInline let sqRingSize: ISO.`9945`.Kernel.File.Size
-            @usableFromInline let cqRingAddr: Memory::Memory.Address
-            @usableFromInline let cqRingSize: ISO.`9945`.Kernel.File.Size
-            @usableFromInline let sqeAddr: Memory::Memory.Address
-            @usableFromInline let sqeSize: ISO.`9945`.Kernel.File.Size
+            @usableFromInline let sqRing: Mapping
+            @usableFromInline let cqRing: Mapping?
+            @usableFromInline let sqeArray: Mapping
 
             @unsafe
             init(
@@ -54,21 +49,17 @@
                 sqHead: UnsafeMutablePointer<UInt32>,
                 sqTail: UnsafeMutablePointer<UInt32>,
                 sqMask: Submission.Queue.Mask,
-                sqEntries: Submission.Count,
+                sqEntries: UInt32,
                 sqArray: UnsafeMutablePointer<UInt32>,
                 sqes: UnsafeMutablePointer<Submission.Queue.Entry>,
                 cqHead: UnsafeMutablePointer<UInt32>,
                 cqTail: UnsafeMutablePointer<UInt32>,
                 cqMask: Completion.Queue.Mask,
                 cqes: UnsafePointer<Completion.Queue.Entry>,
-                singleMmap: Bool,
                 features: Params.Features,
-                sqRingAddr: Memory::Memory.Address,
-                sqRingSize: ISO.`9945`.Kernel.File.Size,
-                cqRingAddr: Memory::Memory.Address,
-                cqRingSize: ISO.`9945`.Kernel.File.Size,
-                sqeAddr: Memory::Memory.Address,
-                sqeSize: ISO.`9945`.Kernel.File.Size,
+                sqRing: consuming Mapping,
+                cqRing: consuming Mapping?,
+                sqeArray: consuming Mapping,
                 setupOptions: Setup.Options
             ) {
                 self.ringDescriptor = consume ringDescriptor
@@ -84,24 +75,11 @@
                 unsafe self.cqes = unsafe cqes
                 self.sqeHead = 0
                 self.sqeTail = 0
-                self.singleMmap = singleMmap
                 self.features = features
                 self.setupOptions = setupOptions
-                self.sqRingAddr = sqRingAddr
-                self.sqRingSize = sqRingSize
-                self.cqRingAddr = cqRingAddr
-                self.cqRingSize = cqRingSize
-                self.sqeAddr = sqeAddr
-                self.sqeSize = sqeSize
-            }
-
-            deinit {
-                unsafe munmap(UnsafeMutableRawPointer(sqRingAddr), Int(sqRingSize))
-
-                if !singleMmap {
-                    unsafe munmap(UnsafeMutableRawPointer(cqRingAddr), Int(cqRingSize))
-                }
-                unsafe munmap(UnsafeMutableRawPointer(sqeAddr), Int(sqeSize))
+                self.sqRing = sqRing
+                self.cqRing = cqRing
+                self.sqeArray = sqeArray
             }
         }
     }
@@ -113,7 +91,7 @@
             params: inout Params
         ) throws(Linux.Kernel.IO.Uring.Error) -> ISO.`9945`.Kernel.Descriptor {
             var cParams = params.cValue
-            let fd = unsafe swift_io_uring_setup(UInt32(entries), &cParams)
+            let fd = unsafe swift_io_uring_setup(UInt32(clamping: UInt(entries)), &cParams)
             guard fd >= 0 else {
                 throw .setup(.posix(errno))
             }
@@ -130,8 +108,8 @@
         ) throws(Linux.Kernel.IO.Uring.Error) -> Submission.Count {
             let result = swift_io_uring_enter(
                 fd._rawValue,
-                UInt32(toSubmit),
-                UInt32(minComplete),
+                UInt32(clamping: UInt(toSubmit)),
+                UInt32(clamping: UInt(minComplete)),
                 .init(flags),
                 nil,
                 0
@@ -149,8 +127,8 @@
             let (seconds, attoseconds) = max(timeout, .zero).components
             let result = swift_io_uring_enter_timeout(
                 fd._rawValue,
-                UInt32(toSubmit),
-                UInt32(minComplete),
+                UInt32(clamping: UInt(toSubmit)),
+                UInt32(clamping: UInt(minComplete)),
                 .init(flags.union([.getEvents, .extArg])),
                 seconds,
                 attoseconds / 1_000_000_000
@@ -245,14 +223,11 @@
             eventfd descriptor: borrowing ISO.`9945`.Kernel.Descriptor
         ) throws(Error) {
             var fd = descriptor._rawValue
-            try withUnsafeMutablePointer(to: &fd) {
-                (ptr: UnsafeMutablePointer<Int32>) throws(Error) in
-                try unsafe self.register(
-                    opcode: .eventfd.register,
-                    argument: ptr,
-                    count: 1
-                )
-            }
+            try unsafe self.register(
+                opcode: .eventfd.register,
+                argument: &fd,
+                count: 1
+            )
         }
     }
 
@@ -262,77 +237,56 @@
             descriptor: consuming ISO.`9945`.Kernel.Descriptor,
             params: Linux.Kernel.IO.Uring.Params
         ) throws(Linux.Kernel.IO.Uring.Error) {
+            guard params.flags.isDisjoint(with: [.sqe128, .cqe32, .noSubmissionArray]) else {
+                throw .setup(.EINVAL)
+            }
             let fd = descriptor._rawValue
-            let isSingleMmap = params.features.contains(.singleMmap)
+            let sqEntries = UInt32(truncatingIfNeeded: UInt(params.sqEntries))
+            let cqEntries = UInt32(truncatingIfNeeded: UInt(params.cqEntries))
+            let sqSize = _ringByteOffset(params.sqOff.array) + Int(sqEntries) * MemoryLayout<UInt32>.size
+            let cqSize = _ringByteOffset(params.cqOff.cqes) + Int(cqEntries) * MemoryLayout<Completion.Queue.Entry>.size
+            let isShared = params.features.contains(.singleMmap)
 
-            let sqEntryCount = Int(bitPattern: params.sqEntries)
-            let cqEntryCount = Int(bitPattern: params.cqEntries)
-            let sqRingSz =
-                _ringByteOffset(params.sqOff.array) + sqEntryCount * MemoryLayout<UInt32>.size
-            let cqRingSz =
-                _ringByteOffset(params.cqOff.cqes) + cqEntryCount
-                * MemoryLayout<Linux.Kernel.IO.Uring.Completion.Queue.Entry>.size
-            let sqeSz =
-                sqEntryCount * MemoryLayout<Linux.Kernel.IO.Uring.Submission.Queue.Entry>.size
-
-            let sqMmapSz = isSingleMmap ? max(sqRingSz, cqRingSz) : sqRingSz
-
-            guard
-                let sq = unsafe mmap(
-                    nil,
-                    sqMmapSz,
-                    PROT_READ | PROT_WRITE,
-                    MAP_SHARED | MAP_POPULATE,
-                    fd,
-                    0
-                ),
-                unsafe sq != MAP_FAILED
-            else {
-                throw .setup(.posix(errno))
-            }
-
+            let sqRing = try Mapping(
+                size: isShared ? max(sqSize, cqSize) : sqSize,
+                flags: MAP_SHARED | MAP_POPULATE,
+                descriptor: fd,
+                offset: Mmap.Offset.sqRing
+            )
+            let sq = unsafe sqRing.base
             let cq: UnsafeMutableRawPointer
-            let cqMmapSz: Int
-            if isSingleMmap {
+            let cqRing: Mapping?
+            if isShared {
                 unsafe cq = unsafe sq
-                cqMmapSz = 0
+                cqRing = nil
             } else {
-                cqMmapSz = cqRingSz
-                guard
-                    let cqPtr = unsafe mmap(
-                        nil,
-                        cqRingSz,
-                        PROT_READ | PROT_WRITE,
-                        MAP_SHARED | MAP_POPULATE,
-                        fd,
-                        Int(Linux.Kernel.IO.Uring.Mmap.Offset.cqRing)
-                    ),
-                    unsafe cqPtr != MAP_FAILED
-                else {
-                    unsafe munmap(sq, sqMmapSz)
-                    throw .setup(.posix(errno))
-                }
-                unsafe cq = unsafe cqPtr
+                let separate = try Mapping(
+                    size: cqSize,
+                    flags: MAP_SHARED | MAP_POPULATE,
+                    descriptor: fd,
+                    offset: Mmap.Offset.cqRing
+                )
+                unsafe cq = unsafe separate.base
+                cqRing = consume separate
+            }
+            let sqeArray = try Mapping(
+                size: Int(sqEntries) * MemoryLayout<Submission.Queue.Entry>.size,
+                flags: MAP_SHARED | MAP_POPULATE,
+                descriptor: fd,
+                offset: Mmap.Offset.sqes
+            )
+
+            // SAFETY: the kernel keeps each mask at a fixed offset, which lies inside both mappings.
+            let sqMask = unsafe (sq + _ringByteOffset(params.sqOff.ringMask))
+                .assumingMemoryBound(to: UInt32.self).pointee
+            let cqMask = unsafe (cq + _ringByteOffset(params.cqOff.ringMask))
+                .assumingMemoryBound(to: UInt32.self).pointee
+            guard sqMask &+ 1 == sqEntries, cqMask &+ 1 == cqEntries else {
+                throw .setup(.EINVAL)
             }
 
-            guard
-                let sqe = unsafe mmap(
-                    nil,
-                    sqeSz,
-                    PROT_READ | PROT_WRITE,
-                    MAP_SHARED | MAP_POPULATE,
-                    fd,
-                    Int(Linux.Kernel.IO.Uring.Mmap.Offset.sqes)
-                ),
-                unsafe sqe != MAP_FAILED
-            else {
-                unsafe munmap(sq, sqMmapSz)
-                if !isSingleMmap { unsafe munmap(cq, cqMmapSz) }
-                throw .setup(.posix(errno))
-            }
-
-            // SAFETY: `sq`, `cq` and `sqe` are the rings the kernel mapped for this descriptor, and every offset is
-            // one the kernel reported in `params` for its own layout, so each address lies inside its mapping.
+            // SAFETY: `sq`, `cq` and `sqeArray` are what the kernel mapped for this descriptor, the masks fit them, and every
+            // offset is one the kernel reported in `params`, so each address lies inside its mapping.
             unsafe self.init(
                 ringDescriptor: consume descriptor,
                 sqHead: sq.advanced(by: _ringByteOffset(params.sqOff.head)).assumingMemoryBound(
@@ -341,17 +295,12 @@
                 sqTail: sq.advanced(by: _ringByteOffset(params.sqOff.tail)).assumingMemoryBound(
                     to: UInt32.self
                 ),
-                sqMask: Submission.Queue.Mask(
-                    rawValue: sq.load(
-                        fromByteOffset: _ringByteOffset(params.sqOff.ringMask),
-                        as: UInt32.self
-                    )
-                ),
-                sqEntries: params.sqEntries,
+                sqMask: Submission.Queue.Mask(rawValue: sqMask),
+                sqEntries: sqEntries,
                 sqArray: sq.advanced(by: _ringByteOffset(params.sqOff.array)).assumingMemoryBound(
                     to: UInt32.self
                 ),
-                sqes: sqe.assumingMemoryBound(
+                sqes: sqeArray.base.assumingMemoryBound(
                     to: Linux.Kernel.IO.Uring.Submission.Queue.Entry.self
                 ),
                 cqHead: cq.advanced(by: _ringByteOffset(params.cqOff.head)).assumingMemoryBound(
@@ -360,26 +309,17 @@
                 cqTail: cq.advanced(by: _ringByteOffset(params.cqOff.tail)).assumingMemoryBound(
                     to: UInt32.self
                 ),
-                cqMask: Completion.Queue.Mask(
-                    rawValue: cq.load(
-                        fromByteOffset: _ringByteOffset(params.cqOff.ringMask),
-                        as: UInt32.self
-                    )
-                ),
+                cqMask: Completion.Queue.Mask(rawValue: cqMask),
                 cqes: UnsafePointer(
                     cq.advanced(by: _ringByteOffset(params.cqOff.cqes))
                         .assumingMemoryBound(
                             to: Linux.Kernel.IO.Uring.Completion.Queue.Entry.self
                         )
                 ),
-                singleMmap: isSingleMmap,
                 features: params.features,
-                sqRingAddr: unsafe Memory::Memory.Address(sq),
-                sqRingSize: ISO.`9945`.Kernel.File.Size(sqMmapSz),
-                cqRingAddr: unsafe Memory::Memory.Address(cq),
-                cqRingSize: ISO.`9945`.Kernel.File.Size(cqMmapSz),
-                sqeAddr: unsafe Memory::Memory.Address(sqe),
-                sqeSize: ISO.`9945`.Kernel.File.Size(sqeSz),
+                sqRing: sqRing,
+                cqRing: cqRing,
+                sqeArray: sqeArray,
                 setupOptions: params.flags
             )
         }
@@ -399,7 +339,7 @@
         public var hasCapacity: Bool {
             mutating get {
                 let head = unsafe CPU.Atomic.load(sqHead, ordering: .acquiring)
-                return UInt32(sqEntries) > sqeTail &- head
+                return sqEntries > sqeTail &- head
             }
         }
 
@@ -470,10 +410,7 @@
 
     @usableFromInline
     internal func _ringByteOffset(_ offset: Memory.Address.Offset) -> Int {
-        guard let bytes = Int(exactly: offset) else {
-            preconditionFailure("io_uring ring offset \(offset) does not fit Int")
-        }
-        return bytes
+        Int(UInt32(truncatingIfNeeded: UInt(offset.difference.magnitude.value)))
     }
 
 #endif

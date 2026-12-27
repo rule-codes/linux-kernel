@@ -1,8 +1,6 @@
 #if os(Linux)
 
     public import ISO_9945
-    import Error
-
     internal import ISO_9945_C_Library
 
     #if canImport(Linux_Kernel_Shims)
@@ -11,53 +9,33 @@
 
     extension Linux.Kernel.Event.Poll {
 
-        @safe
-        // SAFETY: immutable value semantics: `epoll_event` is copied whole, and its `epoll_data_t` union is kept as
-        // an opaque token that this type never dereferences.
-        // swift-linter:disable:next unfrozen public type
-        // REASON: its stored `epoll_event` comes from an internal import, which a frozen struct cannot name.
-        public struct Event: @unchecked Sendable {
+        @frozen public struct Event: Hashable, Sendable {
 
-            internal var cValue: epoll_event
+            public var events: Events
+
+            public var data: Linux.Kernel.Event.Poll.Data
 
             public init(events: Events = [], data: Linux.Kernel.Event.Poll.Data = .zero) {
-                unsafe self.cValue = unsafe epoll_event()
-                unsafe self.cValue.events = events.rawValue
-                unsafe self.cValue.data.u64 = data.underlying
+                self.events = events
+                self.data = data
             }
         }
     }
 
     extension Linux.Kernel.Event.Poll.Event {
 
-        public var events: Linux.Kernel.Event.Poll.Events {
-            get { unsafe Linux.Kernel.Event.Poll.Events(rawValue: cValue.events) }
-            set { unsafe cValue.events = .init(newValue) }
-        }
-
-        public var data: Linux.Kernel.Event.Poll.Data {
-            get { unsafe Linux.Kernel.Event.Poll.Data(_unchecked: cValue.data.u64) }
-            set { unsafe cValue.data.u64 = newValue.underlying }
-        }
-    }
-
-    extension Linux.Kernel.Event.Poll.Event {
-
         internal init(_ cEvent: epoll_event) {
-            unsafe self.cValue = unsafe cEvent
+            unsafe self.init(
+                events: Linux.Kernel.Event.Poll.Events(rawValue: cEvent.events),
+                data: Linux.Kernel.Event.Poll.Data(_unchecked: cEvent.data.u64)
+            )
         }
-    }
 
-    extension Linux.Kernel.Event.Poll.Event: Equatable {
-        public static func == (lhs: Self, rhs: Self) -> Bool {
-            unsafe lhs.cValue.events == rhs.cValue.events && lhs.cValue.data.u64 == rhs.cValue.data.u64
-        }
-    }
-
-    extension Linux.Kernel.Event.Poll.Event: Hashable {
-        public func hash(into hasher: inout Hasher) {
-            unsafe hasher.combine(cValue.events)
-            unsafe hasher.combine(cValue.data.u64)
+        internal var cValue: epoll_event {
+            var event = unsafe epoll_event()
+            unsafe event.events = .init(events)
+            unsafe event.data.u64 = data.underlying
+            return unsafe event
         }
     }
 

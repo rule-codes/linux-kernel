@@ -68,22 +68,26 @@
     }
 
     extension Kernel.IO.Uring.Params.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1))) func `a ring offset fits an Int or traps`() async {
+        @Test func `the largest ring offset fits an Int`() {
             #expect(_ringByteOffset(Memory.Address.Offset(UInt32.max)) == Int(UInt32.max))
-            await #expect(processExitsWith: .failure) {
-                _ = _ringByteOffset(.init(_unchecked: .positive(.init(Cardinal(UInt.max)))))
-            }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a polling thread's processor fits 32 bits or traps`() async {
+        @Test func `a polling thread's processor past 32 bits is the largest, which no machine has`() {
             typealias Thread = Kernel.IO.Uring.Params.Submission.Thread
-            #expect(Thread(cpu: CPU.Logical.ID(_unchecked: .init(UInt(UInt32.max)))).cCpu == .max)
-            await #expect(processExitsWith: .failure) {
-                _ =
-                    Linux.Kernel.IO.Uring.Params.Submission.Thread(
-                        cpu: CPU.Logical.ID(_unchecked: .init(UInt(UInt32.max) + 1))
-                    ).cCpu
-            }
+            func processor(_ id: UInt) -> UInt32 { Thread(cpu: CPU.Logical.ID(_unchecked: .init(id))).cCpu }
+            #expect(processor(3) == 3)
+            #expect(processor(UInt(UInt32.max)) == .max)
+            #expect(processor(UInt(UInt32.max) + 1) == .max)
+            #expect(processor(.max) == .max)
+        }
+
+        @Test func `a polling thread idles for whole milliseconds within 32 bits`() {
+            typealias Thread = Kernel.IO.Uring.Params.Submission.Thread
+            #expect(Thread(idle: .zero).cIdle == 0)
+            #expect(Thread(idle: .milliseconds(1500)).cIdle == 1500)
+            #expect(Thread(idle: .microseconds(1999)).cIdle == 1)
+            #expect(Thread(idle: .seconds(-1)).cIdle == 0)
+            #expect(Thread(idle: .seconds(Int64.max)).cIdle == .max)
         }
     }
 

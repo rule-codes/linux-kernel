@@ -49,15 +49,15 @@
         }
 
         public var isCancelled: Bool {
-            result == -Int32(ECANCELED)
+            result &+ ECANCELED == 0
         }
 
         public var isExpired: Bool {
-            result == -Int32(ETIME)
+            result &+ ETIME == 0
         }
 
         public var errorCode: Error::Error.Code? {
-            isError ? .posix(-result) : nil
+            isError && result > .min ? .posix(-result) : nil
         }
     }
 

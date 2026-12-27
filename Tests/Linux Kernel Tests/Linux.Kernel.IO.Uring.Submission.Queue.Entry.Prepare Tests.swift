@@ -315,6 +315,36 @@
         }
 
         @Test
+        func `a timeout that repeats sets the multishot flag, beside the absolute flag of a deadline`() {
+            var after = Kernel.IO.Uring.Submission.Queue.Entry()
+            var deadline = Kernel.IO.Uring.Submission.Queue.Entry()
+            var time = Kernel.Time.Specification(seconds: 1, nanoseconds: 0)
+            withUnsafePointer(to: &time) { pointer in
+                unsafe after.timeout(after: pointer, delivery: .multishot, data: 76)
+                unsafe deadline.timeout(deadline: pointer, delivery: .multishot, data: 77)
+            }
+            #expect(after.cValue.rw_flags == 1 << 6)
+            #expect(deadline.cValue.rw_flags == 1 << 6 | IORING_TIMEOUT_ABS)
+        }
+
+        @Test
+        func `more vectors than 32 bits count are as many as 32 bits hold, which the kernel refuses`() {
+            let segment = unsafe ISO.`9945`.Kernel.IO.Vector.Segment(base: nil, length: .zero)
+            withUnsafePointer(to: segment) { pointer in
+                let vectors = unsafe UnsafeBufferPointer(start: pointer, count: Int(UInt32.max) + 1)
+                var entry = Kernel.IO.Uring.Submission.Queue.Entry()
+                unsafe entry.read(target: .none, vectors: vectors, offset: .zero, data: 1)
+                #expect(entry.cValue.len == .max)
+                unsafe entry.write(target: .none, vectors: vectors, offset: .zero, data: 1)
+                #expect(entry.cValue.len == .max)
+                unsafe entry.read(target: .none, vectors: vectors, offset: .zero, bufferIndex: 0, data: 1)
+                #expect(entry.cValue.len == .max)
+                unsafe entry.write(target: .none, vectors: vectors, offset: .zero, bufferIndex: 0, data: 1)
+                #expect(entry.cValue.len == .max)
+            }
+        }
+
+        @Test
         func `timeout update to a deadline sets opcode, target data, the time's address and the absolute flag, and no clock`() {
             var entry = Kernel.IO.Uring.Submission.Queue.Entry()
             var time = Kernel.Time.Specification(seconds: 5, nanoseconds: 7)

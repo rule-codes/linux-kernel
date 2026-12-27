@@ -23,7 +23,7 @@
 
         public static let none: Self = []
 
-        public static let cloexec = Self(rawValue: Int32(EPOLL_CLOEXEC))
+        public static let cloexec = Self(rawValue: Int32(truncatingIfNeeded: EPOLL_CLOEXEC))
     }
 
 #endif

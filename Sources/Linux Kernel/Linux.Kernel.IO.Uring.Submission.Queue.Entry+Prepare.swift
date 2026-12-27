@@ -191,7 +191,7 @@
             self.opcode = .read.vectored.standard
             target.apply(to: &self)
             unsafe self.setAddr(vectors.baseAddress)
-            self.setRawLength(UInt32(vectors.count))
+            self.setRawLength(UInt32(clamping: vectors.count))
             self.offset = offset
             self.data = data
         }
@@ -207,7 +207,7 @@
             self.opcode = .write.vectored.standard
             target.apply(to: &self)
             unsafe self.setAddr(vectors.baseAddress)
-            self.setRawLength(UInt32(vectors.count))
+            self.setRawLength(UInt32(clamping: vectors.count))
             self.offset = offset
             self.data = data
         }
@@ -262,7 +262,7 @@
             self.opcode = .read.vectored.fixed
             target.apply(to: &self)
             unsafe self.setAddr(vectors.baseAddress)
-            self.setRawLength(UInt32(vectors.count))
+            self.setRawLength(UInt32(clamping: vectors.count))
             self.offset = offset
             self.setBufferIndex(bufferIndex)
             self.data = data
@@ -280,7 +280,7 @@
             self.opcode = .write.vectored.fixed
             target.apply(to: &self)
             unsafe self.setAddr(vectors.baseAddress)
-            self.setRawLength(UInt32(vectors.count))
+            self.setRawLength(UInt32(clamping: vectors.count))
             self.offset = offset
             self.setBufferIndex(bufferIndex)
             self.data = data
@@ -407,7 +407,7 @@
             self.opcode = .file.openat2
             target.apply(to: &self)
             unsafe self.setAddr(path)
-            self.setRawLength(UInt32(MemoryLayout<Linux.Kernel.File.Open.How>.size))
+            self.setRawLength(UInt32(clamping: MemoryLayout<Linux.Kernel.File.Open.How>.size))
             unsafe self.setOffset(how)
             self.data = data
         }

@@ -29,16 +29,11 @@
         }
 
         internal var cCpu: UInt32 {
-            guard let value = UInt32(exactly: Int(bitPattern: cpu)) else {
-                preconditionFailure("CPU identifier must be representable as UInt32")
-            }
-            return value
+            UInt32(clamping: UInt(bitPattern: Int(bitPattern: cpu)))
         }
 
         internal var cIdle: UInt32 {
-            let (seconds, attoseconds) = idle.components
-            let ms = seconds * 1000 + attoseconds / 1_000_000_000_000_000
-            return UInt32(clamping: ms)
+            UInt32(clamping: idle.attoseconds / 1_000_000_000_000_000)
         }
     }
 

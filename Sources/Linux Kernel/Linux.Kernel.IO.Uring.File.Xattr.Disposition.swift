@@ -25,8 +25,8 @@
         var rawBits: UInt32 {
             switch self {
             case .createOrReplace: 0
-            case .createOnly: UInt32(XATTR_CREATE)
-            case .replaceOnly: UInt32(XATTR_REPLACE)
+            case .createOnly: UInt32(truncatingIfNeeded: XATTR_CREATE)
+            case .replaceOnly: UInt32(truncatingIfNeeded: XATTR_REPLACE)
             }
         }
     }

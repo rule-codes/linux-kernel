@@ -10,11 +10,11 @@
 
     extension Linux.Kernel.Event.Descriptor.Flags {
 
-        public static let cloexec = Self(rawValue: Int32(EFD_CLOEXEC))
+        public static let cloexec = Self(rawValue: Int32(truncatingIfNeeded: EFD_CLOEXEC))
 
-        public static let nonblock = Self(rawValue: Int32(EFD_NONBLOCK))
+        public static let nonblock = Self(rawValue: Int32(truncatingIfNeeded: EFD_NONBLOCK))
 
-        public static let semaphore = Self(rawValue: Int32(EFD_SEMAPHORE))
+        public static let semaphore = Self(rawValue: Int32(truncatingIfNeeded: EFD_SEMAPHORE))
     }
 
 #endif

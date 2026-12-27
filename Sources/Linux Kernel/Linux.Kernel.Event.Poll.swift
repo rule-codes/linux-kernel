@@ -53,7 +53,7 @@
             events: inout [Event],
             timeout: Swift.Duration?
         ) throws(Error) -> Cardinal {
-            Cardinal(UInt(try Self.wait(self, events: &events, timeout: timeout)))
+            Cardinal(UInt(bitPattern: try Self.wait(self, events: &events, timeout: timeout)))
         }
 
         public func wakeup(
@@ -84,16 +84,10 @@
             _ epoll: borrowing Linux.Kernel.Event.Poll,
             op: Operation,
             fd: borrowing ISO.`9945`.Kernel.Descriptor,
-            event: Event? = nil
+            event: Event = Event()
         ) throws(Linux.Kernel.Event.Poll.Error) {
-            let result: Int32
-            result =
-                if var cEvent = unsafe event?.cValue {
-                    unsafe epoll_ctl(epoll.descriptor._rawValue, op.rawValue, fd._rawValue, &cEvent)
-                } else {
-                    epoll_ctl(epoll.descriptor._rawValue, op.rawValue, fd._rawValue, nil)
-                }
-            guard result == 0 else {
+            var cEvent = unsafe event.cValue
+            guard unsafe epoll_ctl(epoll.descriptor._rawValue, op.rawValue, fd._rawValue, &cEvent) == 0 else {
                 throw .ctl(.posix(errno))
             }
         }
@@ -110,14 +104,16 @@
                 of: epoll_event.self,
                 capacity: count
             ) { buffer in
-                guard let baseAddress = buffer.baseAddress else { return .success(0) }
-                let result = unsafe epoll_wait(
-                    epoll.descriptor._rawValue,
-                    baseAddress,
-                    Int32(count),
-                    timeout
-                )
-                guard result >= 0 else {
+                guard
+                    let baseAddress = buffer.baseAddress,
+                    case let result = unsafe epoll_wait(
+                        epoll.descriptor._rawValue,
+                        baseAddress,
+                        Int32(clamping: count),
+                        timeout
+                    ),
+                    result >= 0
+                else {
                     let code = Error::Error.Code.posix(errno)
                     if code.posix == EINTR {
                         return .failure(.interrupted)
@@ -125,12 +121,15 @@
                     return .failure(.wait(code))
                 }
 
-                for index in events.indices.prefix(Int(result)) {
-                    events[index] = unsafe Event(unsafe buffer[index])
+                for unsafe (index, event) in unsafe zip(events.indices, buffer.prefix(Int(result))) {
+                    events[index] = unsafe Event(event)
                 }
                 return .success(Int(result))
             }
-            return try outcome.get()
+            switch outcome {
+            case .success(let count): return count
+            case .failure(let error): throw error
+            }
         }
 
         package static func wait(

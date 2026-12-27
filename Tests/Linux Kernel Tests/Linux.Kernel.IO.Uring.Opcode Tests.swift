@@ -25,6 +25,30 @@
         }
 
         @Test
+        func `each operation has the kernel's name at the kernel's number`() {
+            let names = [
+                "NOP", "READV", "WRITEV", "FSYNC",
+                "READ_FIXED", "WRITE_FIXED", "POLL_ADD", "POLL_REMOVE",
+                "SYNC_FILE_RANGE", "SENDMSG", "RECVMSG", "TIMEOUT",
+                "TIMEOUT_REMOVE", "ACCEPT", "ASYNC_CANCEL", "LINK_TIMEOUT",
+                "CONNECT", "FALLOCATE", "OPENAT", "CLOSE",
+                "FILES_UPDATE", "STATX", "READ", "WRITE",
+                "FADVISE", "MADVISE", "SEND", "RECV",
+                "OPENAT2", "EPOLL_CTL", "SPLICE", "PROVIDE_BUFFERS",
+                "REMOVE_BUFFERS", "TEE", "SHUTDOWN", "RENAMEAT",
+                "UNLINKAT", "MKDIRAT", "SYMLINKAT", "LINKAT",
+                "MSG_RING", "FSETXATTR", "SETXATTR", "FGETXATTR",
+                "GETXATTR", "SOCKET", "URING_CMD", "SEND_ZC",
+                "SENDMSG_ZC", "READ_MULTISHOT", "WAITID", "FUTEX_WAIT",
+                "FUTEX_WAKE", "FUTEX_WAITV", "FIXED_FD_INSTALL", "FTRUNCATE",
+                "BIND", "LISTEN", "RECV_ZC", "EPOLL_WAIT",
+                "READV_FIXED", "WRITEV_FIXED", "PIPE", "NOP128",
+                "URING_CMD128",
+            ]
+            #expect((0..<65).map { Kernel.IO.Uring.Opcode(rawValue: $0).description } == names)
+        }
+
+        @Test
         func `nop has rawValue 0`() {
             #expect(Kernel.IO.Uring.Opcode.nop.rawValue == 0)
         }

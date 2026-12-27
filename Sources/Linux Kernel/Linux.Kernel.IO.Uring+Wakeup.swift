@@ -3,6 +3,8 @@
     @_spi(Syscall) import ISO_9945
     import Error
 
+    internal import ISO_9945_C_Library
+
     extension Linux.Kernel.IO.Uring {
 
         public func createWakeup() throws(Wakeup.Error) -> Wakeup.Result {
@@ -27,16 +29,10 @@
         }
 
         private static func createEventfd() throws(Wakeup.Error) -> Linux.Kernel.Event.Descriptor {
-            do throws(Linux.Kernel.Event.Descriptor.Error) {
-                return try Linux.Kernel.Event.Descriptor.create(flags: .cloexec)
-            } catch {
-                switch error {
-                case .create(let code): throw .eventfd(code)
-
-                case .read, .write, .wouldBlock:
-                    throw .eventfd(.EINVAL)
-                }
+            guard let descriptor = Linux.Kernel.Event.Descriptor(value: 0, flags: .cloexec) else {
+                throw .eventfd(.posix(errno))
             }
+            return descriptor
         }
     }
 

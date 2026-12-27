@@ -73,6 +73,22 @@
             #expect(throws: Poll.Error.ctl(.posix(ENOENT))) { try poll.remove(fd: counter.descriptor) }
         }
 
+        @Test func `a wait without room for events reports none`() throws {
+            let poll = try Poll()
+            var events: [Poll.Event] = []
+            #expect(try poll.poll(events: &events, timeout: nil) == .zero)
+        }
+
+        @Test func `the kernel's refusals name their operation`() throws {
+            #expect(throws: Poll.Error.create(.posix(EINVAL))) { _ = try Poll(flags: .init(rawValue: -1)) }
+
+            let poll = try Poll()
+            let null = ISO.`9945`.Kernel.Descriptor(_rawValue: unsafe open("/dev/null", O_RDONLY))
+            try #require(dup2(null._rawValue, poll.descriptor._rawValue) >= 0)
+            var events = [Poll.Event(events: .in)]
+            #expect(throws: Poll.Error.wait(.posix(EINVAL))) { try poll.poll(events: &events, timeout: .zero) }
+        }
+
         @Test func `a wakeup makes the poll ready`() throws {
             let poll = try Poll()
             let counter = try Linux.Kernel.Event.Descriptor.create()

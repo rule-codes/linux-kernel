@@ -166,7 +166,7 @@
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry {
 
         @usableFromInline
-        internal static let fsyncDatasync: Int32 = Int32(IORING_FSYNC_DATASYNC)
+        internal static let fsyncDatasync: Int32 = Int32(truncatingIfNeeded: IORING_FSYNC_DATASYNC)
 
         @usableFromInline
         internal mutating func setFd(_ newValue: Int32) {
@@ -175,7 +175,7 @@
 
         @usableFromInline
         internal mutating func setFileSlot(_ newValue: UInt32) {
-            cValue.file_index = newValue + 1
+            cValue.file_index = min(newValue, .max - 2) &+ 1
         }
 
         @usableFromInline
@@ -212,16 +212,14 @@
 
         @usableFromInline
         internal mutating func setAddr3(_ newValue: UInt64) {
-            withUnsafeMutablePointer(to: &cValue) { unsafe swift_io_uring_sqe_set_addr3($0, newValue) }
+            unsafe swift_io_uring_sqe_set_addr3(&cValue, newValue)
         }
 
         @usableFromInline
         internal var commandOpcode: UInt32 {
             get { withUnsafePointer(to: cValue) { unsafe swift_io_uring_sqe_get_cmd_op($0) } }
             set {
-                withUnsafeMutablePointer(to: &cValue) {
-                    unsafe swift_io_uring_sqe_set_cmd_op($0, newValue)
-                }
+                unsafe swift_io_uring_sqe_set_cmd_op(&cValue, newValue)
             }
         }
     }
@@ -340,8 +338,7 @@
 
         @usableFromInline @unsafe
         internal mutating func setAddr3(_ pointer: UnsafeRawPointer) {
-            let raw = UInt64(UInt(bitPattern: pointer))
-            withUnsafeMutablePointer(to: &cValue) { unsafe swift_io_uring_sqe_set_addr3($0, raw) }
+            setAddr3(UInt64(UInt(bitPattern: pointer)))
         }
 
         @usableFromInline

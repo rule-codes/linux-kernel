@@ -318,7 +318,175 @@
         }
     }
 
+    private func refusal(
+        of descriptor: consuming ISO.`9945`.Kernel.Descriptor,
+        params: Linux.Kernel.IO.Uring.Params
+    ) -> Linux.Kernel.IO.Uring.Error? {
+        do throws(Linux.Kernel.IO.Uring.Error) {
+            _ = try Uring(descriptor: descriptor, params: params)
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    private func withoutDescriptors(_ body: () -> Void) {
+        var limit = rlimit()
+        unsafe getrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit)
+        let before = limit
+        limit.rlim_cur = 0
+        unsafe setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit)
+        body()
+        limit = before
+        unsafe setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit)
+    }
+
+    extension Linux.Kernel.IO.Uring.`Ring Tests` {
+        @Test func `a ring is not made with the parameters of another ring`() throws {
+            var small = Uring.Params()
+            var large = Uring.Params()
+            let few = try Uring.setup(entries: 2, params: &small)
+            let many = try Uring.setup(entries: 8, params: &large)
+            let manyRefusal = refusal(of: many, params: small)
+            #expect(manyRefusal == .setup(.EINVAL))
+            let fewRefusal = refusal(of: few, params: large)
+            #expect(fewRefusal == .setup(.EINVAL))
+        }
+
+        @Test(arguments: [1 << 10, 1 << 11, 1 << 16] as [UInt32])
+        func `a ring whose entries lie otherwise in memory is refused`(layout: UInt32) throws {
+            var params = Uring.Params()
+            let descriptor = try Uring.setup(entries: 2, params: &params)
+            params.flags.insert(.init(rawValue: layout))
+            let descriptorRefusal = refusal(of: descriptor, params: params)
+            #expect(descriptorRefusal == .setup(.EINVAL))
+        }
+
+        @Test func `a ring whose queues are mapped apart gives its completions`() throws {
+            var raw = io_uring_params()
+            let descriptor = unsafe swift_io_uring_setup(2, &raw)
+            try #require(descriptor >= 0)
+            raw.features &= ~Uring.Params.Features.singleMmap.rawValue
+            var uring = try Uring(descriptor: .init(_rawValue: descriptor), params: .init(raw))
+            submitNops(&uring, [1, 2])
+            _ = try uring.enter(toSubmit: uring.flush(), minComplete: 2, flags: .getEvents)
+            #expect(taken(uring) == [1, 2])
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a count past 32 bits asks for all there is`() throws {
+            var params = Uring.Params()
+            #expect(throws: Uring.Error.setup(.EINVAL)) {
+                _ = try Uring.setup(entries: .init(_unchecked: Cardinal(UInt.max)), params: &params)
+            }
+            var uring = try ring()
+            submitNops(&uring, [1, 2])
+            _ = uring.flush()
+            #expect(try uring.enter(toSubmit: .init(_unchecked: Cardinal(UInt.max)), minComplete: 0, flags: []) == 2)
+            submitNops(&uring, [3])
+            _ = uring.flush()
+            #expect(
+                try uring.enter(
+                    toSubmit: .init(_unchecked: Cardinal(UInt.max)),
+                    minComplete: .init(_unchecked: Cardinal(UInt.max)),
+                    timeout: .milliseconds(1),
+                    flags: []
+                ) == 1
+            )
+            #expect(taken(uring) == [1, 2, 3])
+        }
+
+        @Test func `a table with more slots than the kernel allows is refused`() throws {
+            let uring = try ring()
+            #expect(throws: Uring.Error.register(.EMFILE)) {
+                try uring.register(emptyFiles: .init(_unchecked: Cardinal(UInt.max)))
+            }
+            var descriptor: Int32 = -1
+            withUnsafePointer(to: &descriptor) { pointer in
+                let files = unsafe Span(_unsafeStart: pointer, count: Int(UInt32.max) + 2)
+                #expect(throws: Uring.Error.register(.EMFILE)) { try uring.register(files: files) }
+            }
+            let segment = unsafe ISO.`9945`.Kernel.IO.Vector.Segment(base: nil, length: .zero)
+            withUnsafePointer(to: segment) { pointer in
+                let buffers = unsafe UnsafeBufferPointer(start: pointer, count: Int(UInt32.max) + 2)
+                #expect(throws: Uring.Error.register(.EINVAL)) { try unsafe uring.register(buffers: buffers) }
+            }
+        }
+
+        @Test(arguments: [2, .max - 2, .max - 1, .max] as [UInt32])
+        func `a file is not opened into a slot past the table`(slot: UInt32) throws {
+            var uring = try ring()
+            try uring.register(emptyFiles: 2)
+            try "/dev/null".withCString { path in
+                unsafe uring.next.entry.openat(target: .descriptor(AT_FDCWD), path: path, slot: slot, data: 1)
+                uring.advance()
+                _ = try uring.enter(toSubmit: uring.flush(), minComplete: 1, flags: .getEvents)
+            }
+            let taken = uring.take()
+            #expect(taken?.errorCode == .EINVAL)
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a descriptor that is no ring is refused by the kernel`() throws {
+            let uring = try ring()
+            let null = ISO.`9945`.Kernel.Descriptor(_rawValue: unsafe open("/dev/null", O_RDONLY))
+            try #require(dup2(null._rawValue, uring.ringDescriptor._rawValue) >= 0)
+            #expect(throws: Uring.Error.register(.posix(EOPNOTSUPP))) { try uring.supports(.nop) }
+            #expect(throws: Uring.Error.enter(.posix(EOPNOTSUPP))) {
+                try uring.enter(toSubmit: 0, minComplete: 0, flags: [])
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a signal interrupts a wait`() async {
+            await #expect(processExitsWith: .success) {
+                signal(SIGALRM) { _ in }
+                var alarm = sigset_t()
+                unsafe sigemptyset(&alarm)
+                unsafe sigaddset(&alarm, SIGALRM)
+                unsafe pthread_sigmask(SIG_UNBLOCK, &alarm, nil)
+                var sender = pthread_t()
+                unsafe pthread_create(
+                    &sender,
+                    nil,
+                    { waiter in
+                        while true {
+                            pthread_kill(pthread_t(UInt(bitPattern: waiter)), SIGALRM)
+                            usleep(1000)
+                        }
+                    },
+                    UnsafeMutableRawPointer(bitPattern: UInt(pthread_self()))
+                )
+                let uring = try ring()
+                #expect(throws: Linux.Kernel.IO.Uring.Error.interrupted) {
+                    try uring.enter(toSubmit: 0, minComplete: 1, flags: .getEvents)
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a process without room for descriptors has no ring and no wakeup`() async {
+            await #expect(processExitsWith: .success) {
+                let uring = try ring()
+                var supported = true
+                var refusal: Linux.Kernel.IO.Uring.Wakeup.Error?
+                withoutDescriptors {
+                    supported = Linux.Kernel.IO.Uring.isSupported(unless: "LINUX_KERNEL_TESTS_URING_DISABLED")
+                    do throws(Linux.Kernel.IO.Uring.Wakeup.Error) { _ = try uring.createWakeup() } catch { refusal = error }
+                }
+                #expect(!supported)
+                guard case .eventfd(let code) = refusal else {
+                    Issue.record("the event descriptor was made")
+                    return
+                }
+                #expect(code == .EMFILE)
+            }
+        }
+    }
+
     extension Linux.Kernel.IO.Uring.`Value Tests` {
+        @Test func `closing a descriptor that is not open leaves the ones that are`() throws {
+            let counter = try Linux.Kernel.Event.Descriptor.create()
+            Uring.close(.invalid)
+            #expect(fcntl(counter.descriptor._rawValue, F_GETFD) == FD_CLOEXEC)
+        }
+
         @Test(.timeLimit(.minutes(1))) func `closing a descriptor ends its pipe`() throws {
             let pipe = try Linux.Kernel.Pipe.pipe2(flags: .closeOnExec) as (read: Int32, write: Int32)
             let reader = ISO.`9945`.Kernel.Descriptor(_rawValue: pipe.read)

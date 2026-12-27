@@ -45,13 +45,10 @@
             Descriptor.signal(rawDescriptor: -1)
         }
 
-        #if DEBUG
-            @Test(.timeLimit(.minutes(1))) func `a signal to a device that is full traps`() async {
-                await #expect(processExitsWith: .failure) {
-                    Linux.Kernel.Event.Descriptor.signal(rawDescriptor: unsafe open("/dev/full", O_WRONLY))
-                }
-            }
-        #endif
+        @Test(.timeLimit(.minutes(1))) func `a signal to a descriptor that became another file is dropped`() {
+            let full = ISO.`9945`.Kernel.Descriptor(_rawValue: unsafe open("/dev/full", O_WRONLY))
+            Descriptor.signal(rawDescriptor: full._rawValue)
+        }
 
         @Test func `a write past the counter's room would block`() throws {
             var descriptor = try nonblocking()

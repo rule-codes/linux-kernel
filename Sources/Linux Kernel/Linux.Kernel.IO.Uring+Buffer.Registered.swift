@@ -11,7 +11,7 @@
             try unsafe self.register(
                 opcode: .buffers.register,
                 argument: UnsafeMutableRawPointer(mutating: buffers.baseAddress),
-                count: UInt32(buffers.count)
+                count: UInt32(clamping: buffers.count)
             )
         }
 
