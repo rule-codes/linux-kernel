@@ -42,8 +42,8 @@
             var number = Linux.Kernel.Sysfs.Number()
 
             func finish() {
-                if let upper = number.value, (lower ?? upper) <= upper {
-                    for value in (lower ?? upper)...upper { body(value) }
+                if let last = number.value, case let first = lower ?? last, first <= last {
+                    for value in first...last { body(value) }
                 }
                 lower = nil
                 number = Linux.Kernel.Sysfs.Number()

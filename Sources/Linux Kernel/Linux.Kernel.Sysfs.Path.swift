@@ -3,7 +3,7 @@
 
         internal struct Path {
             private(set) var bytes = InlineArray<256, CChar>(repeating: 0)
-            private var count = 0
+            private var count: UInt8 = 0
             private(set) var overflowed = false
 
             init(_ text: Swift::String) {
@@ -14,8 +14,6 @@
 
     extension Linux.Kernel.Sysfs.Path {
 
-        private static let limit = 255
-
         mutating func append(_ text: Swift::String) {
             for byte in text.utf8 { push(CChar(bitPattern: byte)) }
         }
@@ -25,11 +23,11 @@
         }
 
         private mutating func push(_ byte: CChar) {
-            guard count < Self.limit else {
+            guard count < .max else {
                 overflowed = true
                 return
             }
-            bytes[count] = byte
+            bytes[Int(count)] = byte
             count += 1
         }
     }
