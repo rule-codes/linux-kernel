@@ -27,9 +27,6 @@
                 case EBADF:
                     throw .handle(.invalid)
 
-                case EMFILE:
-                    throw .tooManyOpen
-
                 default:
                     throw .platform(Error::Error(code: .posix(e)))
                 }

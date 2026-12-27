@@ -16,19 +16,13 @@ extension Linux.Kernel {
         internal static func pipe2(
             flags: Options
         ) throws(ISO.`9945`.Kernel.Pipe.Error) -> (read: Int32, write: Int32) {
-            var fds: (Int32, Int32) = (0, 0)
-
-            let result = withUnsafeMutablePointer(to: &fds) { ptr in
-                unsafe ptr.withMemoryRebound(to: Int32.self, capacity: 2) { fdPtr in
-                    unsafe swift_pipe2(fdPtr, .init(flags))
-                }
-            }
-
-            guard result == 0 else {
+            var ends = InlineArray<2, Int32>(repeating: -1)
+            var span = ends.mutableSpan
+            guard span.withUnsafeMutableBufferPointer({ unsafe swift_pipe2($0.baseAddress, .init(flags)) }) == 0 else {
                 throw .platform(Error::Error(code: .posix(errno)))
             }
 
-            return (read: fds.0, write: fds.1)
+            return (read: ends[0], write: ends[1])
         }
 
         public static func pipe2(

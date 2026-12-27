@@ -50,10 +50,10 @@
             let isValid: UInt64 = 0x20
             let id = buffer.f_fsid.__val
             self.init(
-                options: ISO.`9945`.Kernel.File.System.Options(rawValue: UInt64(buffer.f_flags) & ~isValid),
+                options: ISO.`9945`.Kernel.File.System.Options(rawValue: UInt64(truncatingIfNeeded: buffer.f_flags) & ~isValid),
                 type: ISO.`9945`.Kernel.File.System.Kind(UInt64(UInt32(truncatingIfNeeded: buffer.f_type))),
                 blockSize: ISO.`9945`.Kernel.File.System.Block.Size(
-                    UInt64(buffer.f_frsize == 0 ? buffer.f_bsize : buffer.f_frsize)
+                    UInt64(truncatingIfNeeded: buffer.f_frsize)
                 ),
                 blocks: ISO.`9945`.Kernel.File.System.Block.Count(_unchecked: Cardinal(UInt(buffer.f_blocks))),
                 freeBlocks: ISO.`9945`.Kernel.File.System.Block.Count(_unchecked: Cardinal(UInt(buffer.f_bfree))),
@@ -63,7 +63,7 @@
                 fsid: ISO.`9945`.Kernel.File.System.ID(
                     _unchecked: UInt64(UInt32(bitPattern: id.0)) | UInt64(UInt32(bitPattern: id.1)) << 32
                 ),
-                nameMax: ISO.`9945`.Kernel.File.System.Name.Length(_unchecked: Cardinal(UInt(buffer.f_namelen)))
+                nameMax: ISO.`9945`.Kernel.File.System.Name.Length(_unchecked: Cardinal(UInt(bitPattern: buffer.f_namelen)))
             )
         }
     }

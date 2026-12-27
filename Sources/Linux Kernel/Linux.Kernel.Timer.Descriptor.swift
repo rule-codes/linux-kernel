@@ -33,7 +33,7 @@
             flags: Int32? = nil
         ) throws(Linux.Kernel.Timer.Descriptor.Error) -> Linux.Kernel.Timer.Descriptor {
 
-            let fd = timerfd_create(clock.id, flags ?? Int32(TFD_CLOEXEC))
+            let fd = timerfd_create(clock.id, flags ?? Int32(truncatingIfNeeded: TFD_CLOEXEC))
             guard fd >= 0 else {
                 throw .create(.posix(errno))
             }
@@ -46,7 +46,7 @@
     extension Linux.Kernel.Timer.Descriptor {
 
         public func arm(at deadline: Linux.Kernel.Time.Specification) throws(Linux.Kernel.Timer.Descriptor.Error) {
-            try set(deadline, flags: Int32(TFD_TIMER_ABSTIME))
+            try set(deadline, flags: Int32(truncatingIfNeeded: TFD_TIMER_ABSTIME))
         }
 
         public func disarm() throws(Linux.Kernel.Timer.Descriptor.Error) {

@@ -20,7 +20,7 @@
                 options: ISO.`9945`.Kernel.File.Open.Options = []
             ) {
                 self.cValue = open_how()
-                self.cValue.flags = UInt64(access.rawValue | options.rawValue)
+                self.cValue.flags = UInt64(UInt32(bitPattern: access.rawValue | options.rawValue))
                 self.cValue.mode = UInt64(mode.rawValue)
                 self.cValue.resolve = resolve.rawValue
             }
@@ -31,26 +31,26 @@
 
         public var access: ISO.`9945`.Kernel.File.Open.Access {
             get {
-                switch Int32(cValue.flags & 0x3) {
+                switch cValue.flags & 0x3 {
                 case 1: .writeOnly
                 case 2: .readWrite
                 default: .readOnly
                 }
             }
             set {
-                cValue.flags = (cValue.flags & ~0x3) | UInt64(Int32(newValue))
+                cValue.flags = (cValue.flags & ~0x3) | UInt64(UInt32(bitPattern: Int32(newValue)))
             }
         }
 
         public var options: ISO.`9945`.Kernel.File.Open.Options {
-            get { ISO.`9945`.Kernel.File.Open.Options(rawValue: Int32(cValue.flags & ~0x3)) }
+            get { ISO.`9945`.Kernel.File.Open.Options(rawValue: Int32(truncatingIfNeeded: cValue.flags & ~0x3)) }
             set {
-                cValue.flags = UInt64(Int32(newValue)) | (cValue.flags & 0x3)
+                cValue.flags = UInt64(UInt32(bitPattern: Int32(newValue))) | (cValue.flags & 0x3)
             }
         }
 
         public var mode: ISO.`9945`.Kernel.File.Permissions {
-            get { ISO.`9945`.Kernel.File.Permissions(rawValue: UInt16(cValue.mode)) }
+            get { ISO.`9945`.Kernel.File.Permissions(rawValue: UInt16(truncatingIfNeeded: cValue.mode)) }
             set { cValue.mode = UInt64(UInt16(newValue)) }
         }
 

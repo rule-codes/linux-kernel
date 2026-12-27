@@ -33,12 +33,34 @@
             #expect(try directory.text(of: "target") == "cdef")
         }
 
-        @Test func `a whole copy stops at the source's end`() throws {
+        @Test func `a range copy of a negative length is refused and moves nothing`() throws {
             let directory = try Directory()
             try directory.write("abcdefgh", to: "source")
             let source = try directory.open("source")
             let target = try directory.open("target")
-            try File.Clone.CopyRange.copy(source: source, destination: target, length: 100)
+            var sourceOffset = ISO.`9945`.Kernel.File.Offset(0)
+            var targetOffset = ISO.`9945`.Kernel.File.Offset(0)
+            #expect(throws: ISO.`9945`.Kernel.Copy.Error.platform(code: .posix(EINVAL))) {
+                try Copy.Range.copy(
+                    from: source,
+                    sourceOffset: &sourceOffset,
+                    to: target,
+                    destOffset: &targetOffset,
+                    length: ISO.`9945`.Kernel.File.Size(-1)
+                )
+            }
+            #expect(sourceOffset == 0)
+            #expect(targetOffset == 0)
+            #expect(try directory.text(of: "target").isEmpty)
+        }
+
+        @Test(arguments: [100, Int64.max])
+        func `a whole copy stops at the source's end`(length: Int64) throws {
+            let directory = try Directory()
+            try directory.write("abcdefgh", to: "source")
+            let source = try directory.open("source")
+            let target = try directory.open("target")
+            try File.Clone.CopyRange.copy(source: source, destination: target, length: ISO.`9945`.Kernel.File.Size(length))
             #expect(try directory.text(of: "target") == "abcdefgh")
         }
 
@@ -82,6 +104,12 @@
             let missing = try Path(validating: "\(directory.path)/missing")
             #expect(throws: File.Clone.Error.Syscall.self) { try File.Clone.Metadata.size(at: missing.view) }
             #expect(throws: File.Clone.Error.Syscall.self) { try File.Clone.Capability.probe(at: missing.view) }
+        }
+
+        @Test func `btrfs and xfs can share bytes between files, others cannot`() {
+            #expect(File.Clone.Capability(.btrfs) == .reflink)
+            #expect(File.Clone.Capability(.xfs) == .reflink)
+            #expect(File.Clone.Capability(.ext4) == .none)
         }
 
         @Test(arguments: ["/", "/proc"])
@@ -137,6 +165,37 @@
             #expect(try directory.text(of: "b") == "two")
             #expect(try directory.text(of: "c") == "one")
             #expect(unsafe access("\(directory.path)/a", F_OK) != 0)
+        }
+
+        @Test func `a rename that is refused says why`() throws {
+            let directory = try Directory()
+            try directory.write("one", to: "a")
+            let a = "\(directory.path)/a"
+            #expect(throws: ISO.`9945`.Kernel.File.Rename.Error.notSupported) {
+                try unsafe File.Rename.renameat2(
+                    oldDirFD: AT_FDCWD,
+                    oldPath: a,
+                    newDirFD: AT_FDCWD,
+                    newPath: "\(directory.path)/b",
+                    flags: [.noreplace, .exchange]
+                )
+            }
+            #expect(throws: ISO.`9945`.Kernel.File.Rename.Error.platform(.posix(ENOENT))) {
+                try unsafe File.Rename.exchange(a, "\(directory.path)/b")
+            }
+            let refused = #expect(throws: ISO.`9945`.Kernel.File.Rename.Error.self) {
+                try unsafe File.Rename.renameat2(
+                    oldDirFD: AT_FDCWD,
+                    oldPath: "/sys/kernel/uevent_seqnum",
+                    newDirFD: AT_FDCWD,
+                    newPath: "/sys/kernel/none",
+                    flags: []
+                )
+            }
+            guard case .permission = refused else {
+                Issue.record("the files of sysfs are nobody's to rename: \(String(describing: refused))")
+                return
+            }
         }
 
         @Test func `an exchange swaps two files`() throws {
@@ -205,6 +264,43 @@
             #expect(try Extended.get(name: "user.rule", file) == value)
         }
 
+        @Test func `a name without a namespace is refused at a descriptor`() throws {
+            let directory = try Directory()
+            let file = try directory.open("file")
+            let value: [UInt8] = [1]
+            let refused = value.withUnsafeBytes { bytes in
+                Self.code { try unsafe Extended.set(name: "rule", value: bytes, file) }
+            }
+            #expect(refused == .posix(EOPNOTSUPP))
+        }
+
+        @Test func `an attribute that grows or shrinks between its size and its read is read whole`() throws {
+            var values: [[UInt8]] = [[1], [1, 2, 3], [1, 2, 3], [4, 5]]
+            let value = try unsafe Extended.probed { (buffer: UnsafeMutablePointer<UInt8>?, size) in
+                let value = values.removeFirst()
+                if size == 0 { return value.count }
+                guard value.count <= size else {
+                    errno = ERANGE
+                    return -1
+                }
+                unsafe buffer?.initialize(from: value, count: value.count)
+                return value.count
+            }
+            #expect(value == [4, 5])
+            #expect(values.isEmpty)
+        }
+
+        @Test func `an attribute that is gone between its size and its read is not found`() {
+            let code = Self.code {
+                try unsafe Extended.probed { (_: UnsafeMutablePointer<UInt8>?, size) in
+                    if size == 0 { return 1 }
+                    errno = ENODATA
+                    return -1
+                }
+            }
+            #expect(code == .posix(ENODATA))
+        }
+
         @Test func `an empty value is read as no bytes`() throws {
             let directory = try Directory()
             let file = try directory.open("file")
@@ -235,6 +331,16 @@
             #expect(how.options == .init(rawValue: O_TRUNC))
             #expect(how.mode == .init(rawValue: 0o640))
             #expect(how.resolve == [.noSymlinks, .inRoot])
+        }
+
+        @Test func `an open request keeps every option bit, the highest included`() {
+            let options = ISO.`9945`.Kernel.File.Open.Options(rawValue: .min | O_CREAT)
+            var how = File.Open.How(access: .writeOnly, options: options)
+            #expect(how.access == .writeOnly)
+            #expect(how.options == options)
+            how.options = .init(rawValue: .min)
+            #expect(how.access == .writeOnly)
+            #expect(how.options == .init(rawValue: .min))
         }
     }
 #endif

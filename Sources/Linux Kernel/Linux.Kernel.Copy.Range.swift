@@ -21,6 +21,9 @@
             destOffset: inout ISO.`9945`.Kernel.File.Offset,
             length: ISO.`9945`.Kernel.File.Size
         ) throws(ISO.`9945`.Kernel.Copy.Error) -> ISO.`9945`.Kernel.File.Size {
+            guard length >= .zero else {
+                throw .platform(code: .posix(EINVAL))
+            }
             var srcOff = off_t(sourceOffset.underlying)
             var dstOff = off_t(destOffset.underlying)
 

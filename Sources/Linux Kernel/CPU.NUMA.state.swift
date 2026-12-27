@@ -15,7 +15,7 @@
 
             var readable = 0
             online.forEachListed { number in
-                if number >= 0, processors(ofNode: number, in: directory) != nil { readable += 1 }
+                if processors(ofNode: number, in: directory) != nil { readable &+= 1 }
             }
 
             switch readable {
@@ -29,23 +29,19 @@
                 var nodes: [Node] = []
                 nodes.reserveCapacity(readable)
                 online.forEachListed { number in
-                    guard let id = UInt(exactly: number), let processors = processors(ofNode: number, in: directory) else {
-                        return
-                    }
+                    guard let processors = processors(ofNode: number, in: directory) else { return }
                     var set = Set<CPU.Logical.ID>()
                     processors.forEachListed { processor in
-                        if let processor = UInt(exactly: processor) {
-                            set.insert(CPU.Logical.ID(_unchecked: Ordinal(processor)))
-                        }
+                        set.insert(CPU.Logical.ID(_unchecked: Ordinal(processor)))
                     }
-                    nodes.append(Node(id: Node.ID(_unchecked: Ordinal(id)), processors: set))
+                    nodes.append(Node(id: Node.ID(_unchecked: Ordinal(number)), processors: set))
                 }
                 return .nonUniform(nodes: nodes)
             }
         }
 
         private static func processors(
-            ofNode number: Int,
+            ofNode number: UInt,
             in directory: Linux.Kernel.Sysfs.Path
         ) -> Linux.Kernel.Sysfs.Line? {
             var path = directory

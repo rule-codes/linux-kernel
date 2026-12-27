@@ -34,7 +34,7 @@
             flags: Int32? = nil
         ) throws(Linux.Kernel.Signal.Descriptor.Error) -> Linux.Kernel.Signal.Descriptor {
 
-            let resolvedFlags = flags ?? Int32(SFD_CLOEXEC)
+            let resolvedFlags = flags ?? Int32(truncatingIfNeeded: SFD_CLOEXEC)
 
             let fd = unsafe mask.withUnsafeRawPointer { raw in
                 unsafe signalfd(-1, raw.assumingMemoryBound(to: sigset_t.self), resolvedFlags)

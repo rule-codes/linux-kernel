@@ -133,5 +133,33 @@
             #expect(try Kernel.Random.getrandom(&span) == 64)
             #expect(bytes.contains { $0 != 0 })
         }
+
+        @Test func `no bytes are filled in an empty buffer, and no address outside the process`() throws {
+            #expect(try unsafe Kernel.Random.getrandom(UnsafeMutableRawBufferPointer(start: nil, count: 0)) == 0)
+            #expect(throws: Kernel.Random.Error.systemError(EFAULT)) {
+                try unsafe Kernel.Random.getrandom(
+                    UnsafeMutableRawBufferPointer(start: UnsafeMutableRawPointer(bitPattern: 1), count: 16)
+                )
+            }
+        }
+
+        @Test func `an interruption and a pool that is not ready are named`() {
+            #expect(Kernel.Random.Error(EINTR) == .interrupted)
+            #expect(Kernel.Random.Error(EAGAIN) == .entropyNotReady)
+            #expect(Kernel.Random.Error(ENOSYS) == .systemError(ENOSYS))
+        }
+
+        @Test(arguments: [(Kernel.Timer.Clock.monotonic, "1"), (.boottime, "7"), (.realtime, "0")])
+        fileprivate func `a timer runs on the clock it was made for`(clock: Kernel.Timer.Clock, number: String) throws {
+            let timer = try Kernel.Timer.Descriptor.create(clock: clock)
+            let information = unsafe open("/proc/self/fdinfo/\(timer.descriptor._rawValue)", O_RDONLY | O_CLOEXEC)
+            try #require(information >= 0)
+            defer { close(information) }
+            var bytes = [UInt8](repeating: 0, count: 1024)
+            let count = unsafe read(information, &bytes, bytes.count)
+            try #require(count > 0)
+            let lines = String(decoding: bytes[..<count], as: UTF8.self).split(separator: "\n")
+            #expect(lines.contains { $0 == "clockid: \(number)" })
+        }
     }
 #endif

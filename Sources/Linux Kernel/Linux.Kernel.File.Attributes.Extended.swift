@@ -17,21 +17,6 @@
     extension Linux.Kernel.File.Attributes.Extended {
 
         @unsafe
-        private static func withCName<R, E: Swift::Error>(
-            _ name: Swift::String,
-            _ body: (UnsafePointer<CChar>) throws(E) -> R
-        ) throws(E) -> R {
-            let outcome: Result<R, E> = name.withCString { pointer in
-                do throws(E) {
-                    return .success(try unsafe body(pointer))
-                } catch {
-                    return .failure(error)
-                }
-            }
-            return try outcome.get()
-        }
-
-        @unsafe
         private static func withCPath<R, E: Swift::Error>(
             _ path: borrowing Path.Borrowed,
             _ body: (UnsafePointer<CChar>) throws(E) -> R
@@ -42,21 +27,21 @@
         }
 
         @unsafe
-        private static func probed<Element: BitwiseCopyable>(
+        internal static func probed<Element: BitwiseCopyable>(
             _ read: (UnsafeMutablePointer<Element>?, Int) -> Int
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) -> [Element] {
-            while true {
-                let size = read(nil, 0)
-                guard size >= 0 else { throw .current() }
-                if size == 0 { return [] }
+            let size = read(nil, 0)
+            guard size >= 0 else { throw .current() }
+            if size == 0 { return [] }
 
-                var buffer = unsafe [Element](unsafeUninitializedCapacity: size) { _, count in count = size }
-                let result = buffer.withUnsafeMutableBufferPointer { unsafe read($0.baseAddress, size) }
-                if result >= 0 {
-                    return Array(buffer.prefix(result))
-                }
-                guard errno == ERANGE else { throw .current() }
+            var result = 0
+            let buffer = unsafe [Element](unsafeUninitializedCapacity: size) { memory, count in
+                result = unsafe read(memory.baseAddress, size)
+                count = Swift::max(result, 0)
             }
+            if result >= 0 { return buffer }
+            guard errno == ERANGE else { throw .current() }
+            return try unsafe probed(read)
         }
 
         private static func names(_ buffer: [CChar]) -> [Swift::String] {
@@ -87,13 +72,11 @@
             path: borrowing Path.Borrowed,
             resolution: Resolution = .follow
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) -> [UInt8] {
-            try unsafe withCName(name) { cName throws(Linux.Kernel.File.Attributes.Extended.Error) in
-                try unsafe withCPath(path) { cPath throws(Linux.Kernel.File.Attributes.Extended.Error) in
-                    try unsafe probed { (buffer: UnsafeMutablePointer<UInt8>?, size) in
-                        resolution == .follow
-                            ? unsafe getxattr(cPath, cName, buffer, size)
-                            : unsafe lgetxattr(cPath, cName, buffer, size)
-                    }
+            try unsafe withCPath(path) { cPath throws(Linux.Kernel.File.Attributes.Extended.Error) in
+                try unsafe probed { (buffer: UnsafeMutablePointer<UInt8>?, size) in
+                    resolution == .follow
+                        ? unsafe getxattr(cPath, name, buffer, size)
+                        : unsafe lgetxattr(cPath, name, buffer, size)
                 }
             }
         }
@@ -105,14 +88,12 @@
             path: borrowing Path.Borrowed,
             resolution: Resolution = .follow
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) {
-            try unsafe withCName(name) { cName throws(Linux.Kernel.File.Attributes.Extended.Error) in
-                try unsafe withCPath(path) { cPath throws(Linux.Kernel.File.Attributes.Extended.Error) in
-                    let result =
-                        resolution == .follow
-                        ? unsafe setxattr(cPath, cName, value.baseAddress, value.count, 0)
-                        : unsafe lsetxattr(cPath, cName, value.baseAddress, value.count, 0)
-                    guard result == 0 else { throw .current() }
-                }
+            try unsafe withCPath(path) { cPath throws(Linux.Kernel.File.Attributes.Extended.Error) in
+                let result =
+                    resolution == .follow
+                    ? unsafe setxattr(cPath, name, value.baseAddress, value.count, 0)
+                    : unsafe lsetxattr(cPath, name, value.baseAddress, value.count, 0)
+                guard result == 0 else { throw .current() }
             }
         }
 
@@ -121,14 +102,12 @@
             path: borrowing Path.Borrowed,
             resolution: Resolution = .follow
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) {
-            try unsafe withCName(name) { cName throws(Linux.Kernel.File.Attributes.Extended.Error) in
-                try unsafe withCPath(path) { cPath throws(Linux.Kernel.File.Attributes.Extended.Error) in
-                    let result =
-                        resolution == .follow
-                        ? unsafe removexattr(cPath, cName)
-                        : unsafe lremovexattr(cPath, cName)
-                    guard result == 0 else { throw .current() }
-                }
+            try unsafe withCPath(path) { cPath throws(Linux.Kernel.File.Attributes.Extended.Error) in
+                let result =
+                    resolution == .follow
+                    ? unsafe removexattr(cPath, name)
+                    : unsafe lremovexattr(cPath, name)
+                guard result == 0 else { throw .current() }
             }
         }
     }
@@ -150,10 +129,8 @@
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) -> [UInt8] {
             let fd = descriptor._rawValue
-            return try unsafe withCName(name) { cName throws(Linux.Kernel.File.Attributes.Extended.Error) in
-                try unsafe probed { (buffer: UnsafeMutablePointer<UInt8>?, size) in
-                    unsafe fgetxattr(fd, cName, buffer, size)
-                }
+            return try unsafe probed { (buffer: UnsafeMutablePointer<UInt8>?, size) in
+                unsafe fgetxattr(fd, name, buffer, size)
             }
         }
 
@@ -164,10 +141,8 @@
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) {
             let fd = descriptor._rawValue
-            try unsafe withCName(name) { cName throws(Linux.Kernel.File.Attributes.Extended.Error) in
-                guard unsafe fsetxattr(fd, cName, value.baseAddress, value.count, 0) == 0 else {
-                    throw .current()
-                }
+            guard unsafe fsetxattr(fd, name, value.baseAddress, value.count, 0) == 0 else {
+                throw .current()
             }
         }
 
@@ -176,9 +151,7 @@
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
         ) throws(Linux.Kernel.File.Attributes.Extended.Error) {
             let fd = descriptor._rawValue
-            try unsafe withCName(name) { cName throws(Linux.Kernel.File.Attributes.Extended.Error) in
-                guard unsafe fremovexattr(fd, cName) == 0 else { throw .current() }
-            }
+            guard unsafe fremovexattr(fd, name) == 0 else { throw .current() }
         }
     }
 

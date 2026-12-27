@@ -1,14 +1,12 @@
 #if os(Linux)
-    internal import ISO_9945_C_Library
-
     extension Linux.Kernel.Sysfs {
 
         internal struct Path {
-            var bytes = InlineArray<256, CChar>(repeating: 0)
-            var count = 0
-            var overflowed = false
+            private(set) var bytes = InlineArray<256, CChar>(repeating: 0)
+            private var count = 0
+            private(set) var overflowed = false
 
-            init(_ text: StaticString) {
+            init(_ text: Swift::String) {
                 append(text)
             }
         }
@@ -16,30 +14,18 @@
 
     extension Linux.Kernel.Sysfs.Path {
 
-        mutating func append(_ text: StaticString) {
-            text.withUTF8Buffer { buffer in
-                for unsafe byte in unsafe buffer { push(CChar(bitPattern: byte)) }
-            }
+        private static let limit = 255
+
+        mutating func append(_ text: Swift::String) {
+            for byte in text.utf8 { push(CChar(bitPattern: byte)) }
         }
 
-        mutating func append(_ value: Int) {
-            if value < 0 { push(CChar(bitPattern: UInt8(ascii: "-"))) }
-            var digits = InlineArray<20, CChar>(repeating: 0)
-            var length = 0
-            var remaining = value.magnitude
-            repeat {
-                digits[length] = CChar(bitPattern: UInt8(ascii: "0") + UInt8(remaining % 10))
-                length += 1
-                remaining /= 10
-            } while remaining > 0
-            while length > 0 {
-                length -= 1
-                push(digits[length])
-            }
+        mutating func append(_ value: UInt) {
+            append(value.description)
         }
 
         private mutating func push(_ byte: CChar) {
-            guard count + 1 < bytes.count else {
+            guard count < Self.limit else {
                 overflowed = true
                 return
             }

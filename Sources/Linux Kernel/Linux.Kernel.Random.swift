@@ -23,14 +23,9 @@
 
         @unsafe
         public static func getrandom(_ buffer: UnsafeMutableRawBufferPointer) throws(Error) -> Cardinal {
-            guard let base = buffer.baseAddress, buffer.count > 0 else { return .zero }
-            let result = unsafe swift_getrandom(base, buffer.count, 0)
-            guard result == -1 else { return Cardinal(UInt(result)) }
-            switch errno {
-            case EINTR: throw .interrupted
-            case EAGAIN: throw .entropyNotReady
-            case let code: throw .systemError(code)
-            }
+            let result = unsafe swift_getrandom(buffer.baseAddress, buffer.count, 0)
+            guard result >= 0 else { throw Error(errno) }
+            return Cardinal(UInt(bitPattern: result))
         }
     }
 

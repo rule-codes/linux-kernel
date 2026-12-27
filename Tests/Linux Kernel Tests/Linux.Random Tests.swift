@@ -1,6 +1,7 @@
-import Linux_Kernel
 import Random
 import Testing
+
+@testable import Linux_Kernel
 
 enum `Random Tests` {}
 
@@ -113,6 +114,45 @@ extension `Random Tests`.Test.`Edge Case` {
             try Random.fill(&bytesRaw)
             let allZero = bytes.allSatisfy { $0 == 0 }
             #expect(!allZero)
+        }
+
+        static func filled(
+            _ count: Int,
+            from source: (UnsafeMutableRawBufferPointer) throws(Linux.Kernel.Random.Error) -> Int
+        ) throws -> [UInt8] {
+            let buffer = UnsafeMutableRawBufferPointer.allocate(byteCount: count, alignment: 1)
+            defer { unsafe buffer.deallocate() }
+            try unsafe Random.fill(buffer, from: source)
+            return unsafe Array(buffer)
+        }
+
+        @Test func `a fill goes on after a short read and an interruption`() throws {
+            var reads: [Int?] = [3, nil, 1, 4]
+            var asked: [Int] = []
+            let bytes = try unsafe Self.filled(8) { rest throws(Linux.Kernel.Random.Error) in
+                asked.append(rest.count)
+                guard let count = reads.removeFirst() else { throw .interrupted }
+                for index in 0..<count { unsafe rest[index] = UInt8(asked.count) }
+                return count
+            }
+            #expect(asked == [8, 5, 5, 4])
+            #expect(bytes == [1, 1, 1, 3, 4, 4, 4, 4])
+        }
+
+        @Test(arguments: [
+            (Linux.Kernel.Random.Error.entropyNotReady, Random.Error.entropyNotReady),
+            (.systemError(22), .systemError(22)),
+        ])
+        func `a fill hands on what stops it`(failure: Linux.Kernel.Random.Error, error: Random.Error) {
+            #expect(throws: error) {
+                try unsafe Self.filled(1) { _ throws(Linux.Kernel.Random.Error) in throw failure }
+            }
+        }
+
+        @Test func `a fill from a source that gives nothing ends`() {
+            #expect(throws: Random.Error.systemError(0)) {
+                try unsafe Self.filled(1) { _ throws(Linux.Kernel.Random.Error) in 0 }
+            }
         }
     }
 

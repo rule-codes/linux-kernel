@@ -22,15 +22,13 @@
         ) throws(Linux.Kernel.File.Clone.Error.Syscall) -> Bool {
             let result = ioctl(destinationFd, _FICLONE, sourceFd)
 
-            if result == 0 {
-                return true
+            if result != 0 {
+                switch errno {
+                case EOPNOTSUPP, EINVAL, EXDEV: break
+                case let code: throw .platform(code: .posix(code), operation: .ficlone)
+                }
             }
-
-            let err = errno
-            switch err {
-            case EOPNOTSUPP, EINVAL, EXDEV: return false
-            default: throw .platform(code: .posix(err), operation: .ficlone)
-            }
+            return result == 0
         }
     }
 

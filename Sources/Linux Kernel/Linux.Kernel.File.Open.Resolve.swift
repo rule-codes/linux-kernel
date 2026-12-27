@@ -19,17 +19,17 @@
 
     extension Linux.Kernel.File.Open.Resolve {
 
-        public static let beneath = Self(rawValue: UInt64(RESOLVE_BENEATH))
+        public static let beneath = Self(rawValue: UInt64(truncatingIfNeeded: RESOLVE_BENEATH))
 
-        public static let inRoot = Self(rawValue: UInt64(RESOLVE_IN_ROOT))
+        public static let inRoot = Self(rawValue: UInt64(truncatingIfNeeded: RESOLVE_IN_ROOT))
 
-        public static let noMagicLinks = Self(rawValue: UInt64(RESOLVE_NO_MAGICLINKS))
+        public static let noMagicLinks = Self(rawValue: UInt64(truncatingIfNeeded: RESOLVE_NO_MAGICLINKS))
 
-        public static let noSymlinks = Self(rawValue: UInt64(RESOLVE_NO_SYMLINKS))
+        public static let noSymlinks = Self(rawValue: UInt64(truncatingIfNeeded: RESOLVE_NO_SYMLINKS))
 
-        public static let noXdev = Self(rawValue: UInt64(RESOLVE_NO_XDEV))
+        public static let noXdev = Self(rawValue: UInt64(truncatingIfNeeded: RESOLVE_NO_XDEV))
 
-        public static let cached = Self(rawValue: UInt64(RESOLVE_CACHED))
+        public static let cached = Self(rawValue: UInt64(truncatingIfNeeded: RESOLVE_CACHED))
     }
 
 #endif

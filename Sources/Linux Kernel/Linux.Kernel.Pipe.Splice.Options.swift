@@ -18,11 +18,11 @@
 
     extension Linux.Kernel.Pipe.Splice.Options {
 
-        public static let move = Self(rawValue: UInt32(SPLICE_F_MOVE))
+        public static let move = Self(rawValue: UInt32(truncatingIfNeeded: SPLICE_F_MOVE))
 
-        public static let nonblock = Self(rawValue: UInt32(SPLICE_F_NONBLOCK))
+        public static let nonblock = Self(rawValue: UInt32(truncatingIfNeeded: SPLICE_F_NONBLOCK))
 
-        public static let more = Self(rawValue: UInt32(SPLICE_F_MORE))
+        public static let more = Self(rawValue: UInt32(truncatingIfNeeded: SPLICE_F_MORE))
     }
 
 #endif

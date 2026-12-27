@@ -23,7 +23,11 @@ extension Linux.Kernel.File {
             } catch {
                 throw .platform(code: error.code, operation: .statfs)
             }
-            return stats.type == .btrfs || stats.type == .xfs ? .reflink : .none
+            return Self(stats.type)
+        }
+
+        internal init(_ kind: ISO.`9945`.Kernel.File.System.Kind?) {
+            self = kind == .btrfs || kind == .xfs ? .reflink : .none
         }
     }
 

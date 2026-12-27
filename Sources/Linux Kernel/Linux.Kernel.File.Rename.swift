@@ -40,11 +40,7 @@
                 case EEXIST:
                     throw .exists
 
-                case ENOSYS, EINVAL:
-
-                    throw .notSupported
-
-                case EOPNOTSUPP, ENOTSUP:
+                case ENOSYS, EINVAL, EOPNOTSUPP:
                     throw .notSupported
 
                 case EPERM, EACCES:

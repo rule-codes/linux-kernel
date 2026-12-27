@@ -346,9 +346,9 @@ enum { swift_statx_mnt_id_offset = 0x90 };
 enum { swift_io_uring_buf_ring_tail_offset = 14 };
 
 
-static inline uint64_t swift_statx_get_mnt_id(const struct statx *stx) {
+static inline uint64_t swift_statx_get_mnt_id(struct statx stx) {
     uint64_t value;
-    __builtin_memcpy(&value, (const unsigned char *)stx + swift_statx_mnt_id_offset, sizeof(value));
+    __builtin_memcpy(&value, (const unsigned char *)&stx + swift_statx_mnt_id_offset, sizeof(value));
     return value;
 }
 

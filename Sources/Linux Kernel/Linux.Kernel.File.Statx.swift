@@ -59,7 +59,7 @@
         }
 
         public var size: ISO.`9945`.Kernel.File.Size {
-            ISO.`9945`.Kernel.File.Size(Int64(cValue.stx_size))
+            ISO.`9945`.Kernel.File.Size(Int64(bitPattern: cValue.stx_size))
         }
 
         public var blocks: UInt64 {
@@ -103,7 +103,7 @@
         }
 
         public var mountId: UInt64 {
-            withUnsafePointer(to: cValue) { unsafe swift_statx_get_mnt_id($0) }
+            swift_statx_get_mnt_id(cValue)
         }
     }
 
