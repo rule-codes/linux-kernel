@@ -52,6 +52,10 @@
                 return
             }
             try directory.write("0\n", to: "online")
+            guard case .unavailable = CPU.NUMA.state(in: directory.root) else {
+                Issue.record("a node that cannot be read is no node")
+                return
+            }
             try directory.makeDirectory("node0")
             try directory.write("0-3\n", to: "node0/cpulist")
             guard case .uniform = CPU.NUMA.state(in: directory.root) else {

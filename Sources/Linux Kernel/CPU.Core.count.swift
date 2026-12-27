@@ -27,7 +27,7 @@
                         unsafe !seen.prefix(stored).contains(where: { $0 == place })
                     else { return }
                     unsafe seen.initializeElement(at: stored, to: place)
-                    stored += 1
+                    stored &+= 1
                 }
                 return stored
             }

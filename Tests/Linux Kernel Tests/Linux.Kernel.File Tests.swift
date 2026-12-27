@@ -200,14 +200,14 @@
             let refused = #expect(throws: ISO.`9945`.Kernel.File.Rename.Error.self) {
                 try unsafe File.Rename.renameat2(
                     oldDirFD: AT_FDCWD,
-                    oldPath: "/sys/kernel/uevent_seqnum",
+                    oldPath: "/proc/version",
                     newDirFD: AT_FDCWD,
-                    newPath: "/sys/kernel/none",
+                    newPath: "/proc/uptime",
                     flags: []
                 )
             }
             guard case .permission = refused else {
-                Issue.record("the files of sysfs are nobody's to rename: \(String(describing: refused))")
+                Issue.record("the files of proc are nobody's to rename: \(String(describing: refused))")
                 return
             }
         }
