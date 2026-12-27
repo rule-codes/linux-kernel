@@ -383,5 +383,208 @@
     "claim": "safe",
     "reason": "clock_gettime(2) answers a clock it does not know with -1, and the time then stays the zero the function of Linux Kernel Shims starts with. The callers name only the clocks CLOCK_BOOTTIME and CLOCK_MONOTONIC, and the kernel keeps their time as one signed 64-bit count of nanoseconds, so the product and the sum fit.",
     "writer": 10161
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.Event.swift decode index",
+    "digest": "94df25ee859a0d2f-8f53a090f5332183",
+    "claim": "safe",
+    "reason": "It does not take a number below 0. The number is the literal 16, and a number past the count gives an empty span.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.Event.swift decode index",
+    "digest": "302642bdafd3d0ea-8f53a090f5332183",
+    "claim": "safe",
+    "reason": "It does not take a number below 0. length is made from a UInt32 by word(_:at:), so it is 0 or more, and guard rest.count >= length above keeps it within the span.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift create unseen",
+    "digest": "2d91b4308fd2c776-0089b9a13504fea0",
+    "claim": "safe",
+    "reason": "inotify_init1(2) takes every flag set, handed over as a number; what it refuses it answers with -1, and guard fd >= 0 on the next line throws.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift add unseen",
+    "digest": "62eea12b883c35cf-a343973ca6b40e3b",
+    "claim": "safe",
+    "reason": "inotify_add_watch(2) takes every descriptor number, path and mask and answers what it refuses with -1, on which guard wd >= 0 throws. The path is borrowed for the whole call.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift remove unseen",
+    "digest": "e95de98eecb165e1-26bde617a543e9e8",
+    "claim": "safe",
+    "reason": "inotify_rm_watch(2) takes every descriptor number and every watch number and answers a wrong one with -1, on which the guard around the call throws.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift read unseen",
+    "digest": "b0df628b9a478766-3c163ed49c80a36f",
+    "claim": "safe",
+    "reason": "read(2) takes every descriptor number and answers a wrong one with -1, on which guard count >= 0 throws. It writes at most bytes.count bytes into the bytes of the local array.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift read index",
+    "digest": "c5a831da4e95ad89-3c163ed49c80a36f",
+    "claim": "safe",
+    "reason": "It does not take a number below 0. guard count >= 0 above throws for one, and a number past the count gives the whole span.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+append.swift append unseen",
+    "digest": "fbdf466205a18f45-444e7a2e87ee3e50",
+    "claim": "safe",
+    "reason": "It does not take a source longer than the destination. The destination is made on this line with the count of the source, and guard bytes.count <= Int(bitPattern: capacity) above keeps that within the slot.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+append.swift append unseen",
+    "digest": "19b36a170b1bc9ca-444e7a2e87ee3e50",
+    "claim": "safe",
+    "reason": "The function of Linux Kernel Shims writes one control message of 24 bytes into control, which is the 32 bytes that swift_datagram keeps for it, and takes every size. index is below slots by guard count < slots.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+append.swift append unseen",
+    "digest": "abe0b9e6c68f4011-3a3ba4d4da513ff7",
+    "claim": "safe",
+    "reason": "It does not take a byte count below 0. size is a UInt32, so Int(size) is 0 or more. name is the sockaddr_storage of this slot, and size is the size of that type.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+read.swift address unseen",
+    "digest": "11be17db267f6072-8867ecb30c4ca7d4",
+    "claim": "safe",
+    "reason": "It does not take a byte count below 0. The smaller of two UInt32 values is 0 or more, and it is at most size, the size of the destination.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+read.swift segment unseen",
+    "digest": "37834081e25849e8-8867ecb30c4ca7d4",
+    "claim": "safe",
+    "reason": "The function of Linux Kernel Shims only reads the header of a slot and the control bytes the header names. position(_:) throws for a slot past the last datagram, and reset(_:) gives every slot its header.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+transfer.swift send unseen",
+    "digest": "da79e0f69cde8b85-6d34f289d0be3a87",
+    "claim": "safe",
+    "reason": "sendmmsg(2) takes every descriptor number and flag set and answers what it refuses with -1, on which guard result >= 0 throws. guard sent < count above keeps the first header and the number of headers within the batch.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+transfer.swift receive unseen",
+    "digest": "69f019348c1a5312-e66f424debb8e3b9",
+    "claim": "safe",
+    "reason": "recvmmsg(2) takes every descriptor number and flag set and answers what it refuses with -1, on which guard result >= 0 throws. The number handed over is the count of headers itself, and the loop above gives each header its memory.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift init unseen",
+    "digest": "54da1100088e213e-59956d8b987d2465",
+    "claim": "safe",
+    "reason": "It does not take a count below 0. bytes is the product of number and size without overflow, and both come from Int(exactly:) of a Cardinal, which has no value below 0.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift init unseen",
+    "digest": "f702d8f052f882bc-59956d8b987d2465",
+    "claim": "safe",
+    "reason": "It needs a buffer of its own memory without elements. headers is allocated for number elements four lines above, and nothing was written into it.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift init unseen",
+    "digest": "5f02285423b42a79-59956d8b987d2465",
+    "claim": "safe",
+    "reason": "It needs a buffer of its own memory without elements. datagrams is allocated for number elements four lines above, and nothing was written into it.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift init unseen",
+    "digest": "5345728d7ab03cd9-59956d8b987d2465",
+    "claim": "safe",
+    "reason": "It needs memory aligned for its element. The element is UInt8, which every address fits, and storage is allocated three lines above.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift vector unseen",
+    "digest": "8a2710c817d11348-2c2edef833fb9043",
+    "claim": "safe",
+    "reason": "It needs a key path to a stored property of the pointee. vector is a stored field of the C struct swift_datagram in Linux Kernel Shims.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift address unseen",
+    "digest": "1d403bfc56595047-6bfd4598d415ad89",
+    "claim": "safe",
+    "reason": "It needs a key path to a stored property of the pointee. address is a stored field of the C struct swift_datagram in Linux Kernel Shims.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift control unseen",
+    "digest": "a3f54d1fe52baa6f-2c2edef833fb9043",
+    "claim": "safe",
+    "reason": "It needs a key path to a stored property of the pointee. control is a stored field of the C struct swift_datagram in Linux Kernel Shims.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Send+file.swift file unseen",
+    "digest": "ab28ec54323d31d5-9a4bd2e97c5e83ff",
+    "claim": "safe",
+    "reason": "sendfile(2) takes every descriptor number, offset and count and answers what it refuses, a count below 0 included, with -1, on which guard result >= 0 throws. position is a local var.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Virtual.Address.swift storage unseen",
+    "digest": "1ddf0e20a1e61a8f-d611fb995c4f117e",
+    "claim": "safe",
+    "reason": "It needs a trivial value. sockaddr_vm is a C struct of numbers of 16 bytes, and destination is the sockaddr_storage of the local var result, which has 128.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Virtual.Address.swift init unseen",
+    "digest": "422b98dc02da0454-f0df181fd7a56c7a",
+    "claim": "safe",
+    "reason": "It needs an address aligned for the type. source is the start of the sockaddr_storage in the parameter storage, which is aligned to 8 bytes; sockaddr_vm needs 4 and is 16 bytes long.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Thread.Affinity.swift setMask unseen",
+    "digest": "d9393cfcd12e28bd-df22c92af10658cf",
+    "claim": "safe",
+    "reason": "sched_setaffinity(2) takes every thread number and mask and answers what it refuses with -1, on which guard result == 0 throws. It reads bytes.count bytes from the bytes of the local mask.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Thread.Affinity.swift cores unseen",
+    "digest": "08fa9dbc225ee48f-df22c92af10658cf",
+    "claim": "safe",
+    "reason": "sched_getaffinity(2) takes every thread number and answers what it refuses with -1, on which guard written >= 0 throws. It writes at most bytes.count bytes into the bytes of the local mask.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Thread.ID.swift current unseen",
+    "digest": "a1bda9b8247bb080-25896fee698f723a",
+    "claim": "safe",
+    "reason": "gettid(2) takes nothing and always gives the number of the calling thread.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Thread.Name+prctl.swift current unseen",
+    "digest": "3b2eb421f3d8920b-b3c62265d64dfc3b",
+    "claim": "safe",
+    "reason": "prctl(2) with PR_GET_NAME writes at most 16 bytes, the length of the local InlineArray buffer that pointer covers, and answers what it refuses with -1, on which guard result == 0 throws.",
+    "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Thread.Name+prctl.swift set unseen",
+    "digest": "ca56ade7eab93051-d614b27447b935e6",
+    "claim": "safe",
+    "reason": "prctl(2) with PR_SET_NAME reads up to a zero byte and at most 16 bytes, the length of the local InlineArray buffer that span covers, and answers what it refuses with -1, on which guard result == 0 throws.",
+    "writer": 10160
   }
 ]
