@@ -18,6 +18,10 @@
             #expect(Address(address.storage) == address)
         }
 
+        @Test func `its size is that of the kernel's 16 byte address`() {
+            #expect(Address.size == .init(UInt(16)))
+        }
+
         @Test func `the storage of another family is no address`() {
             #expect(Address(ISO.`9945`.Kernel.Socket.Address.IPv4.loopback(port: 1).storage) == nil)
         }
