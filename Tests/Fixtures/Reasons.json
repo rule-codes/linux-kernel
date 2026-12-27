@@ -322,13 +322,6 @@
     "writer": 10161
   },
   {
-    "place": "Sources/Linux Kernel/Linux.Kernel.Random.swift getrandom unseen",
-    "digest": "e10ec1c82b3aa4e8-2a73522e75b373cd",
-    "claim": "safe",
-    "reason": "getrandom(2) takes every buffer, an empty one without an address included, and answers an address it cannot write with -1, on which guard result >= 0 throws. The address and the count are the two parts of the one buffer value.",
-    "writer": 10161
-  },
-  {
     "place": "Sources/Linux Kernel/Linux.Kernel.Signal.Descriptor.swift create unseen",
     "digest": "e2cadb47774e2b2f-4c00fcaa0804a24d",
     "claim": "safe",

@@ -1,6 +1,6 @@
 # linux-kernel
 
-Use this package when you need what only Linux offers beyond POSIX: eventfd, epoll, io_uring, signalfd, timerfd and pidfd, reflink clones and copy_file_range, renameat2, statx, openat2, extended attributes, getrandom, thread affinity, and reading CPU and memory topology from sysfs.
+Use this package when you need what only Linux offers beyond POSIX: eventfd, epoll, io_uring, signalfd, timerfd and pidfd, reflink clones and copy_file_range, renameat2, statx, openat2, extended attributes, thread affinity, and reading CPU and memory topology from sysfs.
 
 Class: standard.
 
@@ -243,8 +243,6 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Linux.Kernel.Process` (enum)
 - `Linux.Kernel.Process.Descriptor` (struct)
 - `Linux.Kernel.Process.Descriptor.Error` (enum)
-- `Linux.Kernel.Random` (enum)
-- `Linux.Kernel.Random.Error` (enum)
 - `Linux.Kernel.Signal` (enum)
 - `Linux.Kernel.Signal.Descriptor` (struct)
 - `Linux.Kernel.Signal.Descriptor.Error` (enum)

@@ -411,10 +411,6 @@ static inline int swift_io_uring_register(
     return (int)syscall(SYS_io_uring_register, fd, opcode, arg, nr_args);
 }
 
-static inline ssize_t swift_getrandom(void *buf, size_t buflen, unsigned int flags) {
-    return syscall(SYS_getrandom, buf, buflen, flags);
-}
-
 #include <sys/sendfile.h>
 #include <sys/socket.h>
 #include <linux/vm_sockets.h>

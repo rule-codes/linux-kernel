@@ -6,7 +6,6 @@
     import ISO_9945_Kernel_Signal
     @_spi(Syscall) @testable import Linux_Kernel
     import Pair
-    import Random
     import Testing
 
     @Suite struct `Linux.Kernel.Descriptor Tests` {}
@@ -125,28 +124,6 @@
         @Test func `equal names are one element of a set`() throws {
             let names = Set([try Kernel.Thread.Name("one"), try Kernel.Thread.Name("two"), try Kernel.Thread.Name("one")])
             #expect(names.count == 2)
-        }
-
-        @Test func `random bytes fill the whole span`() throws {
-            var bytes = [UInt8](repeating: 0, count: 64)
-            var span = bytes.mutableSpan
-            #expect(try Kernel.Random.getrandom(&span) == 64)
-            #expect(bytes.contains { $0 != 0 })
-        }
-
-        @Test func `no bytes are filled in an empty buffer, and no address outside the process`() throws {
-            #expect(try unsafe Kernel.Random.getrandom(UnsafeMutableRawBufferPointer(start: nil, count: 0)) == 0)
-            #expect(throws: Kernel.Random.Error.systemError(EFAULT)) {
-                try unsafe Kernel.Random.getrandom(
-                    UnsafeMutableRawBufferPointer(start: UnsafeMutableRawPointer(bitPattern: 1), count: 16)
-                )
-            }
-        }
-
-        @Test func `an interruption and a pool that is not ready are named`() {
-            #expect(Kernel.Random.Error(EINTR) == .interrupted)
-            #expect(Kernel.Random.Error(EAGAIN) == .entropyNotReady)
-            #expect(Kernel.Random.Error(ENOSYS) == .systemError(ENOSYS))
         }
 
         @Test(arguments: [(Kernel.Timer.Clock.monotonic, "1"), (.boottime, "7"), (.realtime, "0")])
