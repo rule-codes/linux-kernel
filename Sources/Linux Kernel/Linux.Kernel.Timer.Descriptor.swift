@@ -57,10 +57,7 @@
             _ value: Linux.Kernel.Time.Specification,
             flags: Int32
         ) throws(Linux.Kernel.Timer.Descriptor.Error) {
-            var specification = itimerspec()
-            specification.it_value.tv_sec = Int(value.seconds)
-            specification.it_value.tv_nsec = Int(value.nanoseconds)
-            let result = unsafe timerfd_settime(descriptor._rawValue, flags, &specification, nil)
+            let result = swift_timerfd_settime(descriptor._rawValue, flags, value.seconds, value.nanoseconds)
             guard result == 0 else {
                 throw .set(.posix(errno))
             }

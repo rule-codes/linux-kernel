@@ -524,6 +524,20 @@ static inline int swift_pidfd_send_signal(int pidfd, int sig, void *info, unsign
 #include <sys/timerfd.h>
 #include <sys/signalfd.h>
 
+/* The kernel keeps both parts as one signed 64-bit count of nanoseconds. */
+static inline int64_t swift_clock_nanoseconds(clockid_t clock) {
+    struct timespec time = {0};
+    clock_gettime(clock, &time);
+    return (int64_t)time.tv_sec * 1000000000 + time.tv_nsec;
+}
+
+static inline int swift_timerfd_settime(int fd, int flags, int64_t seconds, int64_t nanoseconds) {
+    struct itimerspec specification = {0};
+    specification.it_value.tv_sec = seconds;
+    specification.it_value.tv_nsec = nanoseconds;
+    return timerfd_settime(fd, flags, &specification, 0);
+}
+
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #define _CLINUX_SHIM_DEFINED_GNU_SOURCE
