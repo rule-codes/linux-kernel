@@ -36,9 +36,9 @@
                 guard rest.count >= length else { throw .truncated }
                 var name: [UInt8] = []
                 name.reserveCapacity(length)
-                for index in rest.indices.prefix(length) {
+                for index in rest.indices {
                     let byte = rest[index]
-                    if byte == 0 { break }
+                    guard index < length, byte != 0 else { break }
                     name.append(byte)
                 }
                 rest = rest.extracting(droppingFirst: length)

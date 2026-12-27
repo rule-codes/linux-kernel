@@ -26,7 +26,7 @@
 
         public static func set(_ name: Self) throws(Linux.Kernel.Thread.Name.Error) {
             var buffer = InlineArray<16, CChar>(repeating: 0)
-            for index in name.storage.indices {
+            for index in 0..<15 {
                 buffer[index] = CChar(bitPattern: name.storage[index])
             }
             let span = buffer.span

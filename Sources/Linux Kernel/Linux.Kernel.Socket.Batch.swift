@@ -22,7 +22,7 @@
 
             public init(slots: Cardinal, capacity: Cardinal) throws(Linux.Kernel.Socket.Batch.Error) {
                 guard
-                    let number = Int(exactly: slots), number <= Int(Int32.max),
+                    let number = Int(exactly: slots), number <= 1024,
                     let size = Int(exactly: capacity),
                     case (let bytes, false) = number.multipliedReportingOverflow(by: size)
                 else { throw .size }
@@ -63,7 +63,7 @@
             unsafe UnsafeMutableRawPointer(datagram(index).pointer(to: \.control).unsafelyUnwrapped)
         }
 
-        private func datagram(_ index: Int) -> UnsafeMutablePointer<swift_datagram> {
+        internal func datagram(_ index: Int) -> UnsafeMutablePointer<swift_datagram> {
             unsafe datagrams.baseAddress.unsafelyUnwrapped + index
         }
 

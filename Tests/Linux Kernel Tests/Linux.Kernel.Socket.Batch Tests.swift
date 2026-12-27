@@ -90,13 +90,13 @@
 
         @Test(
             arguments: [
-                (UInt(Int32.max) + 1, 0),
+                (1025, 0),
                 (.max, 1),
                 (1, .max),
                 (3, UInt(Int.max / 2)),
             ] as [(UInt, UInt)]
         )
-        func `a batch that memory cannot hold is refused`(slots: UInt, capacity: UInt) {
+        func `a batch past one call or past memory is refused`(slots: UInt, capacity: UInt) {
             #expect(throws: Batch.Error.size) { _ = try Batch(slots: Cardinal(slots), capacity: Cardinal(capacity)) }
         }
 
@@ -202,6 +202,22 @@
                 try batch.receive(on: link.sender, options: Socket.Message.Options(rawValue: 0x40))
             }
             #expect(batch.count == 0)
+        }
+
+        @Test func `a batch holds the 1024 datagrams that one call takes`() throws {
+            var batch = try Batch(slots: 1024, capacity: 1)
+            for _ in 0..<1024 { try batch.append(Self.bytes("a").span) }
+            #expect(batch.count == 1024)
+            #expect(throws: Batch.Error.full) { try batch.append(Self.bytes("a").span) }
+        }
+
+        @Test func `a batch with nothing left to send asks nothing of the kernel`() throws {
+            let directory = try Directory()
+            let file = try directory.open("file")
+            var batch = try Batch(slots: 1, capacity: 1)
+            try batch.append(Self.bytes("a").span)
+            #expect(throws: Socket.Error(code: .posix(ENOTSOCK))) { try batch.send(on: file) }
+            #expect(try batch.send(on: file, after: 1) == 0)
         }
     }
 

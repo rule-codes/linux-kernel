@@ -34,13 +34,17 @@ extension Linux.Kernel.Thread.Name {
     public static var capacity: Int { 15 }
 
     public var bytes: [UInt8] {
-        storage.indices.prefix { storage[$0] != 0 }.map { storage[$0] }
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(count)
+        for index in storage.indices where storage[index] != 0 { bytes.append(storage[index]) }
+        return bytes
     }
 }
 
 extension Linux.Kernel.Thread.Name: Equatable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.storage.indices.allSatisfy { lhs.storage[$0] == rhs.storage[$0] }
+        for index in 0..<15 where lhs.storage[index] != rhs.storage[index] { return false }
+        return true
     }
 }
 

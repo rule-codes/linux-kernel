@@ -8,9 +8,17 @@
 
     extension Linux.Kernel.Socket.Batch {
 
+        @inlinable
         @_lifetime(borrow self)
         public func bytes(at index: Cardinal) throws(Linux.Kernel.Socket.Batch.Error) -> Swift::Span<Byte> {
-            let vector = unsafe vector(try position(index)).pointee
+            guard index < count else { throw .index }
+            return span(Int(bitPattern: index))
+        }
+
+        @usableFromInline
+        @_lifetime(borrow self)
+        internal func span(_ index: Int) -> Swift::Span<Byte> {
+            let vector = unsafe datagram(index).pointee.vector
             let start = unsafe vector.iov_base.unsafelyUnwrapped.assumingMemoryBound(to: Byte.self)
             let span = unsafe Swift::Span(_unsafeStart: start, count: max(0, vector.iov_len))
             return unsafe _overrideLifetime(span, borrowing: self)
