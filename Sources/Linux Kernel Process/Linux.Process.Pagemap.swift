@@ -21,51 +21,44 @@
             page: UInt,
             into runs: inout [Range<UInt>]
         ) throws(Linux.Process.Error) {
+            guard page >= 4096 else { return }
             let marked: UInt64 = 1 << 58
             var start: UInt? = nil
             var address = range.lowerBound
-            let capacity = 4096
-            let entries = UnsafeMutableRawBufferPointer.allocate(byteCount: capacity * 8, alignment: 8)
-            defer { unsafe entries.deallocate() }
+            var entries = [UInt64](repeating: 0, count: 4096)
 
-            reading: while address < range.upperBound {
-                let wanted = min(capacity, Int((range.upperBound - address) / page))
-                guard wanted > 0 else { break }
-                let offset = ISO.`9945`.Kernel.File.Offset(Int64(bitPattern: UInt64(address / page) * 8))
-                let count: Int
-                do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                    count = Int(
-                        clamping: try unsafe ISO.`9945`.Kernel.IO.Read.pread(
+            func close() {
+                guard let first = start else { return }
+                runs.append(first..<address)
+                start = nil
+            }
+
+            while address < range.upperBound {
+                let wanted = Int(clamping: min(4096, (range.upperBound &- address) / page))
+                let offset = ISO.`9945`.Kernel.File.Offset(Int64(bitPattern: UInt64(address / page) &* 8))
+                var span = entries.mutableSpan
+                let bytes = try span.withUnsafeMutableBytes { buffer throws(Linux.Process.Error) in
+                    try Linux.Process.mapped { () throws(ISO.`9945`.Kernel.IO.Read.Error) in
+                        try unsafe ISO.`9945`.Kernel.IO.Read.pread(
                             descriptor,
-                            into: UnsafeMutableRawBufferPointer(rebasing: entries[..<(wanted * 8)]),
+                            into: UnsafeMutableRawBufferPointer(rebasing: buffer.prefix(wanted &* 8)),
                             at: offset
                         )
-                    )
-                } catch  where error.code.isInterrupted {
-                    continue
-                } catch {
-                    switch error.code {
-                    case .EIO, .EFAULT, .EINVAL: break reading
-                    default: throw Linux.Process.Error(code: error.code)
                     }
                 }
-                let read = count / 8
+                let read = Int(clamping: bytes) / 8
                 guard read > 0 else { break }
 
-                for byteOffset in stride(from: 0, to: read * 8, by: 8) {
-                    let entry = unsafe entries.load(fromByteOffset: byteOffset, as: UInt64.self)
+                for entry in entries.prefix(read) {
                     if entry & marked != 0 {
                         if start == nil { start = address }
-                    } else if let first = start {
-                        runs.append(first..<address)
-                        start = nil
+                    } else {
+                        close()
                     }
-                    address += page
+                    address &+= page
                 }
             }
-            if let first = start {
-                runs.append(first..<address)
-            }
+            close()
         }
     }
 

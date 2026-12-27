@@ -20,21 +20,12 @@
             at address: UInt,
             into buffer: UnsafeMutableRawBufferPointer
         ) throws(Linux.Process.Error) -> Cardinal {
-            while true {
-                do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                    return try unsafe ISO.`9945`.Kernel.IO.Read.pread(
-                        descriptor,
-                        into: buffer,
-                        at: ISO.`9945`.Kernel.File.Offset(Int64(bitPattern: UInt64(address)))
-                    )
-                } catch  where error.code.isInterrupted {
-                    continue
-                } catch {
-                    switch error.code {
-                    case .EIO, .EFAULT: return 0
-                    default: throw Linux.Process.Error(code: error.code)
-                    }
-                }
+            try Linux.Process.mapped { () throws(ISO.`9945`.Kernel.IO.Read.Error) in
+                try unsafe ISO.`9945`.Kernel.IO.Read.pread(
+                    descriptor,
+                    into: buffer,
+                    at: ISO.`9945`.Kernel.File.Offset(Int64(bitPattern: UInt64(address)))
+                )
             }
         }
     }

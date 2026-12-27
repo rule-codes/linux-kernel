@@ -63,3 +63,10 @@ extension `Linux.Process.Status Tests`.Test {
         }
     }
 #endif
+
+extension `Linux.Process.Status Tests`.Test {
+    @Test(arguments: ["VmRSS:\t\n", "VmRSS:\tx kB\n", "VmRSS:\t1 kB 2\n", "VmRSS:\t18014398509481984 kB\n"])
+    func `a line without its number, or with a size past the largest, is malformed`(line: Swift.String) {
+        #expect(throws: Linux.Process.Error.malformed(line: 1)) { try Linux.Process.Status(parsing: line) }
+    }
+}

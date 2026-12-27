@@ -1,6 +1,8 @@
 import ISO_9945_Kernel_Process
-import Linux_Kernel_Control_Group
+import Path
 import Testing
+
+@testable import Linux_Kernel_Control_Group
 
 enum `Linux.Control.Group.CPU.Quota Tests` {}
 
@@ -68,6 +70,52 @@ extension `Linux.Control.Group.CPU.Quota Tests`.Test.`Edge Case` {
             #expect(throws: Linux.Process.Error.missing) {
                 try Quota(of: .init(rawValue: 0x7FFF_FFF0))
             }
+        }
+    }
+
+#endif
+
+#if os(Linux)
+
+    extension `Linux.Control.Group.CPU.Quota Tests`.Test.Unit {
+        @Test func `the smallest share of the groups above a process is its quota`() throws {
+            let inner = try Files(["cpu.max": "300000 100000\n"])
+            let middle = try Files(["cpu.max": "50000 100000\n"])
+            let outer = try Files(["cpu.max": "200000 100000\n"])
+            let root = try Files([:])
+            let quota = try Quota(in: .init(isUnified: true, directories: [inner.path, middle.path, outer.path, root.path]))
+            #expect(quota == Quota(runtime: .milliseconds(50), period: .milliseconds(100)))
+        }
+
+        @Test func `of two groups with one share the innermost gives the quota`() throws {
+            let inner = try Files(["cpu.max": "100000 100000\n"])
+            let outer = try Files(["cpu.max": "50000 50000\n"])
+            let quota = try Quota(in: .init(isUnified: true, directories: [inner.path, outer.path]))
+            #expect(quota?.period == .milliseconds(100))
+        }
+
+        @Test func `a cgroup v1 group gives its quota from two files`() throws {
+            let group = try Files(["cpu.cfs_quota_us": "50000\n", "cpu.cfs_period_us": "100000\n"])
+            let quota = try Quota(in: .init(isUnified: false, directories: [group.path]))
+            #expect(quota == Quota(runtime: .milliseconds(50), period: .milliseconds(100)))
+        }
+    }
+
+    extension `Linux.Control.Group.CPU.Quota Tests`.Test.`Edge Case` {
+        @Test func `a process in no group, or in groups without a limit, has no quota`() throws {
+            #expect(try Quota(in: nil) == nil)
+            let unlimited = try Files(["cpu.max": "max 100000\n"])
+            let half = try Files(["cpu.cfs_quota_us": "50000\n"])
+            #expect(try Quota(in: .init(isUnified: true, directories: [unlimited.path])) == nil)
+            #expect(try Quota(in: .init(isUnified: false, directories: [half.path])) == nil)
+        }
+
+        @Test func `a malformed file throws, and a name no file can have is no file`() throws {
+            let broken = try Files(["cpu.max": "fast\n"])
+            #expect(throws: Linux.Process.Error.malformed(line: 1)) {
+                try Quota(in: .init(isUnified: true, directories: [broken.path]))
+            }
+            #expect(try Linux.Control.Group.text(at: broken.path, suffix: "/cpu\0.max") == nil)
         }
     }
 

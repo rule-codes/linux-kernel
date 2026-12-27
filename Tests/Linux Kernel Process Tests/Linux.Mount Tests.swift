@@ -1,8 +1,9 @@
 import ISO_9945_Kernel_File
 import ISO_9945_Kernel_Process
-import Linux_Kernel_Process
 import Path
 import Testing
+
+@testable import Linux_Kernel_Process
 
 enum `Linux.Mount Tests` {}
 
@@ -137,3 +138,19 @@ extension `Linux.Mount Tests`.Test.`Edge Case` {
         }
     }
 #endif
+
+extension `Linux.Mount Tests`.Test.`Edge Case` {
+    @Test func `an empty line of a table is no mount, and counts as a line`() throws {
+        let line = "9 1 0:4 / / rw - ext4 /dev/sda rw"
+        #expect(try Mount.Table(parsing: "\n\(line)\n\n\(line)").mounts.count == 2)
+        #expect(throws: Linux.Process.Error.malformed(line: 3)) { try Mount.Table(parsing: "\n\(line)\nx\n") }
+    }
+
+    #if os(Linux)
+        @Test func `a file whose mount the kernel does not name has none`() throws {
+            let table = try Mount.Table(parsing: "0 1 0:4 / / rw - ext4 /dev/sda rw")
+            #expect(table.mounts.count == 1)
+            #expect(table[Linux.Kernel.File.Statx()] == nil)
+        }
+    #endif
+}

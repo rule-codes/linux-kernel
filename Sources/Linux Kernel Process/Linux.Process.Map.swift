@@ -91,7 +91,7 @@ extension Linux.Process.Map {
                 var bytes: [UInt8] = []
                 bytes.reserveCapacity(buffer.count * 4)
                 while count > 0 {
-                    unsafe bytes.append(contentsOf: buffer[..<count])
+                    unsafe bytes.append(contentsOf: buffer.prefix(count))
                     count = try unsafe fill(buffer, from: descriptor)
                 }
                 return try bytes.withUnsafeBufferPointer { all throws(Linux.Process.Error) in try unsafe body(all) }
@@ -107,20 +107,45 @@ extension Linux.Process.Map {
                 let count: Int
                 do throws(ISO.`9945`.Kernel.IO.Read.Error) {
                     count = Int(
-                        bitPattern: try unsafe ISO.`9945`.Kernel.IO.Read.read(
-                            descriptor,
-                            into: UnsafeMutableRawBufferPointer(UnsafeMutableBufferPointer(rebasing: buffer[filled...]))
-                        )
+                        bitPattern: try uninterrupted { () throws(ISO.`9945`.Kernel.IO.Read.Error) in
+                            try unsafe ISO.`9945`.Kernel.IO.Read.read(
+                                descriptor,
+                                into: UnsafeMutableRawBufferPointer(UnsafeMutableBufferPointer(rebasing: buffer[filled...]))
+                            )
+                        }
                     )
-                } catch  where error.code.isInterrupted {
-                    continue
                 } catch {
                     throw Linux.Process.Error(code: error.code)
                 }
                 if count == 0 { break }
-                filled += count
+                filled &+= count
             }
             return filled
+        }
+
+        internal static func uninterrupted(
+            _ read: () throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal
+        ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
+            while true {
+                do throws(ISO.`9945`.Kernel.IO.Read.Error) {
+                    return try read()
+                } catch  where error.code.isInterrupted {
+                    continue
+                }
+            }
+        }
+
+        internal static func mapped(
+            _ read: () throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal
+        ) throws(Linux.Process.Error) -> Cardinal {
+            do throws(ISO.`9945`.Kernel.IO.Read.Error) {
+                return try uninterrupted(read)
+            } catch {
+                switch error.code {
+                case .EIO, .EFAULT: return 0
+                default: throw Linux.Process.Error(code: error.code)
+                }
+            }
         }
 
         package static func open(
@@ -134,11 +159,7 @@ extension Linux.Process.Map {
                     options: [.execClose]
                 )
             } catch {
-                switch error {
-                case .path: throw .missing
-                case .handle(let handle): throw .platform(Error::Error(code: handle.code))
-                case .platform(let platform): throw Linux.Process.Error(code: platform.code)
-                }
+                throw Linux.Process.Error(error)
             }
         }
     }

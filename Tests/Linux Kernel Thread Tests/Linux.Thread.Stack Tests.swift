@@ -1,8 +1,9 @@
 import ISO_9945_C_Library
 import ISO_9945_Kernel_Process
-import Linux_Kernel_Thread
 import Path
 import Testing
+
+@testable import Linux_Kernel_Thread
 
 enum `Linux.Thread.Stack Tests` {}
 
@@ -328,6 +329,98 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
                 return
             }
             #expect(fixture.finish() == 0)
+        }
+    }
+
+#endif
+
+extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
+    @Test func `two guards side by side bound no stack between them`() {
+        let layout = Tests.layout(
+            [Tests.memory(at: 0x7000_0000, size: 0x80000)],
+            guards: [0x7000_0000..<0x7000_1000, 0x7000_1000..<0x7000_2000]
+        )
+        #expect(layout.mappings.map(\.range) == [0x7000_2000..<0x7008_0000])
+    }
+
+    @Test func `pages past a quarter of the address space bring every size near`() {
+        let mappings = Tests.stack(at: 0x7000_0000, size: 0x1000) + Tests.stack(at: 0x7100_0000, size: 0x80_0000)
+        let layout = Linux.Thread.Stack.Layout(Linux.Process.Map(mappings), page: Memory.Page.Size(Cardinal(UInt.max)))
+        #expect(layout.size == 0x80_0000)
+        #expect(layout.mappings.count == 2)
+    }
+}
+
+#if os(Linux)
+
+    extension `Linux.Thread.Stack Tests` {
+        static func used(_ size: UInt, at base: UInt = 0x7000_0000, set: [UInt], readable: UInt = 0) throws -> UInt {
+            var block = [UInt8](repeating: 0xFF, count: 8192)
+            var span = block.mutableSpan
+            return try span.withUnsafeMutableBytes { buffer in
+                try unsafe Linux.Thread.Stack.used(of: base..<(base + size), buffer: buffer) { address, part in
+                    let start = address - base
+                    guard start >= readable else { return 0 }
+                    for index in part.indices { unsafe part[index] = set.contains(start + UInt(index)) ? 1 : 0 }
+                    return Cardinal(UInt(part.count))
+                }
+            }
+        }
+    }
+
+    extension `Linux.Thread.Stack Tests`.Test.Unit {
+        @Test(arguments: [0, 7, 8, 4095, 4096, 8191, 8192, 12287, 16383] as [UInt])
+        func `a stack is used from its lowest byte that is not zero`(offset: UInt) throws {
+            #expect(try Tests.used(16384, set: [offset, 16383]) == 16384 - offset)
+        }
+
+        @Test func `a stack of zeros is not used`() throws {
+            #expect(try Tests.used(20480, set: []) == 0)
+        }
+    }
+
+    extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
+        @Test func `pages that cannot be read are passed over`() throws {
+            #expect(try Tests.used(16384, set: [100, 9000], readable: 8192) == 16384 - 9000)
+            #expect(try Tests.used(16384, set: [100], readable: 16384) == 0)
+        }
+
+        @Test func `a stack at the top of the address space that cannot be read is not used`() throws {
+            #expect(try Tests.used(4095, at: .max - 4095, set: [], readable: .max) == 0)
+        }
+
+        @Test(arguments: 0..<20) func `the first byte that is not zero is found at any place and any length`(index: Int) {
+            var bytes = [UInt8](repeating: 0, count: 20)
+            #expect(bytes.withUnsafeBytes { unsafe Linux.Thread.Stack.firstNonZero($0) } == nil)
+            bytes[index] = 1
+            bytes[19] = 1
+            #expect(bytes.withUnsafeBytes { unsafe Linux.Thread.Stack.firstNonZero($0) } == index)
+        }
+
+        @Test func `a range without a whole page, or past what a process has, holds no guards`() throws {
+            let pagemap = try Linux.Process.Pagemap(of: .current)
+            var guards: [Range<UInt>] = []
+            try pagemap.guards(in: 0x1000..<0x1fff, page: 4096, into: &guards)
+            try pagemap.guards(in: (1 << 62)..<(1 << 62 + 0x4000), page: 4096, into: &guards)
+            #expect(guards.isEmpty)
+        }
+
+        @Test func `guards at the end of a range are found, and pages smaller than any of Linux have none`() throws {
+            let page = UInt(sysconf(Int32(_SC_PAGESIZE)))
+            let base = unsafe try #require(mmap(nil, Int(4 * page), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0))
+            unsafe try #require(base != MAP_FAILED)
+            defer { unsafe munmap(base, Int(4 * page)) }
+            guard unsafe madvise(base + 2 * Int(page), 2 * Int(page), 102) == 0 else { return }
+
+            let start = UInt(bitPattern: base)
+            let range = start..<(start + 4 * page)
+            let pagemap = try Linux.Process.Pagemap(of: .current)
+            var guards: [Range<UInt>] = []
+            for size in [0, 4095] as [UInt] { try pagemap.guards(in: range, page: size, into: &guards) }
+            #expect(guards.isEmpty)
+            try pagemap.guards(in: range, page: page, into: &guards)
+            guard !guards.isEmpty else { return }
+            #expect(guards == [(range.lowerBound + 2 * page)..<range.upperBound])
         }
     }
 

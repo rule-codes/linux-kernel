@@ -23,10 +23,12 @@ extension Linux.Thread.Stack.Layout {
         page: Memory.Page.Size
     ) {
         let candidates = Self.candidates(map, guards: guards)
-        let slack = Self.tolerance * page.underlying.rawValue
+        let bytes = page.underlying.rawValue
+        let (product, overflowed) = bytes.multipliedReportingOverflow(by: Self.tolerance)
+        let slack = overflowed ? .max : product
 
         func length(_ mapping: Linux.Process.Mapping) -> UInt {
-            mapping.range.upperBound - mapping.range.lowerBound
+            mapping.range.upperBound &- mapping.range.lowerBound
         }
         func near(_ mapping: Linux.Process.Mapping, _ size: UInt) -> Bool {
             let other = length(mapping)
@@ -35,7 +37,7 @@ extension Linux.Thread.Stack.Layout {
 
         var exact: [UInt: Int] = [:]
         for candidate in candidates {
-            exact[length(candidate), default: 0] += 1
+            exact[length(candidate), default: 0] &+= 1
         }
 
         var best: (size: UInt, near: Int, exact: Int)? = nil

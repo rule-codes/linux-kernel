@@ -169,6 +169,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .product(name: "Path", package: "path"),
+                .product(name: "String", package: "string"),
                 .product(name: "TIS ELF", package: "tis-elf"),
                 .product(name: "DWARF", package: "dwarf"),
                 .product(name: "Product Macro", package: "product"),
@@ -185,6 +186,7 @@ let package = Package(
                 .target(name: "Linux Kernel"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
+                .product(name: "TIS ELF", package: "tis-elf"),
             ]
         ),
         .testTarget(
@@ -192,6 +194,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Linux Kernel Control Group"),
                 .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
+                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(
@@ -199,6 +202,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Linux Kernel"),
                 .target(name: "Linux Kernel Loader"),
+                .product(name: "Linux", package: "linux-publications", condition: .when(traits: ["Loader"])),
                 .product(name: "ISO 9945", package: "iso-9945", condition: .when(traits: ["Loader"])),
                 .product(name: "ISO 9945 Loader", package: "iso-9945", condition: .when(traits: ["Loader"])),
                 .product(name: "Loader", package: "loader", condition: .when(traits: ["Loader"])),

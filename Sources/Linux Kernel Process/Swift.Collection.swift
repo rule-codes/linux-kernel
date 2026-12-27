@@ -1,9 +1,8 @@
 extension Swift::Collection where Element == UInt8, SubSequence == Self {
 
     package mutating func part(before separator: UInt8) -> Self {
-        let end = firstIndex(of: separator) ?? endIndex
-        let part = self[..<end]
-        self = end == endIndex ? self[end...] : self[index(after: end)...]
+        let part = prefix { $0 != separator }
+        self = suffix(from: part.endIndex).dropFirst()
         return part
     }
 

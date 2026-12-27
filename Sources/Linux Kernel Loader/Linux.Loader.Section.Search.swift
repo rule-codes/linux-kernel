@@ -15,12 +15,12 @@
         extension Linux::Linux.Loader.Section.Search {
 
             mutating func collect(from sections: UnsafeRawPointer) {
-                let word = MemoryLayout<UInt>.stride
-                guard unsafe sections.load(as: UInt.self) >= slot.version else { return }
-                let base = unsafe sections.load(fromByteOffset: word, as: UnsafeRawPointer?.self)
-                let offset = (4 + 2 * slot.index) * word
-                let start = unsafe sections.load(fromByteOffset: offset, as: UnsafeRawPointer?.self)
-                let length = unsafe sections.load(fromByteOffset: offset + word, as: Int.self)
+                let words = unsafe sections.assumingMemoryBound(to: UInt.self)
+                guard unsafe words[0] >= slot.version else { return }
+                let base = unsafe UnsafeRawPointer(bitPattern: words[1])
+                let section = 4 &+ 2 &* slot.index
+                let start = unsafe UnsafeRawPointer(bitPattern: words[section])
+                let length = unsafe Int(bitPattern: words[section &+ 1])
                 guard let start = unsafe start, length > 0 else { return }
                 unsafe bounds.append(
                     Loader.Section.Bounds(imageAddress: base, buffer: UnsafeRawBufferPointer(start: start, count: length))

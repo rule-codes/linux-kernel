@@ -49,8 +49,12 @@ extension Linux.Pressure {
 
         public init?(of resource: Resource) throws(Linux.Process.Error) {
             let path = Linux.Process.path("/proc/pressure/", resource.rawValue)
+            try self.init(at: path.view)
+        }
+
+        internal init?(at path: borrowing Path.Borrowed) throws(Linux.Process.Error) {
             do throws(Linux.Process.Error) {
-                self = try unsafe Linux.Process.read(at: path.view) { bytes throws(Linux.Process.Error) in
+                self = try unsafe Linux.Process.read(at: path) { bytes throws(Linux.Process.Error) in
                     try unsafe Self(utf8: bytes)
                 }
             } catch {

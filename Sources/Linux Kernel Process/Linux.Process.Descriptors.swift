@@ -14,7 +14,10 @@
     extension Linux.Process.Descriptors {
 
         public init(of process: ISO.`9945`.Kernel.Process.ID) throws(Linux.Process.Error) {
-            let directory = try Self.directory(of: process)
+            try self.init(in: try Self.directory(of: process))
+        }
+
+        internal init(in directory: borrowing ISO.`9945`.Kernel.Descriptor) throws(Linux.Process.Error) {
             var storage = InlineArray<512, UInt64>(repeating: 0)
             var span = storage.mutableSpan
             var count: UInt = 0
@@ -24,11 +27,10 @@
                     unsafe Self.entries(of: directory, into: buffer)
                 }
                 guard let entries else { throw .missing }
-                count += entries
+                count &+= entries
                 isAtEnd = entries == 0
             }
-            count -= min(count, 2)
-            self.count = Cardinal(count)
+            self.count = Cardinal(count).subtract.saturating(2)
         }
 
         private static func directory(
@@ -51,8 +53,8 @@
             var entries: UInt = 0
             var offset = 0
             while offset < read {
-                offset += Int(unsafe buffer.loadUnaligned(fromByteOffset: offset + 16, as: UInt16.self))
-                entries += 1
+                offset &+= Int(unsafe buffer.loadUnaligned(fromByteOffset: offset &+ 16, as: UInt16.self))
+                entries &+= 1
             }
             return entries
         }

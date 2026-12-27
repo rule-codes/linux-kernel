@@ -31,13 +31,10 @@ extension Linux.Memory.Allocation.Trace {
             guard let trace = unsafe allocation_trace_start(Int(clamping: depth), Int(clamping: capacity))
             else { return nil }
             defer { unsafe allocation_trace_free(trace) }
-            do throws(Failure) {
+            do {
+                defer { unsafe allocation_trace_stop(trace) }
                 try body()
-            } catch {
-                unsafe allocation_trace_stop(trace)
-                throw error
             }
-            unsafe allocation_trace_stop(trace)
             return unrecorded { unsafe Self(reading: trace) }
         #else
             return nil
@@ -57,18 +54,18 @@ extension Linux.Memory.Allocation.Trace {
             var calls: [Call] = []
             let count = unsafe allocation_trace_count(trace)
             calls.reserveCapacity(count)
-            for index in 0..<count {
+            for index in stride(from: 0, to: count, by: 1) {
                 var length = 0
                 var size = 0
                 let frames = unsafe allocation_trace_call(trace, index, &length, &size)
                 calls.append(
                     Call(
                         addresses: unsafe Array(UnsafeBufferPointer(start: frames, count: length)),
-                        bytes: Cardinal(UInt(size))
+                        bytes: Cardinal(UInt(bitPattern: size))
                     )
                 )
             }
-            self.init(calls: calls, lost: Cardinal(UInt(unsafe allocation_trace_lost(trace))))
+            self.init(calls: calls, lost: Cardinal(UInt(bitPattern: unsafe allocation_trace_lost(trace))))
         }
     #endif
 }

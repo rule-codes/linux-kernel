@@ -1,3 +1,7 @@
+#if os(Linux)
+    internal import ISO_9945_Kernel_File
+#endif
+
 extension Linux.Process {
 
     @frozen public enum Error: Swift::Error, Hashable {
@@ -35,3 +39,18 @@ extension Linux.Process.Error {
             }
     }
 }
+
+#if os(Linux)
+
+    extension Linux.Process.Error {
+
+        internal init(_ error: ISO.`9945`.Kernel.File.Open.Error) {
+            switch error {
+            case .path: self = .missing
+            case .handle(let handle): self = .platform(Error::Error(code: handle.code))
+            case .platform(let platform): self.init(code: platform.code)
+            }
+        }
+    }
+
+#endif

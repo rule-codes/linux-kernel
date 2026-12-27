@@ -12,26 +12,12 @@
         extension Linux::Linux.Loader.Section {
 
             public static func all(_ name: Loader.Section.Name) -> [Loader.Section.Bounds] {
-                guard let sectionName = name.elf else {
-
-                    return []
-                }
-
-                return enumerateSections(named: sectionName)
-            }
-
-            private static func enumerateSections(named sectionName: StaticString) -> [Loader.Section.Bounds] {
-                guard let slot = Slot.all.first(where: { $0.is(sectionName) }) else {
-
-                    return []
-                }
+                guard let section = name.elf, let slot = Slot.all.first(where: { $0.is(section) }) else { return [] }
                 var search = Search(slot: slot, bounds: [])
                 withUnsafeMutablePointer(to: &search) { search in
                     unsafe swift_enumerateAllMetadataSections(
                         { sections, context in
-                            guard let context = unsafe context else { return false }
-                            let search = unsafe context.assumingMemoryBound(to: Search.self)
-                            unsafe search.pointee.collect(from: sections)
+                            unsafe context?.assumingMemoryBound(to: Search.self).pointee.collect(from: sections)
                             return true
                         },
                         search

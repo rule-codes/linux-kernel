@@ -60,7 +60,7 @@ extension Linux.Mount.Table {
             self[try Linux.Kernel.File.Statx.get(descriptor, mask: .mountId)]
         }
 
-        private subscript(file: Linux.Kernel.File.Statx) -> Linux.Mount? {
+        internal subscript(file: Linux.Kernel.File.Statx) -> Linux.Mount? {
             file.mask.contains(.mountId) ? self[id: file.mountId] : nil
         }
     }

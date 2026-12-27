@@ -52,9 +52,11 @@ extension Linux.Control.Group.CPU.Quota {
     extension Linux.Control.Group.CPU.Quota {
 
         public init?(of process: ISO.`9945`.Kernel.Process.ID) throws(Linux.Process.Error) {
-            guard let hierarchy = try Linux.Control.Group.Hierarchy(of: process, controller: "cpu") else {
-                return nil
-            }
+            try self.init(in: try Linux.Control.Group.Hierarchy(of: process, controller: "cpu"))
+        }
+
+        internal init?(in hierarchy: Linux.Control.Group.Hierarchy?) throws(Linux.Process.Error) {
+            guard let hierarchy else { return nil }
             var tightest: Self?
             for directory in hierarchy.directories {
                 guard let quota = try Self(in: directory, isUnified: hierarchy.isUnified) else { continue }

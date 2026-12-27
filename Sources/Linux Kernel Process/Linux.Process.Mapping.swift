@@ -22,7 +22,7 @@ extension Linux.Process {
 
 extension Linux.Process.Mapping {
 
-    public var size: Cardinal { Cardinal(range.upperBound - range.lowerBound) }
+    public var size: Cardinal { Cardinal(range.upperBound &- range.lowerBound) }
 
     public var isAnonymous: Bool {
         guard let backing else { return true }

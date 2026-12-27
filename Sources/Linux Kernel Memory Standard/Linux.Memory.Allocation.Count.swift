@@ -41,7 +41,7 @@ extension Linux.Memory.Allocation.Count {
 
     private static func thread() -> Self {
         #if os(Linux)
-            Self(unsafe tracking_thread_counters().pointee.called)
+            Self(unsafe Linux.Memory.Allocation.counters.pointee.called)
         #else
             Self()
         #endif

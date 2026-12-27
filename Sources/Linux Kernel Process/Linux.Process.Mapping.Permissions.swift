@@ -24,8 +24,8 @@ extension Linux.Process.Mapping.Permissions {
     }
 
     package init?(utf8 text: some Swift.Collection<UInt8>) {
-        func flag(_ byte: UInt8, _ set: Unicode.Scalar) -> Bool? {
-            if byte == UInt8(ascii: set) { return true }
+        func flag(_ byte: UInt8, _ set: UInt8) -> Bool? {
+            if byte == set { return true }
             if byte == UInt8(ascii: "-") { return false }
             return nil
         }
@@ -35,9 +35,9 @@ extension Linux.Process.Mapping.Permissions {
             let first = bytes.next(), let second = bytes.next(),
             let third = bytes.next(), let fourth = bytes.next(),
             bytes.next() == nil,
-            let read = flag(first, "r"),
-            let write = flag(second, "w"),
-            let execute = flag(third, "x")
+            let read = flag(first, UInt8(ascii: "r")),
+            let write = flag(second, UInt8(ascii: "w")),
+            let execute = flag(third, UInt8(ascii: "x"))
         else { return nil }
 
         let isShared: Bool

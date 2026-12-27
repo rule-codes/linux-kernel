@@ -20,9 +20,8 @@ extension Linux.Process.Mapping.Backing {
             self = .region(Region(utf8: text))
             return
         }
-        let suffix: StaticString = " (deleted)"
-        let isDeleted = text.suffix(suffix.utf8CodeUnitCount).isEqual(to: suffix)
-        let name = isDeleted ? text.dropLast(suffix.utf8CodeUnitCount) : text.dropFirst(0)
+        let isDeleted = text.suffix(10).isEqual(to: " (deleted)")
+        let name = isDeleted ? text.dropLast(10) : text.dropFirst(0)
         guard !name.isEmpty, !name.contains(where: { $0 < 0x20 || $0 == 0x7F }) else { return nil }
         let path = unsafe Path(count: Cardinal(UInt(name.count))) { base in
             for (offset, byte) in name.enumerated() { unsafe (base + offset).initialize(to: byte) }

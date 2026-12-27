@@ -37,12 +37,12 @@ internal import TIS_ELF
             var lines: [Self] = []
             for program in programs {
                 let paths = program.files.map { file -> Path? in
-                    let directory = Int(clamping: file.directory)
                     let name =
-                        if !file.name.hasPrefix("/"), program.directories.indices.contains(directory),
-                            !program.directories[directory].isEmpty
+                        if !file.name.hasPrefix("/"),
+                            let directory = program.directories.dropFirst(Int(clamping: file.directory)).first,
+                            !directory.isEmpty
                         {
-                            "\(program.directories[directory])/\(file.name)"
+                            "\(directory)/\(file.name)"
                         } else {
                             file.name
                         }
@@ -53,8 +53,8 @@ internal import TIS_ELF
                     }
                 }
                 for (row, next) in zip(program.rows, program.rows.dropFirst()) where !row.isSequenceEnd {
-                    let file = Int(clamping: row.file)
-                    guard next.address > row.address, paths.indices.contains(file), let path = paths[file] else { continue }
+                    guard next.address > row.address, let found = paths.dropFirst(Int(clamping: row.file)).first, let path = found
+                    else { continue }
                     lines.append(Self(start: row.address, end: next.address, file: path, number: UInt(row.line)))
                 }
             }

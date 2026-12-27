@@ -124,3 +124,32 @@ extension `Linux.Control.Group.Hierarchy Tests`.Test.`Edge Case` {
         }
     }
 }
+
+extension `Linux.Control.Group.Hierarchy Tests`.Test.`Edge Case` {
+    @Test func `groups mounted at the root of the file system end in the root`() throws {
+        let hierarchy = Group.Hierarchy(
+            controller: "cpu",
+            memberships: try Group.Membership.all(parsing: "0::/a/b\n"),
+            mounts: Group.Mount.all(parsing: "30 22 0:26 / / rw - cgroup2 cgroup2 rw\n")
+        )
+        #expect(hierarchy?.directories == ["/a/b", "/a", "/"])
+    }
+
+    @Test func `a mount point that is no path gives no directory`() throws {
+        let hierarchy = Group.Hierarchy(
+            controller: "cpu",
+            memberships: try Group.Membership.all(parsing: "0::/a\n"),
+            mounts: [Group.Mount(isUnified: true, controllers: [], root: "/", point: "/mnt\0")]
+        )
+        #expect(hierarchy?.directories == [])
+    }
+
+    @Test func `a membership whose path holds a zero byte is none`() {
+        #expect(Group.Membership("4:cpu:/a\0b") == nil)
+    }
+
+    @Test func `a line of no mount, and a mount of another kind, is no cgroup mount`() {
+        #expect(Group.Mount("30 22 0:26 /") == nil)
+        #expect(Group.Mount("22 28 0:21 / /sys rw - sysfs sysfs rw") == nil)
+    }
+}

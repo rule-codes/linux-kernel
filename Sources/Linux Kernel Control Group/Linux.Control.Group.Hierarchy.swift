@@ -49,9 +49,9 @@ extension Linux.Control.Group.Hierarchy {
         var directories: [Path] = []
         directories.reserveCapacity(names.count + 1)
         for depth in (0...names.count).reversed() {
-            let directory = point + names[..<depth].map { "/" + $0 }.joined()
+            let directory = point + names.prefix(depth).map { "/" + $0 }.joined()
             do throws(Path.Error) {
-                directories.append(try Path(validating: directory))
+                directories.append(try Path(validating: directory.isEmpty ? "/" : directory))
             } catch {
                 continue
             }

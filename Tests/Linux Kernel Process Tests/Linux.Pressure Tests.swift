@@ -1,5 +1,7 @@
-import Linux_Kernel_Process
+import Path
 import Testing
+
+@testable import Linux_Kernel_Process
 
 enum `Linux.Pressure Tests` {}
 
@@ -43,6 +45,31 @@ extension `Linux.Pressure Tests`.Test {
             let pressure = try Linux.Pressure(of: resource)
             #expect((pressure != nil) == isMeasured)
             if let pressure { #expect((0...100).contains(pressure.some)) }
+        }
+    }
+#endif
+
+extension `Linux.Pressure Tests`.Test {
+    @Test func `an empty line, a line of another kind and another field are passed over`() throws {
+        let pressure = try Linux.Pressure(parsing: "\nother avg10=9.00\nsome avg300=7.00 avg10=1.50 avg60=2.00\n")
+        #expect(pressure == Linux.Pressure(some: 1.5, full: nil))
+    }
+
+    @Test(arguments: ["some avg60=1.00\n", "some avg10=x avg10=1.00\n", "some\n"])
+    func `a line without a number for ten seconds is malformed`(line: Swift::String) {
+        #expect(throws: Linux.Process.Error.malformed(line: 2)) {
+            try Linux.Pressure(parsing: "full avg10=1.00\n" + line)
+        }
+    }
+}
+
+#if os(Linux)
+    extension `Linux.Pressure Tests`.Test {
+        @Test func `a file that is not there gives no pressure, and one that cannot be read throws`() throws {
+            let missing: Path = "/nowhere/pressure"
+            let directory: Path = "/"
+            #expect(try Linux.Pressure(at: missing.view) == nil)
+            #expect(throws: Linux.Process.Error.platform(Error::Error(code: .EISDIR))) { try Linux.Pressure(at: directory.view) }
         }
     }
 #endif

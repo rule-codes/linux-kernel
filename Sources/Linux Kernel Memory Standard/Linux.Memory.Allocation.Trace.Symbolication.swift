@@ -1,6 +1,7 @@
 internal import Cardinal
 public import Linux_Kernel
 internal import Path
+internal import String
 internal import TIS_ELF
 
 #if os(Linux)
@@ -26,25 +27,21 @@ extension Linux.Memory.Allocation.Trace {
                 var symbolAddress: UInt = 0
                 let found = unsafe allocation_trace_locate(address, &module, &file, &base, &symbol, &symbolAddress)
                 guard found != 0, let module = unsafe module, let file = unsafe file else { continue }
-                let table: Module?
-                do throws(Path.Error) {
-                    let path = try Path(validating: unsafe String(cString: file))
-                    table = modules[path] ?? Module(reading: path)
-                    modules[path] = table
-                } catch {
-                    table = nil
-                }
-                let line = table?.line(at: address - 1, loadedAt: base)
-                let function: (name: String, start: UInt)? =
+                let path = unsafe Path(copying: Path.Borrowed(UnsafeRawPointer(file).assumingMemoryBound(to: Path.Char.self)))
+                let table = modules[path] ?? Module(reading: path)
+                modules[path] = table
+                let call = address &- 1
+                let line = table.line(at: call, loadedAt: base)
+                let function: (name: Swift::String, start: UInt)? =
                     if let symbol = unsafe symbol {
-                        (unsafe String(cString: symbol), symbolAddress)
+                        (unsafe Swift::String(cString: symbol), symbolAddress)
                     } else {
-                        table?.function(at: address - 1, loadedAt: base)
+                        table.function(at: call, loadedAt: base)
                     }
                 frames[address] = Frame(
-                    module: unsafe String(cString: module),
+                    module: unsafe Swift::String(cString: module),
                     symbol: function?.name,
-                    offset: Cardinal(address - (function?.start ?? base)),
+                    offset: Cardinal(address &- (function?.start ?? base)),
                     file: line?.file,
                     line: line.map { Cardinal($0.number) }
                 )
@@ -86,42 +83,28 @@ extension Linux.Memory.Allocation.Trace {
 
     extension Linux.Memory.Allocation.Trace.Module {
 
-        func function(at address: UInt, loadedAt base: UInt) -> (name: String, start: UInt)? {
+        func function(at address: UInt, loadedAt base: UInt) -> (name: Swift::String, start: UInt)? {
             let bias = relative ? base : 0
-            let value = UInt64(address - bias)
-            var low = 0
-            var high = functions.count
-            while low < high {
-                let middle = low + (high - low) / 2
-                if functions[middle].value <= value { low = middle + 1 } else { high = middle }
-            }
-            guard low > 0 else { return nil }
-            let symbol = functions[low - 1]
-            guard value - symbol.value < symbol.size else { return nil }
-            return (symbol.name, UInt(symbol.value) + bias)
+            let value = UInt64(address &- bias)
+            guard let symbol = functions.last(startingBy: value, \.value), value &- symbol.value < symbol.size else { return nil }
+            return (symbol.name, UInt(symbol.value) &+ bias)
         }
 
         func line(at address: UInt, loadedAt base: UInt) -> (file: Path, number: UInt)? {
-            let value = UInt64(address - (relative ? base : 0))
-            var low = 0
-            var high = lines.count
-            while low < high {
-                let middle = low + (high - low) / 2
-                if lines[middle].start <= value { low = middle + 1 } else { high = middle }
-            }
-            guard low > 0, value < lines[low - 1].end, lines[low - 1].number > 0 else { return nil }
-            return (lines[low - 1].file, lines[low - 1].number)
+            let value = UInt64(address &- (relative ? base : 0))
+            guard let line = lines.last(startingBy: value, \.start), value < line.end, line.number > 0 else { return nil }
+            return (line.file, line.number)
         }
 
         private static func bytes(of path: Path) -> [UInt8] {
             guard let stream = unsafe fopen(path.string, "rb") else { return [] }
             defer { _ = unsafe fclose(stream) }
             var bytes: [UInt8] = []
-            var block = [UInt8](repeating: 0, count: 1 << 16)
+            var block = [UInt8](repeating: 0, count: 65_536)
             while true {
                 let read = block.withUnsafeMutableBytes { unsafe fread($0.baseAddress, 1, $0.count, stream) }
                 guard read > 0 else { return bytes }
-                bytes += block[..<read]
+                bytes += block.prefix(read)
             }
         }
     }

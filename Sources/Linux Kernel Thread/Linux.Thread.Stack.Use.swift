@@ -25,19 +25,18 @@ extension Linux.Thread.Stack {
         public init(of process: ISO.`9945`.Kernel.Process.ID) throws(Linux.Process.Error) {
             let layout = try Linux.Thread.Stack.Layout(of: process)
             let memory = try Linux.Process.Memory(of: process)
-            let page = Memory.Page.size.underlying.rawValue
-
-            let buffer = UnsafeMutableRawBufferPointer.allocate(byteCount: 1 << 18, alignment: 8)
-            defer { unsafe buffer.deallocate() }
+            var block = [UInt8](repeating: 0, count: 262_144)
 
             var peak: UInt = 0
             for mapping in layout.mappings {
-                let used = try unsafe Linux.Thread.Stack.used(
-                    of: mapping.range,
-                    through: memory,
-                    page: page,
-                    buffer: buffer
-                )
+                var span = block.mutableSpan
+                let used = try span.withUnsafeMutableBytes { buffer throws(Linux.Process.Error) in
+                    try unsafe Linux.Thread.Stack.used(of: mapping.range, buffer: buffer) {
+                        address,
+                        part throws(Linux.Process.Error) in
+                        try unsafe memory.read(at: address, into: part)
+                    }
+                }
                 peak = max(peak, used)
             }
             self.init(count: Cardinal(UInt(layout.mappings.count)), size: layout.size, peak: Cardinal(peak))
@@ -48,28 +47,24 @@ extension Linux.Thread.Stack {
 
         internal static func used(
             of range: Range<UInt>,
-            through memory: borrowing Linux.Process.Memory,
-            page: UInt,
-            buffer: UnsafeMutableRawBufferPointer
+            buffer: UnsafeMutableRawBufferPointer,
+            read: (UInt, UnsafeMutableRawBufferPointer) throws(Linux.Process.Error) -> Cardinal
         ) throws(Linux.Process.Error) -> UInt {
             var address = range.lowerBound
             let top = range.upperBound
             while address < top {
-                let wanted = Int(min(UInt(buffer.count), top - address))
-                let count = Int(
-                    clamping: try unsafe memory.read(
-                        at: address,
-                        into: UnsafeMutableRawBufferPointer(rebasing: buffer[..<wanted])
-                    )
-                )
-                guard count > 0 else {
-                    address = (address / page + 1) * page
-                    continue
+                let part = unsafe UnsafeMutableRawBufferPointer(rebasing: buffer.prefix(Int(clamping: top &- address)))
+                let count = Int(clamping: try unsafe read(address, part))
+                if let index = unsafe firstNonZero(UnsafeRawBufferPointer(rebasing: part.prefix(count))) {
+                    return top &- (address &+ UInt(index))
                 }
-                if let index = unsafe firstNonZero(UnsafeRawBufferPointer(rebasing: buffer[..<count])) {
-                    return top - (address + UInt(index))
+                if count > 0 {
+                    address &+= UInt(count)
+                } else {
+                    let last = address | 4095
+                    guard last < top else { break }
+                    address = last &+ 1
                 }
-                address += UInt(count)
             }
             return 0
         }

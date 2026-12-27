@@ -1,8 +1,10 @@
 import Error
+import ISO_9945_Kernel_File
 import ISO_9945_Kernel_Process
-import Linux_Kernel_Process
 import Path
 import Testing
+
+@testable import Linux_Kernel_Process
 
 #if os(Linux)
     import Glibc
@@ -244,6 +246,94 @@ extension `Linux.Process.Map Tests`.Test.`Edge Case` {
                 try unsafe reader.read(at: 8, into: target)
             }
             #expect(count == 0)
+        }
+    }
+
+#endif
+
+extension `Linux.Process.Map Tests`.Test.`Edge Case` {
+    @Test func `an empty line is no mapping, and counts as a line`() throws {
+        let line = "00400000-00452000 r-xp 00000000 08:02 1 /bin/true"
+        #expect(try Linux.Process.Map(parsing: "\n\(line)\n\n\(line)").mappings.count == 2)
+        #expect(throws: Linux.Process.Error.malformed(line: 3)) { try Linux.Process.Map(parsing: "\n\(line)\nx") }
+    }
+
+    @Test func `a line of blanks and a path with a control byte are no mapping`() {
+        #expect(Mapping("   ") == nil)
+        #expect(Mapping("00400000-00452000 r-xp 00000000 08:02 1 /bin/\u{7F}true") == nil)
+        #expect(Mapping("00400000-00452000 r-xq 00000000 08:02 1") == nil)
+    }
+
+    @Test func `a mapping of the whole address space has its size`() throws {
+        let mapping = try #require(Mapping("0-ffffffffffffffff --xs 00000000 08:02 1"))
+        #expect(mapping.size == .max)
+        #expect(mapping.permissions.description == "--xs")
+        #expect(try #require(Mapping("ffffffffffffffff-ffffffffffffffff --xs 00000000 08:02 1")).size == 0)
+    }
+
+    @Test(arguments: [("0", 0), ("9", 9), ("a", 10), ("z", 35), ("A", 10), ("Z", 35), ("zZ", 35 * 36 + 35)])
+    func `each digit up to the thirty-sixth has its value`(text: String, value: UInt64) {
+        #expect(UInt64(digits: text.utf8, radix: 36) == value)
+    }
+
+    @Test(arguments: ["", "/", ":", "@", "[", "`", "{", "g", "G"])
+    func `a byte that is no digit of the radix makes no number`(text: String) {
+        #expect(UInt64(digits: text.utf8, radix: 16) == nil)
+    }
+
+    @Test func `the largest number of a width is read, and the next is none`() {
+        #expect(UInt8(digits: "255".utf8) == 255)
+        #expect(UInt8(digits: "256".utf8) == nil)
+        #expect(UInt8(digits: "260".utf8) == nil)
+        #expect(UInt64(digits: "18446744073709551615".utf8) == .max)
+        #expect(UInt64(digits: "18446744073709551616".utf8) == nil)
+    }
+
+    @Test func `a part ends before its separator, and the rest starts after it`() {
+        var text = Array("a::b".utf8)[...]
+        #expect(text.part(before: UInt8(ascii: ":")).elementsEqual("a".utf8))
+        #expect(text.part(before: UInt8(ascii: ":")).isEmpty)
+        #expect(text.elementsEqual("b".utf8))
+        #expect(text.part(before: UInt8(ascii: ":")).elementsEqual("b".utf8))
+        #expect(text.isEmpty)
+        #expect(text.part(before: UInt8(ascii: ":")).isEmpty)
+    }
+}
+
+#if os(Linux)
+
+    extension `Linux.Process.Map Tests`.Test.Unit {
+        @Test func `a read that a signal ended is made again`() throws {
+            var codes: [Error::Error.Code] = [.EINTR, .EINTR]
+            var calls = 0
+            let count = try Linux.Process.mapped { () throws(ISO.`9945`.Kernel.IO.Read.Error) in
+                calls += 1
+                if let code = codes.popLast() { throw ISO.`9945`.Kernel.IO.Read.Error(code: code) }
+                return 7
+            }
+            #expect(count == 7)
+            #expect(calls == 3)
+        }
+
+        @Test func `memory that is not there reads as nothing, and another failure throws`() throws {
+            #expect(try Linux.Process.mapped { () throws(ISO.`9945`.Kernel.IO.Read.Error) in throw ISO.`9945`.Kernel.IO.Read.Error(code: .EIO) } == 0)
+            #expect(try Linux.Process.mapped { () throws(ISO.`9945`.Kernel.IO.Read.Error) in throw ISO.`9945`.Kernel.IO.Read.Error(code: .EFAULT) } == 0)
+            #expect(throws: Linux.Process.Error.platform(Error::Error(code: .EINVAL))) {
+                try Linux.Process.mapped { () throws(ISO.`9945`.Kernel.IO.Read.Error) in throw ISO.`9945`.Kernel.IO.Read.Error(code: .EINVAL) }
+            }
+        }
+
+        @Test func `a file that opens and cannot be read throws the kernel's code`() throws {
+            #expect(throws: Linux.Process.Error.platform(Error::Error(code: .EISDIR))) {
+                try Linux.Process.text(at: "/")
+            }
+        }
+
+        @Test func `a failure to open says what it was`() {
+            #expect(Linux.Process.Error(.path(.notFound)) == .missing)
+            #expect(Linux.Process.Error(.handle(.invalid)) == .platform(Error::Error(code: .EBADF)))
+            #expect(Linux.Process.Error(.platform(Error::Error(code: .EPERM))) == .forbidden)
+            #expect(Linux.Process.Error(.platform(Error::Error(code: .EIO))) == .platform(Error::Error(code: .EIO)))
         }
     }
 
