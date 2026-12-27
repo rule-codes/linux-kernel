@@ -16,6 +16,28 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Linux Kernel Process", package: "linux-kernel")`
 - `.product(name: "Linux Kernel Thread", package: "linux-kernel")`
 
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
+
+`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
+
+Module `Path` here has the same name as the one of mxcl/path.swift; to use both, write:
+
+`.product(name: "Path", package: "path.swift", moduleAliases: ["Path": "MXPath"])`
+
+Module `Path` here has the same name as the one of mxcl/swift-sh, and no alias is known to build both into one app.
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
+
 ## Products
 
 - `Linux Kernel` (library)
@@ -124,6 +146,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel.IO.Uring.Error` (enum)
 - `Linux.Kernel.IO.Uring.File` (struct)
 - `Linux.Kernel.IO.Uring.File.Allocate` (enum)
+- `Linux.Kernel.IO.Uring.File.Count` (typealias)
 - `Linux.Kernel.IO.Uring.File.Xattr` (enum)
 - `Linux.Kernel.IO.Uring.File.Xattr.Disposition` (enum)
 - `Linux.Kernel.IO.Uring.Fixed` (struct)
@@ -206,6 +229,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel.IO.Uring.Write` (struct)
 - `Linux.Kernel.IO.Uring.Write.Vectored` (struct)
 - `Linux.Kernel.IO.Uring.Xattr` (struct)
+- `Linux.Kernel.Inotify` (enum)
+- `Linux.Kernel.Inotify.Cookie` (struct)
+- `Linux.Kernel.Inotify.Error` (enum)
+- `Linux.Kernel.Inotify.Event` (struct)
+- `Linux.Kernel.Inotify.Mask` (struct)
+- `Linux.Kernel.Inotify.Options` (struct)
+- `Linux.Kernel.Inotify.Watch` (struct)
 - `Linux.Kernel.Pipe` (enum)
 - `Linux.Kernel.Pipe.Options` (struct)
 - `Linux.Kernel.Pipe.Splice` (struct)
@@ -219,9 +249,16 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Kernel.Signal.Descriptor` (struct)
 - `Linux.Kernel.Signal.Descriptor.Error` (enum)
 - `Linux.Kernel.Socket` (enum)
+- `Linux.Kernel.Socket.Batch` (struct)
+- `Linux.Kernel.Socket.Batch.Error` (enum)
 - `Linux.Kernel.Socket.Protocol` (struct)
+- `Linux.Kernel.Socket.Send` (enum)
 - `Linux.Kernel.Socket.Shutdown` (enum)
 - `Linux.Kernel.Socket.Shutdown.Mode` (struct)
+- `Linux.Kernel.Socket.Virtual` (enum)
+- `Linux.Kernel.Socket.Virtual.Address` (struct)
+- `Linux.Kernel.Socket.Virtual.Context` (struct)
+- `Linux.Kernel.Socket.Virtual.Port` (struct)
 - `Linux.Kernel.Thread` (enum)
 - `Linux.Kernel.Thread.Affinity` (enum)
 - `Linux.Kernel.Thread.Affinity.Error` (enum)
@@ -254,6 +291,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Linux.Memory.Allocation` (enum)
 - `Linux.Memory.Allocation.Count` (struct)
 - `Linux.Memory.Allocation.Statistics` (struct)
+- `Linux.Memory.Allocation.Trace` (struct)
+- `Linux.Memory.Allocation.Trace.Call` (struct)
+- `Linux.Memory.Allocation.Trace.Frame` (struct)
 
 ### Linux_Kernel_Process
 
