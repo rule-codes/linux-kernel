@@ -212,14 +212,14 @@
 
         @usableFromInline
         internal mutating func setAddr3(_ newValue: UInt64) {
-            unsafe swift_io_uring_sqe_set_addr3(&cValue, newValue)
+            cValue.addr3 = newValue
         }
 
         @usableFromInline
         internal var commandOpcode: UInt32 {
-            get { withUnsafePointer(to: cValue) { unsafe swift_io_uring_sqe_get_cmd_op($0) } }
+            get { cValue.cmd_op }
             set {
-                unsafe swift_io_uring_sqe_set_cmd_op(&cValue, newValue)
+                cValue.cmd_op = newValue
             }
         }
     }

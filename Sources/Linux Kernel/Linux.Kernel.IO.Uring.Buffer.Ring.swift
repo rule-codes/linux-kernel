@@ -28,7 +28,7 @@
 
         public init(entries: Count) throws(Linux.Kernel.IO.Uring.Error) {
             let mapping = try Linux.Kernel.IO.Uring.Mapping(
-                size: Int(entries.rawValue) * MemoryLayout<Entry>.stride,
+                size: Int(entries.rawValue) &* MemoryLayout<Entry>.stride,
                 flags: MAP_PRIVATE | MAP_ANONYMOUS,
                 descriptor: -1,
                 offset: 0

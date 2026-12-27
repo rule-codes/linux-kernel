@@ -12,7 +12,7 @@
             )
         }
 
-        private static var refusedFiles: UInt { (1 << 20) + 1 }
+        private static var refusedFiles: UInt { 1_048_577 }
 
         public func register(files: Span<Int32>) throws(Error) {
             try files.withUnsafeBufferPointer { pointer throws(Error) in
@@ -25,7 +25,7 @@
         }
 
         public func register(emptyFiles count: File.Count) throws(Error) {
-            let empty = [Int32](repeating: -1, count: Int(min(UInt(count), Self.refusedFiles)))
+            let empty = [Int32](repeating: -1, count: Int(clamping: min(UInt(count), Self.refusedFiles)))
             try self.register(files: empty.span)
         }
 

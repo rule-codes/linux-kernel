@@ -373,6 +373,49 @@
             #expect(taken(uring) == [1, 2])
         }
 
+        @Test(arguments: [false, true])
+        func `one mapping reaches as far as the farther queue, and two hold a queue each`(isShared: Bool) throws {
+            var raw = io_uring_params()
+            let descriptor = unsafe swift_io_uring_setup(2, &raw)
+            try #require(descriptor >= 0)
+            if !isShared { raw.features &= ~Uring.Params.Features.singleMmap.rawValue }
+            raw.cq_off.cqes = 1 << 20
+            let uring = try Uring(descriptor: .init(_rawValue: descriptor), params: .init(raw))
+
+            let submissions = Int(raw.sq_off.array) + 2 * 4
+            let completions = (1 << 20) + 4 * 16
+            #expect(uring.sqRing.size == (isShared ? completions : submissions))
+            let distance = unsafe uring.cqHead - uring.sqHead
+            #expect((distance == (Int(raw.cq_off.head) - Int(raw.sq_off.head)) / 4) == isShared)
+        }
+
+        @Test func `a ring of the largest numbers is refused`() throws {
+            var raw = io_uring_params()
+            let descriptor = unsafe swift_io_uring_setup(2, &raw)
+            try #require(descriptor >= 0)
+            raw.sq_entries = .max
+            raw.cq_entries = .max
+            raw.sq_off.array = .max
+            raw.cq_off.cqes = .max
+            let refused = refusal(of: .init(_rawValue: descriptor), params: .init(raw)) != nil
+            #expect(refused)
+        }
+
+        @Test func `the largest group of buffers can be made`() throws {
+            let buffers = try Uring.Buffer.Ring(entries: .maximum)
+            #expect(buffers.mapping.size == 32768 * 16)
+        }
+
+        @Test func `a group of buffers is registered once and unregistered once`() throws {
+            let uring = try ring()
+            let count = try #require(Uring.Buffer.Ring.Count(4))
+            let buffers = try Uring.Buffer.Ring(entries: count)
+            try uring.register(buffers, group: 3)
+            #expect(throws: Uring.Error.register(.posix(EEXIST))) { try uring.register(buffers, group: 3) }
+            try uring.unregister(group: 3)
+            #expect(throws: Uring.Error.self) { try uring.unregister(group: 3) }
+        }
+
         @Test(.timeLimit(.minutes(1))) func `a count past 32 bits asks for all there is`() throws {
             var params = Uring.Params()
             #expect(throws: Uring.Error.setup(.EINVAL)) {
@@ -481,6 +524,20 @@
     }
 
     extension Linux.Kernel.IO.Uring.`Value Tests` {
+        @Test func `rings are supported where the kernel makes one`() {
+            var raw = io_uring_params()
+            let descriptor = ISO.`9945`.Kernel.Descriptor(_rawValue: unsafe swift_io_uring_setup(1, &raw))
+            #expect(Uring.isSupported == (descriptor._rawValue >= 0))
+        }
+
+        @Test func `features contain what they were made of`() {
+            typealias Features = Linux.Kernel.IO.Uring.Params.Features
+            let features = Features(rawValue: Features.singleMmap.rawValue | 1 << 1)
+            #expect(features.contains(.singleMmap))
+            #expect(!features.contains(.init(rawValue: 1 << 2)))
+            #expect(!features.contains(.init(rawValue: 1 << 2 | 1 << 1)))
+        }
+
         @Test func `closing a descriptor that is not open leaves the ones that are`() throws {
             let counter = try Linux.Kernel.Event.Descriptor.create()
             Uring.close(.invalid)

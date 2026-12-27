@@ -345,18 +345,6 @@ enum { swift_statx_mnt_id_offset = 0x90 };
 /* The tail of a provided-buffer ring shares the first entry's `resv` field. */
 enum { swift_io_uring_buf_ring_tail_offset = 14 };
 
-static inline uint32_t swift_io_uring_sqe_get_cmd_op(const struct io_uring_sqe *sqe) {
-    return sqe->cmd_op;
-}
-static inline void swift_io_uring_sqe_set_cmd_op(struct io_uring_sqe *sqe, uint32_t value) {
-    sqe->cmd_op = value;
-}
-static inline uint64_t swift_io_uring_sqe_get_addr3(const struct io_uring_sqe *sqe) {
-    return sqe->addr3;
-}
-static inline void swift_io_uring_sqe_set_addr3(struct io_uring_sqe *sqe, uint64_t value) {
-    sqe->addr3 = value;
-}
 
 static inline uint64_t swift_statx_get_mnt_id(const struct statx *stx) {
     uint64_t value;

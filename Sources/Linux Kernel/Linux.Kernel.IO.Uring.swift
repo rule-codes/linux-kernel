@@ -167,11 +167,7 @@
         }
 
         public static func close(_ fd: consuming ISO.`9945`.Kernel.Descriptor) {
-            do throws(ISO.`9945`.Kernel.Close.Error) {
-                try ISO.`9945`.Kernel.Close.close(consume fd)
-            } catch {
-
-            }
+            _ = consume fd
         }
     }
 
@@ -243,8 +239,8 @@
             let fd = descriptor._rawValue
             let sqEntries = UInt32(truncatingIfNeeded: UInt(params.sqEntries))
             let cqEntries = UInt32(truncatingIfNeeded: UInt(params.cqEntries))
-            let sqSize = _ringByteOffset(params.sqOff.array) + Int(sqEntries) * MemoryLayout<UInt32>.size
-            let cqSize = _ringByteOffset(params.cqOff.cqes) + Int(cqEntries) * MemoryLayout<Completion.Queue.Entry>.size
+            let sqSize = _ringByteOffset(params.sqOff.array) &+ Int(sqEntries) &* MemoryLayout<UInt32>.size
+            let cqSize = _ringByteOffset(params.cqOff.cqes) &+ Int(cqEntries) &* MemoryLayout<Completion.Queue.Entry>.size
             let isShared = params.features.contains(.singleMmap)
 
             let sqRing = try Mapping(
@@ -270,7 +266,7 @@
                 cqRing = consume separate
             }
             let sqeArray = try Mapping(
-                size: Int(sqEntries) * MemoryLayout<Submission.Queue.Entry>.size,
+                size: Int(sqEntries) &* MemoryLayout<Submission.Queue.Entry>.size,
                 flags: MAP_SHARED | MAP_POPULATE,
                 descriptor: fd,
                 offset: Mmap.Offset.sqes

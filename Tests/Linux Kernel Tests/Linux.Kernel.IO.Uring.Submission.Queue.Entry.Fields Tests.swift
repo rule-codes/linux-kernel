@@ -101,6 +101,36 @@
             #expect(Fields(entry) == Fields(opcode: 56, fd: 4, off: 16, addr: 0x2000, data: 2))
         }
 
+        @Test func `a socket is made, listens, accepts and shuts down by its own fields`() {
+            var entry = Entry()
+            entry.socket(domain: .init(rawValue: 2), kind: .init(rawValue: 1), data: 1, flags: .init(rawValue: 0x800))
+            #expect(Fields(entry) == Fields(opcode: 45, fd: 2, off: 1, rw: 0x800, data: 1))
+
+            entry.listen(target: .descriptor(3), backlog: 128, data: 2)
+            #expect(Fields(entry) == Fields(opcode: 57, fd: 3, off: 128, data: 2))
+
+            unsafe entry.accept(
+                target: .descriptor(3),
+                addr: mutable(0x1000),
+                length: mutable(0x2000),
+                data: 3,
+                flags: .init(rawValue: 0x800)
+            )
+            #expect(Fields(entry) == Fields(opcode: 13, fd: 3, off: 0x2000, addr: 0x1000, rw: 0x800, data: 3))
+
+            entry.shutdown(target: .descriptor(4), how: .both, data: 4)
+            #expect(Fields(entry) == Fields(opcode: 34, fd: 4, len: 2, data: 4))
+        }
+
+        @Test func `a receive and a repeated read take their buffer from a group`() {
+            var entry = Entry()
+            entry.recv(target: .descriptor(3), length: 32, bufferGroup: 7, data: 1, flags: .init(rawValue: 0x40))
+            #expect(Fields(entry) == Fields(opcode: 27, flags: 32, fd: 3, len: 32, rw: 0x40, data: 1, buffer: 7))
+
+            entry.read(target: .descriptor(4), length: 16, offset: 8, bufferGroup: 9, data: 2)
+            #expect(Fields(entry) == Fields(opcode: 49, flags: 32, fd: 4, off: 8, len: 16, data: 2, buffer: 9))
+        }
+
         @Test func `send and receive carry the buffer, its length and the message flags`() {
             var entry = Entry()
             unsafe entry.send(target: .descriptor(3), buffer: raw(0x1000), length: 64, data: 1, flags: .init(rawValue: 0x40))
@@ -273,6 +303,21 @@
             #expect(Fields(entry) == Fields(opcode: 17, fd: 3, off: 4096, addr: 8192, len: bits, data: 1))
         }
 
+        @Test func `truncating, advising, unlinking and making a directory name their target`() {
+            var entry = Entry()
+            entry.ftruncate(target: .descriptor(3), length: 4096, data: 1)
+            #expect(Fields(entry) == Fields(opcode: 55, fd: 3, off: 4096, data: 1))
+
+            entry.fadvise(target: .descriptor(4), offset: 512, length: 1024, advice: .init(rawValue: 3), data: 2)
+            #expect(Fields(entry) == Fields(opcode: 24, fd: 4, off: 512, len: 1024, rw: 3, data: 2))
+
+            unsafe entry.unlinkat(target: .descriptor(5), path: pointer(0x1000), data: 3, flags: .init(rawValue: 0x200))
+            #expect(Fields(entry) == Fields(opcode: 36, fd: 5, addr: 0x1000, rw: 0x200, data: 3))
+
+            unsafe entry.mkdirat(target: .descriptor(6), path: pointer(0x2000), mode: 0o755, data: 4)
+            #expect(Fields(entry) == Fields(opcode: 37, fd: 6, addr: 0x2000, len: 0o755, data: 4))
+        }
+
         @Test func `a range sync carries the range and its flags`() {
             var entry = Entry()
             entry.sync(target: .descriptor(3), offset: 4096, length: 512, data: 1, flags: .init(rawValue: 2))
@@ -296,6 +341,43 @@
 
             unsafe entry.epoll(target: .descriptor(3), events: mutable(0x2000), maxEvents: 8, data: 2)
             #expect(Fields(entry) == Fields(opcode: 59, fd: 3, addr: 0x2000, len: 8, data: 2))
+        }
+
+        @Test func `a timeout names no descriptor`() {
+            var entry = Entry()
+            unsafe entry.timeout(after: pointer(0x1000), count: 3, data: 1)
+            #expect(Fields(entry) == Fields(opcode: 11, fd: -1, off: 3, addr: 0x1000, len: 1, data: 1))
+
+            unsafe entry.timeout(deadline: pointer(0x1000), count: 3, data: 2)
+            #expect(Fields(entry) == Fields(opcode: 11, fd: -1, off: 3, addr: 0x1000, len: 1, rw: 1, data: 2))
+
+            unsafe entry.timeout(update: 9, after: pointer(0x2000), data: 3)
+            #expect(Fields(entry) == Fields(opcode: 12, fd: -1, off: 0x2000, addr: 9, rw: 2, data: 3))
+        }
+
+        @Test func `a message and a command name the ring and the target they go to`() {
+            var entry = Entry()
+            entry.message(ring: 5, value: 42, targetData: 9, data: 1, flags: .init(rawValue: 1))
+            #expect(Fields(entry) == Fields(opcode: 40, fd: 5, off: 9, len: 42, rw: 1, data: 1))
+
+            entry.command(target: .descriptor(3), op: 7, data: 2)
+            #expect(Fields(entry) == Fields(opcode: 46, fd: 3, off: 7, data: 2))
+        }
+
+        @Test func `a wait for several futexes and a wait for a process carry their flags`() {
+            var entry = Entry()
+            unsafe entry.futex(wait: pointer(0x1000), count: 2, data: 1, flags: .init(rawValue: 4))
+            #expect(Fields(entry) == Fields(opcode: 53, addr: 0x1000, len: 2, rw: 4, data: 1))
+
+            unsafe entry.waitid(
+                options: .init(rawValue: 4),
+                kind: .init(rawValue: 1),
+                id: .init(77),
+                info: mutable(0x2000),
+                data: 2,
+                flags: .init(rawValue: 8)
+            )
+            #expect(Fields(entry) == Fields(opcode: 50, fd: 77, off: 0x2000, len: 1, rw: 8, data: 2, splice: 4))
         }
 
         @Test func `a linked timeout is absolute only for a deadline`() {
