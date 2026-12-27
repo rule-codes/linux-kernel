@@ -9,7 +9,7 @@
 
     extension Linux.Kernel.Event.Poll {
 
-        @frozen public struct Event: Hashable, Sendable {
+        @frozen public struct Event: Hashable {
 
             public var events: Events
 
