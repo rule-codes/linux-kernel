@@ -63,7 +63,7 @@
                 fsid: ISO.`9945`.Kernel.File.System.ID(
                     _unchecked: UInt64(UInt32(bitPattern: id.0)) | UInt64(UInt32(bitPattern: id.1)) << 32
                 ),
-                nameMax: ISO.`9945`.Kernel.File.System.Name.Length(_unchecked: Cardinal(UInt(bitPattern: buffer.f_namelen)))
+                nameMax: ISO.`9945`.Kernel.File.System.Name.Length(_unchecked: Cardinal(UInt(truncatingIfNeeded: buffer.f_namelen)))
             )
         }
     }
