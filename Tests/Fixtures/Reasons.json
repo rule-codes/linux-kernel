@@ -1,112 +1,112 @@
 [
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Event.Descriptor.swift init unseen",
-    "digest": "78c5d6f425047c7f-ae142c85e28c7c98",
+    "digest": "b45417ed96a72b7b-1b16b754ebbfe40e",
     "claim": "safe",
     "reason": "eventfd(2) takes every initial value and every flag set, handed over as two numbers; what it refuses it answers with -1, and guard fd >= 0 on the next line gives nil.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Event.Descriptor.swift read unseen",
-    "digest": "6187802a1f26cb71-22c6355ff23cadd2",
+    "digest": "e8e92106489f7420-22c6355ff23cadd2",
     "claim": "safe",
     "reason": "read(2) takes every descriptor number and answers a wrong one with -1. It writes at most the MemoryLayout<UInt64>.size bytes named in the call, into the local value of that type, and the guard after it throws for any other count.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Event.Descriptor.swift add unseen",
-    "digest": "b644a582239bc692-e64b93e63f134821",
+    "digest": "213470c081f55731-80e28425c63b17ff",
     "claim": "safe",
     "reason": "write(2) takes every descriptor number and answers a wrong one with -1. It reads the MemoryLayout<UInt64>.size bytes named in the call from the local var value of that type.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift create unseen",
-    "digest": "2b1208901fdee197-6325683f9a1c2995",
+    "digest": "b59d91f893ced99e-52aad99a0879ea87",
     "claim": "safe",
     "reason": "epoll_create1(2) takes every flag set, handed over as a number; what it refuses it answers with -1, and guard epfd >= 0 on the next line throws.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift ctl unseen",
-    "digest": "87a67b9aec32874b-d1d1bb0f66b7e4fd",
+    "digest": "328fc2ca96cc8d47-3cf7ba46beba237f",
     "claim": "safe",
     "reason": "epoll_ctl(2) takes every number for the descriptors and the operation and answers a wrong one with -1, on which the guard around the call throws. The event is the local var cEvent, which lives through the call.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift wait unseen",
-    "digest": "6b2599ce4644567d-98265c1085727420",
+    "digest": "39d6e7f8c0833127-fa540a99721a1666",
     "claim": "safe",
     "reason": "A capacity below 0 is what it does not take. count is the smaller of events.count, which guard !events.isEmpty makes at least 1, and 1024 / MemoryLayout<epoll_event>.stride, a positive constant.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift wait unseen",
-    "digest": "d17789013be26ed6-98265c1085727420",
+    "digest": "91dd4ff454ba6fed-fa540a99721a1666",
     "claim": "safe",
     "reason": "epoll_wait(2) takes every descriptor number and every timeout and answers a wrong one with -1, on which the guard around the call throws. It writes at most Int32(clamping: count) events, and the buffer is made with the capacity count.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift wait index",
-    "digest": "2fec7082a20c64d6-98265c1085727420",
+    "digest": "438b03b659dc8365-fa540a99721a1666",
     "claim": "safe",
     "reason": "index comes from events.indices in the head of the loop, and the loop only replaces elements, so events keeps its count.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring+Probe.swift supports unseen",
-    "digest": "6a0329418285c57f-2f032f157c599db7",
+    "digest": "6a0329418285c57f-324ed310f1b5b4bf",
     "claim": "safe",
     "reason": "The function of Linux Kernel Shims takes every descriptor number and all 256 values of the opcode: its table has room for 256 operations, and it gives -1 where the kernel refuses, on which guard result >= 0 leaves.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.Mapping.swift init unseen",
-    "digest": "4a14f86d4c52a4c5-4ad052e729e854fb",
+    "digest": "4a14f86d4c52a4c5-259141ff5a834217",
     "claim": "safe",
     "reason": "mmap(2) takes every size, flag set, descriptor number and offset and answers what it refuses with MAP_FAILED, on which the guard around the call throws. The address is nil, so no mapping is replaced.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.Mapping.swift deinit unseen",
-    "digest": "3fda7470f4f04a26-77e81dccf5071082",
+    "digest": "3fda7470f4f04a26-3fa793062f6a28c2",
     "claim": "safe",
     "reason": "munmap(2) answers a range it refuses with -1. base and size are written only in init, by the mmap that made this mapping, and the type is ~Copyable, so its deinit runs once.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.Submission.Queue.Entry.swift init unseen",
-    "digest": "67bd146fc8d2b8f9-e634ce262dc02c99",
+    "digest": "67bd146fc8d2b8f9-26a76c46532dc5e9",
     "claim": "safe",
     "reason": "It does not take a source longer than the destination. The source is the parameter bytes, an InlineArray of 64 UInt8, and the destination is cValue, an io_uring_sqe, which the kernel's interface and the struct in Linux Kernel Shims make 64 bytes.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.swift setup unseen",
-    "digest": "51bb0c40253141a3-6b4873df43544651",
+    "digest": "51bb0c40253141a3-f9c917f0d18381c1",
     "claim": "safe",
     "reason": "io_uring_setup(2) takes every number of entries and every parameter and answers what it refuses with -1, on which guard fd >= 0 throws. cParams is a local var of the kernel's struct.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.swift enter unseen",
-    "digest": "a987e69c764725c1-06c75241d93043e7",
+    "digest": "a987e69c764725c1-2c75f8de5d191987",
     "claim": "safe",
     "reason": "io_uring_enter(2) takes every descriptor number, count and flag set and answers what it refuses with -1, which submitted(_:) throws. The signal mask is nil with the size 0.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.swift enter unseen",
-    "digest": "25cf424351285d9d-880bbdfd4c44ddcc",
+    "digest": "25cf424351285d9d-fdab5139aba465c4",
     "claim": "safe",
     "reason": "io_uring_enter(2) takes every descriptor number, count, flag set and time and answers what it refuses with -1, which submitted(_:) throws. The function of Linux Kernel Shims keeps the time in a struct of its own.",
     "writer": 10156
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.swift register unseen",
-    "digest": "104952765a6f093c-469e8a007a078f4f",
+    "digest": "104952765a6f093c-e4e224a92af16d2b",
     "claim": "safe",
     "reason": "io_uring_register(2) takes every descriptor number, opcode, address and count and answers what it refuses, an address it cannot read included, with -1, on which guard result >= 0 throws.",
     "writer": 10156
@@ -134,203 +134,203 @@
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Copy.Clone.swift perform unseen",
-    "digest": "c00883692ab8cc53-07652fd4b0c6d81c",
+    "digest": "c00883692ab8cc53-873e6d50f249070a",
     "claim": "safe",
     "reason": "ioctl(2) with FICLONE takes every pair of descriptor numbers and answers what it refuses with -1, on which guard result == 0 throws.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Copy.Range.swift copy unseen",
-    "digest": "7c522b5862120f59-14d8d410c8041019",
+    "digest": "7c522b5862120f59-02725f61d94bfff3",
     "claim": "safe",
     "reason": "copy_file_range(2) takes every descriptor number and offset and answers what it refuses with -1, on which guard result >= 0 throws. The length is not negative by guard length >= .zero, and the offsets are the local vars srcOff and dstOff.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Descriptor.Duplicate.swift duplicate unseen",
-    "digest": "2410686d34ad641f-39bfde26e87d2191",
+    "digest": "2410686d34ad641f-43ab2c5a31118009",
     "claim": "safe",
     "reason": "dup3(2) takes every pair of descriptor numbers and every flag set and answers what it refuses with -1, on which guard result >= 0 throws.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift withCName unseen",
-    "digest": "c582cc3d7e1d5b6b-1c8429ab5a2105b7",
+    "digest": "c582cc3d7e1d5b6b-d47b305280956f45",
     "claim": "safe",
     "reason": "withCString takes every string. The closure hands the pointer to body only while the call lasts and catches what body throws, so nothing leaves it but the value of outcome.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift probed unseen",
-    "digest": "617d7eaa8fab6002-77b3f4374cf90922",
+    "digest": "617d7eaa8fab6002-e0cf54cfc4861a20",
     "claim": "safe",
     "reason": "It does not take a capacity below 0 or a count above the capacity. guard size >= 0 stands before it. count is Swift.max(result, 0), and result is what the kernel says it wrote, at most the size named in read(memory.baseAddress, size).",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift list unseen",
-    "digest": "0234cbbe434b5ea3-d3d2439d0e9c40d8",
+    "digest": "0234cbbe434b5ea3-de81f68fee1811be",
     "claim": "safe",
     "reason": "listxattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which probed(_:) throws. probed hands it no buffer with the size 0, or a buffer made with the capacity size, and it writes at most size bytes.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift list unseen",
-    "digest": "cf5bbf2dadec89db-d3d2439d0e9c40d8",
+    "digest": "cf5bbf2dadec89db-de81f68fee1811be",
     "claim": "safe",
     "reason": "llistxattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which probed(_:) throws. probed hands it no buffer with the size 0, or a buffer made with the capacity size, and it writes at most size bytes.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift get unseen",
-    "digest": "aef9362466c34e28-d3d2439d0e9c40d8",
+    "digest": "aef9362466c34e28-de81f68fee1811be",
     "claim": "safe",
     "reason": "getxattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which probed(_:) throws. probed hands it no buffer with the size 0, or a buffer made with the capacity size, and it writes at most size bytes.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift get unseen",
-    "digest": "fc45ebb3ffea63f7-d3d2439d0e9c40d8",
+    "digest": "fc45ebb3ffea63f7-de81f68fee1811be",
     "claim": "safe",
     "reason": "lgetxattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which probed(_:) throws. probed hands it no buffer with the size 0, or a buffer made with the capacity size, and it writes at most size bytes.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift set unseen",
-    "digest": "31217ed4a2a9283c-d3d2439d0e9c40d8",
+    "digest": "31217ed4a2a9283c-de81f68fee1811be",
     "claim": "safe",
     "reason": "setxattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which guard result == 0 throws. The address and the count are the two parts of the one buffer value; an address it cannot read it refuses too.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift set unseen",
-    "digest": "a25b8eef0fe081a8-d3d2439d0e9c40d8",
+    "digest": "a25b8eef0fe081a8-de81f68fee1811be",
     "claim": "safe",
     "reason": "lsetxattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which guard result == 0 throws. The address and the count are the two parts of the one buffer value; an address it cannot read it refuses too.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift remove unseen",
-    "digest": "cfab05cb33c8cbcf-d3d2439d0e9c40d8",
+    "digest": "cfab05cb33c8cbcf-de81f68fee1811be",
     "claim": "safe",
     "reason": "removexattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which guard result == 0 throws.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift remove unseen",
-    "digest": "4850eb00c70b3c6c-d3d2439d0e9c40d8",
+    "digest": "4850eb00c70b3c6c-de81f68fee1811be",
     "claim": "safe",
     "reason": "lremovexattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which guard result == 0 throws.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift list unseen",
-    "digest": "2644e0863dd3928b-844a64c96fbddbe8",
+    "digest": "2644e0863dd3928b-bea934904ba8303e",
     "claim": "safe",
     "reason": "flistxattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which probed(_:) throws. probed hands it no buffer with the size 0, or a buffer made with the capacity size, and it writes at most size bytes.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift get unseen",
-    "digest": "58d244b2defca927-844a64c96fbddbe8",
+    "digest": "58d244b2defca927-bea934904ba8303e",
     "claim": "safe",
     "reason": "fgetxattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which probed(_:) throws. probed hands it no buffer with the size 0, or a buffer made with the capacity size, and it writes at most size bytes.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift set unseen",
-    "digest": "0003ce50252bfb0c-844a64c96fbddbe8",
+    "digest": "0003ce50252bfb0c-bea934904ba8303e",
     "claim": "safe",
     "reason": "fsetxattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which the guard around the call throws. The address and the count are the two parts of the one buffer value; an address it cannot read it refuses too.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift remove unseen",
-    "digest": "f152290ef2b8f962-844a64c96fbddbe8",
+    "digest": "f152290ef2b8f962-bea934904ba8303e",
     "claim": "safe",
     "reason": "fremovexattr(2) takes every path, descriptor and name that ends in 0, and answers what it refuses with -1, on which the guard around the call throws.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Clone.Ficlone.swift attempt unseen",
-    "digest": "fdbe38761648a724-04cabeaf7f7713c0",
+    "digest": "fdbe38761648a724-a1d1d470eb48a52e",
     "claim": "safe",
     "reason": "ioctl(2) takes every pair of descriptor numbers and answers what it refuses with -1, which if result != 0 handles. The request is the constant _FICLONE, whose argument is a descriptor number and no address.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Clone.swift size unseen",
-    "digest": "3e5ce2a0582d94a9-ec30206a37a2658a",
+    "digest": "3e5ce2a0582d94a9-ce704f63fc712548",
     "claim": "safe",
     "reason": "stat(2) takes every path that ends in 0 and answers what it refuses with -1, on which guard result == 0 throws. It writes into statBuf, a local var of its own struct.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Rename.swift renameat2 unseen",
-    "digest": "f75adbf202b99814-b411dd6a8808454e",
+    "digest": "f75adbf202b99814-0c47046015741f36",
     "claim": "safe",
     "reason": "renameat2(2) takes every descriptor number, path and flag set, and answers what it refuses, an address it cannot read included, with -1, on which guard result == 0 throws.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Statx+get.swift get unseen",
-    "digest": "4440029bcf07936c-d6916dd72d2c54ca",
+    "digest": "4440029bcf07936c-415c00f96773fe54",
     "claim": "safe",
     "reason": "statx(2) takes every path that ends in 0, every flag set and every mask, and answers what it refuses with -1, on which guard status == 0 throws. It writes into result.cValue, a local var of the kernel's struct.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Statx+get.swift get unseen",
-    "digest": "c57a637a886afc4a-90999e7cad3a5a72",
+    "digest": "c57a637a886afc4a-e647529626bf3adc",
     "claim": "safe",
     "reason": "statx(2) takes every descriptor number and mask and answers what it refuses with -1, on which guard status == 0 throws. The path is the empty literal, and it writes into result.cValue, a local var of the kernel's struct.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.Statx.swift mountId unseen",
-    "digest": "bc1bcd06f147588c-77315c986a9d4054",
+    "digest": "bc1bcd06f147588c-4210c83d220e50c2",
     "claim": "safe",
     "reason": "The function of Linux Kernel Shims copies 8 bytes at the offset 0x90 out of the struct it is given by value. cValue is that struct, statx, which the kernel's interface makes 256 bytes.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.System.Stats.swift stats unseen",
-    "digest": "b93f1eca33dd24b0-c2c3671220500801",
+    "digest": "71a626c913d852a8-2edf9d1d7f00c36f",
     "claim": "safe",
     "reason": "fstatfs(2) takes every descriptor number and answers what it refuses with -1, on which the guard around the call throws. It writes into buffer, a local var of its own struct.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.File.System.Stats.swift read unseen",
-    "digest": "c14f98acb72e8e9c-b3ba83a73565b2f7",
+    "digest": "78e28135fab7ed92-041f79ba4536d3a5",
     "claim": "safe",
     "reason": "statfs(2) takes every path that ends in 0 and answers what it refuses with -1, on which the guard around the call throws. It writes into buffer, a local var of its own struct.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Pipe.swift pipe2 unseen",
-    "digest": "4a25720c112d3036-8f51a66dc68f7506",
+    "digest": "4a25720c112d3036-b8343b692776d6c6",
     "claim": "safe",
     "reason": "pipe2(2) takes every flag set and answers what it refuses with -1, on which the guard around the call throws. It writes two numbers, and the span is that of ends, an InlineArray of 2 Int32.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Process.Descriptor.swift create unseen",
-    "digest": "2ce047ba4d3d72ae-17cc7604d2cfbd3c",
+    "digest": "2ce047ba4d3d72ae-ea0829863985f0aa",
     "claim": "safe",
     "reason": "pidfd_open(2) takes every process number and flag set and answers what it refuses with -1, on which guard fd >= 0 throws.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Random.swift getrandom unseen",
-    "digest": "e10ec1c82b3aa4e8-df22c92af10658cf",
+    "digest": "e10ec1c82b3aa4e8-2a73522e75b373cd",
     "claim": "safe",
     "reason": "getrandom(2) takes every buffer, an empty one without an address included, and answers an address it cannot write with -1, on which guard result >= 0 throws. The address and the count are the two parts of the one buffer value.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Signal.Descriptor.swift create unseen",
-    "digest": "e2cadb47774e2b2f-8450d21db66d6b47",
+    "digest": "e2cadb47774e2b2f-4c00fcaa0804a24d",
     "claim": "safe",
     "reason": "signalfd(2) takes every signal set and flag set and answers what it refuses with -1, on which guard fd >= 0 throws. The first argument is the literal -1, so it makes a new descriptor and changes none.",
     "writer": 10161
@@ -365,14 +365,14 @@
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Timer.Descriptor.swift create unseen",
-    "digest": "06ddc270df08b664-9a37e6376ddcf6a1",
+    "digest": "06ddc270df08b664-18d9481b9407e7fb",
     "claim": "safe",
     "reason": "timerfd_create(2) takes every clock number and flag set and answers what it refuses with -1, on which guard fd >= 0 throws.",
     "writer": 10161
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Timer.Descriptor.swift set unseen",
-    "digest": "d70a539622317761-53a2a8e151333238",
+    "digest": "d70a539622317761-0595be833f7e91fa",
     "claim": "safe",
     "reason": "timerfd_settime(2) takes every descriptor number, flag set and time, and answers what it refuses, a negative time included, with -1, on which guard result == 0 throws. The function of Linux Kernel Shims keeps the time in a struct of its own.",
     "writer": 10161
@@ -386,154 +386,154 @@
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.Event.swift decode index",
-    "digest": "94df25ee859a0d2f-8f53a090f5332183",
+    "digest": "64a33b49e1841d4e-8f53a090f5332183",
     "claim": "safe",
     "reason": "It does not take a number below 0. The number is the literal 16, and a number past the count gives an empty span.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.Event.swift decode index",
-    "digest": "302642bdafd3d0ea-8f53a090f5332183",
+    "digest": "925dcd54ab938828-8f53a090f5332183",
     "claim": "safe",
     "reason": "It does not take a number below 0. length is made from a UInt32 by word(_:at:), so it is 0 or more, and guard rest.count >= length above keeps it within the span.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift create unseen",
-    "digest": "2d91b4308fd2c776-0089b9a13504fea0",
+    "digest": "2d91b4308fd2c776-20f91b6fcb76c122",
     "claim": "safe",
     "reason": "inotify_init1(2) takes every flag set, handed over as a number; what it refuses it answers with -1, and guard fd >= 0 on the next line throws.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift add unseen",
-    "digest": "62eea12b883c35cf-a343973ca6b40e3b",
+    "digest": "62eea12b883c35cf-37988c0161c52055",
     "claim": "safe",
     "reason": "inotify_add_watch(2) takes every descriptor number, path and mask and answers what it refuses with -1, on which guard wd >= 0 throws. The path is borrowed for the whole call.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift remove unseen",
-    "digest": "e95de98eecb165e1-26bde617a543e9e8",
+    "digest": "e95de98eecb165e1-72b7d88f42c5a2fe",
     "claim": "safe",
     "reason": "inotify_rm_watch(2) takes every descriptor number and every watch number and answers a wrong one with -1, on which the guard around the call throws.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift read unseen",
-    "digest": "b0df628b9a478766-3c163ed49c80a36f",
+    "digest": "ab9e350347daac5f-3c163ed49c80a36f",
     "claim": "safe",
     "reason": "read(2) takes every descriptor number and answers a wrong one with -1, on which guard count >= 0 throws. It writes at most bytes.count bytes into the bytes of the local array.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift read index",
-    "digest": "c5a831da4e95ad89-3c163ed49c80a36f",
+    "digest": "0dfa6396cca00d1c-3c163ed49c80a36f",
     "claim": "safe",
     "reason": "It does not take a number below 0. guard count >= 0 above throws for one, and a number past the count gives the whole span.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+append.swift append unseen",
-    "digest": "fbdf466205a18f45-444e7a2e87ee3e50",
+    "digest": "fbdf466205a18f45-3bb90a9c690fe0b2",
     "claim": "safe",
     "reason": "It does not take a source longer than the destination. The destination is made on this line with the count of the source, and guard bytes.count <= Int(bitPattern: capacity) above keeps that within the slot.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+append.swift append unseen",
-    "digest": "19b36a170b1bc9ca-444e7a2e87ee3e50",
+    "digest": "19b36a170b1bc9ca-3bb90a9c690fe0b2",
     "claim": "safe",
     "reason": "The function of Linux Kernel Shims writes one control message of 24 bytes into control, which is the 32 bytes that swift_datagram keeps for it, and takes every size. index is below slots by guard count < slots.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+append.swift append unseen",
-    "digest": "abe0b9e6c68f4011-3a3ba4d4da513ff7",
+    "digest": "abe0b9e6c68f4011-95f9b89d73fd2f9d",
     "claim": "safe",
     "reason": "It does not take a byte count below 0. size is a UInt32, so Int(size) is 0 or more. name is the sockaddr_storage of this slot, and size is the size of that type.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+read.swift address unseen",
-    "digest": "11be17db267f6072-8867ecb30c4ca7d4",
+    "digest": "11be17db267f6072-22e4a889680b2862",
     "claim": "safe",
     "reason": "It does not take a byte count below 0. The smaller of two UInt32 values is 0 or more, and it is at most size, the size of the destination.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+read.swift segment unseen",
-    "digest": "37834081e25849e8-8867ecb30c4ca7d4",
+    "digest": "37834081e25849e8-22e4a889680b2862",
     "claim": "safe",
     "reason": "The function of Linux Kernel Shims only reads the header of a slot and the control bytes the header names. position(_:) throws for a slot past the last datagram, and reset(_:) gives every slot its header.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+transfer.swift send unseen",
-    "digest": "da79e0f69cde8b85-6d34f289d0be3a87",
+    "digest": "da79e0f69cde8b85-7f588037cd870b05",
     "claim": "safe",
     "reason": "sendmmsg(2) takes every descriptor number and flag set and answers what it refuses with -1, on which guard result >= 0 throws. guard sent < count above keeps the first header and the number of headers within the batch.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch+transfer.swift receive unseen",
-    "digest": "69f019348c1a5312-e66f424debb8e3b9",
+    "digest": "69f019348c1a5312-35807ff33f77820b",
     "claim": "safe",
     "reason": "recvmmsg(2) takes every descriptor number and flag set and answers what it refuses with -1, on which guard result >= 0 throws. The number handed over is the count of headers itself, and the loop above gives each header its memory.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift init unseen",
-    "digest": "54da1100088e213e-59956d8b987d2465",
+    "digest": "54da1100088e213e-e180d59861ca9337",
     "claim": "safe",
     "reason": "It does not take a count below 0. bytes is the product of number and size without overflow, and both come from Int(exactly:) of a Cardinal, which has no value below 0.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift init unseen",
-    "digest": "f702d8f052f882bc-59956d8b987d2465",
+    "digest": "f702d8f052f882bc-e180d59861ca9337",
     "claim": "safe",
     "reason": "It needs a buffer of its own memory without elements. headers is allocated for number elements four lines above, and nothing was written into it.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift init unseen",
-    "digest": "5f02285423b42a79-59956d8b987d2465",
+    "digest": "5f02285423b42a79-e180d59861ca9337",
     "claim": "safe",
     "reason": "It needs a buffer of its own memory without elements. datagrams is allocated for number elements four lines above, and nothing was written into it.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift init unseen",
-    "digest": "5345728d7ab03cd9-59956d8b987d2465",
+    "digest": "5345728d7ab03cd9-e180d59861ca9337",
     "claim": "safe",
     "reason": "It needs memory aligned for its element. The element is UInt8, which every address fits, and storage is allocated three lines above.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift vector unseen",
-    "digest": "8a2710c817d11348-2c2edef833fb9043",
+    "digest": "8a2710c817d11348-978d8f5eae7eb391",
     "claim": "safe",
     "reason": "It needs a key path to a stored property of the pointee. vector is a stored field of the C struct swift_datagram in Linux Kernel Shims.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift address unseen",
-    "digest": "1d403bfc56595047-6bfd4598d415ad89",
+    "digest": "1d403bfc56595047-cc25ddd96cb052bf",
     "claim": "safe",
     "reason": "It needs a key path to a stored property of the pointee. address is a stored field of the C struct swift_datagram in Linux Kernel Shims.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Batch.swift control unseen",
-    "digest": "a3f54d1fe52baa6f-2c2edef833fb9043",
+    "digest": "a3f54d1fe52baa6f-978d8f5eae7eb391",
     "claim": "safe",
     "reason": "It needs a key path to a stored property of the pointee. control is a stored field of the C struct swift_datagram in Linux Kernel Shims.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Send+file.swift file unseen",
-    "digest": "ab28ec54323d31d5-9a4bd2e97c5e83ff",
+    "digest": "ab28ec54323d31d5-69f7a501d43cec85",
     "claim": "safe",
     "reason": "sendfile(2) takes every descriptor number, offset and count and answers what it refuses, a count below 0 included, with -1, on which guard result >= 0 throws. position is a local var.",
     "writer": 10160
@@ -547,21 +547,21 @@
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Socket.Virtual.Address.swift init unseen",
-    "digest": "422b98dc02da0454-f0df181fd7a56c7a",
+    "digest": "422b98dc02da0454-9a547e5076f212a4",
     "claim": "safe",
     "reason": "It needs an address aligned for the type. source is the start of the sockaddr_storage in the parameter storage, which is aligned to 8 bytes; sockaddr_vm needs 4 and is 16 bytes long.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Thread.Affinity.swift setMask unseen",
-    "digest": "d9393cfcd12e28bd-df22c92af10658cf",
+    "digest": "d9393cfcd12e28bd-2a73522e75b373cd",
     "claim": "safe",
     "reason": "sched_setaffinity(2) takes every thread number and mask and answers what it refuses with -1, on which guard result == 0 throws. It reads bytes.count bytes from the bytes of the local mask.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Thread.Affinity.swift cores unseen",
-    "digest": "08fa9dbc225ee48f-df22c92af10658cf",
+    "digest": "08fa9dbc225ee48f-2a73522e75b373cd",
     "claim": "safe",
     "reason": "sched_getaffinity(2) takes every thread number and answers what it refuses with -1, on which guard written >= 0 throws. It writes at most bytes.count bytes into the bytes of the local mask.",
     "writer": 10160
@@ -575,16 +575,240 @@
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Thread.Name+prctl.swift current unseen",
-    "digest": "3b2eb421f3d8920b-b3c62265d64dfc3b",
+    "digest": "3b2eb421f3d8920b-69dacfbbfdbb3061",
     "claim": "safe",
     "reason": "prctl(2) with PR_GET_NAME writes at most 16 bytes, the length of the local InlineArray buffer that pointer covers, and answers what it refuses with -1, on which guard result == 0 throws.",
     "writer": 10160
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Thread.Name+prctl.swift set unseen",
-    "digest": "ca56ade7eab93051-d614b27447b935e6",
+    "digest": "ca56ade7eab93051-6fb9e2741a4d0d3c",
     "claim": "safe",
     "reason": "prctl(2) with PR_SET_NAME reads up to a zero byte and at most 16 bytes, the length of the local InlineArray buffer that span covers, and answers what it refuses with -1, on which guard result == 0 throws.",
     "writer": 10160
+  },
+  {
+    "place": "Sources/Linux Kernel Loader/Linux.Loader.Section.Slot.swift is unseen",
+    "digest": "4192bd6ef80e3ce5-340e7cab013204a3",
+    "claim": "safe",
+    "reason": "StaticString.withUTF8Buffer takes every string: it lends the bytes in place, or a copy where the string is one scalar. The names are literals of Slot.all and of the package loader.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Loader/Linux.Loader.Section.Slot.swift is unseen",
+    "digest": "3da209bf28dbf79b-340e7cab013204a3",
+    "claim": "safe",
+    "reason": "StaticString.withUTF8Buffer takes every string and lends its bytes for the call; elementsEqual on the next word only compares them.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Loader/Linux.Loader.Section.swift all unseen",
+    "digest": "79fb4e4731a57988-cb8de33b1bc03173",
+    "claim": "safe",
+    "reason": "It lends the address of search, a local var that is initialized on the line before, for the length of the call, and the runtime calls back only within it.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Loader/Loader.Symbol+Linux.swift dlsymHandle unseen",
+    "digest": "4ce37aaa0bd261c3-5ce9603f912fa770",
+    "claim": "safe",
+    "reason": "A function of Linux Kernel Shims without parameters that gives the constant RTLD_DEFAULT.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Loader/Loader.Symbol+Linux.swift dlsymHandle unseen",
+    "digest": "d17b863037d9a702-5ce9603f912fa770",
+    "claim": "safe",
+    "reason": "A function of Linux Kernel Shims without parameters that gives the constant RTLD_NEXT.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Count.swift capture unseen",
+    "digest": "b7870192407da9f3-aa29bd9444c1afa2",
+    "claim": "safe",
+    "reason": "A function of Linux Kernel Memory Shims without parameters: it loads two static counters and gives them by value.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Statistics.swift counters unseen",
+    "digest": "04c19c296d04c5a4-bfcb5d64d647c0d9",
+    "claim": "safe",
+    "reason": "A function of Linux Kernel Memory Shims without parameters: it gives the address of the calling thread's own static counters.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Module.Line.swift all precondition",
+    "digest": "0e338be72c25173b-648f0ad8c3baa803",
+    "claim": "safe",
+    "reason": "A number below 0 is what it does not take. file.directory is unsigned, and Int(clamping:) of it is 0 or more; a number past the end gives no directory.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Module.Line.swift all precondition",
+    "digest": "99a802e448c0ed50-648f0ad8c3baa803",
+    "claim": "safe",
+    "reason": "A number below 0 is what it does not take. row.file is unsigned, and Int(clamping:) of it is 0 or more; a number past the end gives no path.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift names unseen",
+    "digest": "b702567c961906c9-30b9513c3517d97d",
+    "claim": "safe",
+    "reason": "dladdr(3) takes every address and answers one of no module with 0, on which guard found != 0 goes on. It writes only into the five local vars declared above the call.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
+    "digest": "76530cb4c838f203-e410095814f191bf",
+    "claim": "safe",
+    "reason": "fopen(3) takes every path that ends in 0 and answers what it cannot open with NULL, on which the guard around the call gives no bytes.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
+    "digest": "93514edaa5890b57-e410095814f191bf",
+    "claim": "safe",
+    "reason": "stream is what fopen gave, not NULL by the guard above, and the defer closes it once, when the function ends.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
+    "digest": "a3aa69dbedec6ddb-e410095814f191bf",
+    "claim": "safe",
+    "reason": "fread(3) writes at most the $0.count bytes named in the call into block, the local array whose bytes these are; stream is open until the defer above runs.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift record unseen",
+    "digest": "ed72895efae670a2-45cb562f716f0121",
+    "claim": "safe",
+    "reason": "A function of Linux Kernel Memory Shims that takes every depth and capacity: it cuts the depth at 128 and answers a size that does not fit, or that mmap refuses, with NULL, on which the guard around the call gives nil.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift record unseen",
+    "digest": "8d900a05774b0616-45cb562f716f0121",
+    "claim": "safe",
+    "reason": "trace is what allocation_trace_start gave, not NULL by the guard above. The defer unmaps it once, after the read in the return below has ended.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift record unseen",
+    "digest": "69eb97a253a692d6-45cb562f716f0121",
+    "claim": "safe",
+    "reason": "trace is what allocation_trace_start gave, not NULL by the guard above. The defer runs before the one that frees it.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift unrecorded unseen",
+    "digest": "c9346ce421b9ebc3",
+    "claim": "safe",
+    "reason": "It takes every number: it sets the calling thread's flag and gives the flag of before.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift unrecorded unseen",
+    "digest": "3b5fc7f423dd8fd3",
+    "claim": "safe",
+    "reason": "It takes every number; paused is what the call two lines above gave.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift init unseen",
+    "digest": "b38deb5be224b189-1723a2b8ae9fafc3",
+    "claim": "safe",
+    "reason": "It only reads trace, which record starts, stops before this read and frees after it.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift init unseen",
+    "digest": "7c634e7151ba9519-1723a2b8ae9fafc3",
+    "claim": "safe",
+    "reason": "It takes an index below the count. index comes from the stride to count in the head of the loop, and count is what allocation_trace_count gave for the same stopped trace; length and size are local vars.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift init precondition",
+    "digest": "1caa5ffd6aa72d62-1723a2b8ae9fafc3",
+    "claim": "safe",
+    "reason": "A count below 0 is what it does not take. length is what allocation_trace_call on the line above wrote: the length of a stack, cut at the depth, which allocation_trace_start keeps at 128 or less.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift init unseen",
+    "digest": "3c2c01c18c7eeae5-1723a2b8ae9fafc3",
+    "claim": "safe",
+    "reason": "It only reads trace, which record starts, stops before this read and frees after it.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Process/Linux.Process.Descriptors.swift entries unseen",
+    "digest": "775a82406fcbd9b0-9ae3180a12637e63",
+    "claim": "safe",
+    "reason": "getdents64(2) takes every descriptor number and answers a wrong one with -1, on which guard read >= 0 gives nil. It writes at most buffer.count bytes, and the buffer is the local array of init(in:).",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Process/Linux.Process.Descriptors.swift entries unseen",
+    "digest": "9d0f7a6672e83fe8-9ae3180a12637e63",
+    "claim": "safe",
+    "reason": "It reads two bytes at offset + 16, the length of a record. while offset < read keeps offset at a record that getdents64(2) wrote whole, and a record is at least 24 bytes long.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Process/Linux.Process.Map.swift fill index",
+    "digest": "42cf24dc321b1a9c-58656b3bfe11a4b6",
+    "claim": "safe",
+    "reason": "An index past the count or below 0 is what it does not take. filled starts at 0 and grows only by filled &+= count, with the bytes a read put into this very rest of the buffer, and while filled < buffer.count holds here.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Process/Linux.Process.Pagemap.swift guards range",
+    "digest": "8a5c4673df119d9f-63f6117e78baed18",
+    "claim": "safe",
+    "reason": "A lower bound past the upper is what it does not take. first was the value of address when start was set, and address only grows, by address &+= page, up to range.upperBound, since wanted counts the whole pages left.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Process/Linux.Process.Pagemap.swift guards precondition",
+    "digest": "809c5c9b2b44b076-63f6117e78baed18",
+    "claim": "safe",
+    "reason": "A count below 0 is what it does not take. wanted is Int(clamping:) of an unsigned number that min keeps at 4096 or less, so wanted &* 8 lies between 0 and 32768.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Process/Swift.Collection.swift isPrefixed unseen",
+    "digest": "af4bf6a3644db7b2-8fc13b5de670e8fc",
+    "claim": "safe",
+    "reason": "StaticString.withUTF8Buffer takes every string and lends its bytes for the call; starts(with:) only compares them.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Thread/Linux.Thread.Stack.Use.swift used precondition",
+    "digest": "d2b0bc2eda775936-ef620f50193087d0",
+    "claim": "safe",
+    "reason": "A count below 0 is what it does not take. top &- address is unsigned, and Int(clamping:) of it is 0 or more; a count past the end gives the whole buffer.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Thread/Linux.Thread.Stack.Use.swift used precondition",
+    "digest": "f830d9135a1020fe-ef620f50193087d0",
+    "claim": "safe",
+    "reason": "A count below 0 is what it does not take. count is Int(clamping:) of a Cardinal, which is unsigned, so it is 0 or more; a count past the end gives the whole part.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Thread/Linux.Thread.Stack.Use.swift firstNonZero unseen",
+    "digest": "4adb8085129b71fb-5c6d773db9bf9783",
+    "claim": "safe",
+    "reason": "It reads the eight bytes at index. while index < words holds, words is bytes.count cut to a multiple of 8, and index goes from 0 in steps of 8, so index + 8 is at most bytes.count.",
+    "writer": 10162
+  },
+  {
+    "place": "Sources/Linux Kernel Loader/Loader.Symbol+Linux.swift Loader.Symbol.Scope.dlsymHandle result",
+    "digest": "0c6be6e31b7de8e0",
+    "claim": "unnoticeable",
+    "reason": "RTLD_DEFAULT is the null pointer in the C libraries of Linux, and swift_RTLD_DEFAULT() gives it, so nil is the same handle for every name.",
+    "writer": 10162
   }
 ]

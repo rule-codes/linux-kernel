@@ -1,6 +1,7 @@
 #if os(Linux)
 
     import Cardinal
+    import DWARF
     import Glibc
     import Linux_Kernel
     @testable import Linux_Kernel_Memory_Standard
@@ -81,6 +82,30 @@
             #expect(module.functions.isEmpty)
             #expect(module.lines.isEmpty)
             #expect(module.function(at: 4096, loadedAt: 0) == nil)
+        }
+
+        @Test func `a row covers the addresses up to the next, and a row of none, or of no file, is left out`() {
+            func row(_ address: UInt64, file: UInt64 = 0, line: UInt64, end: Bool = false) -> DWARF.Line.Row {
+                DWARF.Line.Row(address: address, file: file, line: line, column: 0, isSequenceEnd: end)
+            }
+            let program = DWARF.Line.Program(
+                version: 5,
+                directories: ["/source", ""],
+                files: [
+                    .init(name: "a.swift", directory: 0), .init(name: "/b.swift", directory: 0),
+                    .init(name: "c.swift", directory: 1), .init(name: "d.swift", directory: 9), .init(name: "", directory: 1),
+                ],
+                rows: [
+                    row(80, line: 8), row(90, line: 0, end: true),
+                    row(10, line: 1), row(10, line: 2), row(20, file: 1, line: 3), row(30, file: 2, line: 4),
+                    row(40, file: 3, line: 5), row(50, file: 4, line: 6), row(60, file: 9, line: 7), row(70, line: 0, end: true),
+                ]
+            )
+            let lines = Trace.Module.Line.all(in: [program])
+            #expect(lines.map(\.start) == [10, 20, 30, 40, 80])
+            #expect(lines.map(\.end) == [20, 30, 40, 50, 90])
+            #expect(lines.map(\.number) == [2, 3, 4, 5, 8])
+            #expect(lines.map(\.file.string) == ["/source/a.swift", "/b.swift", "c.swift", "d.swift", "/source/a.swift"])
         }
 
         @Test func `an address in no module has no frame`() {

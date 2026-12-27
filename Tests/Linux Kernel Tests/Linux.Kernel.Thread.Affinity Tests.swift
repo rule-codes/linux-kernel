@@ -47,6 +47,7 @@
 
         @Test func `a thread that does not exist has no processors`() {
             #expect(throws: Affinity.Error.platform(.posix(ESRCH))) { try Affinity.cores(tid: .max) }
+            #expect(throws: Affinity.Error.platform(.posix(ESRCH))) { try Affinity.setMask(tid: .max, cores: [0]) }
         }
     }
 

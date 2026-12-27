@@ -335,12 +335,12 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
 #endif
 
 extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
-    @Test func `two guards side by side bound no stack between them`() {
+    @Test func `guards side by side bound no stack between them`() {
         let layout = Tests.layout(
             [Tests.memory(at: 0x7000_0000, size: 0x80000)],
-            guards: [0x7000_0000..<0x7000_1000, 0x7000_1000..<0x7000_2000]
+            guards: [0x7000_0000..<0x7000_1000, 0x7000_1000..<0x7000_2000, 0x7000_2000..<0x7000_3000]
         )
-        #expect(layout.mappings.map(\.range) == [0x7000_2000..<0x7008_0000])
+        #expect(layout.mappings.map(\.range) == [0x7000_3000..<0x7008_0000])
     }
 
     @Test func `pages past a quarter of the address space bring every size near`() {

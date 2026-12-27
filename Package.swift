@@ -186,6 +186,7 @@ let package = Package(
                 .target(name: "Linux Kernel"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
+                .product(name: "DWARF", package: "dwarf"),
                 .product(name: "TIS ELF", package: "tis-elf"),
             ]
         ),

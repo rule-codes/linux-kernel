@@ -34,6 +34,10 @@ internal import TIS_ELF
             } catch {
                 return []
             }
+            return all(in: programs)
+        }
+
+        static func all(in programs: [DWARF.Line.Program]) -> [Self] {
             var lines: [Self] = []
             for program in programs {
                 let paths = program.files.map { file -> Path? in

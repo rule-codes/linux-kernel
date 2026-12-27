@@ -134,6 +134,16 @@
             #expect(try batch.address(at: 0).length == 128)
         }
 
+        @Test func `each datagram keeps the address it was appended with`() throws {
+            var batch = try Batch(slots: 2, capacity: 1)
+            for port in [1, 2] as [UInt16] {
+                let address = Socket.Address.IPv4.loopback(port: .init(port)).storage
+                try batch.append(Self.bytes("a").span, to: address, length: 16)
+            }
+            #expect(try batch.address(at: 0).address.ipv4?.port == 1)
+            #expect(try batch.address(at: 1).address.ipv4?.port == 2)
+        }
+
         @Test func `a segment is at least one byte and at most 65535`() throws {
             var batch = try Batch(slots: 2, capacity: 1)
             #expect(throws: Batch.Error.segment) { try batch.append(Self.bytes("a").span, segment: 65536) }
