@@ -23,7 +23,6 @@
                 var stored = 0
                 online.forEachListed { cpu in
                     guard
-                        stored < seen.count,
                         let place = place(of: cpu, in: directory),
                         unsafe !seen.prefix(stored).contains(where: { $0 == place })
                     else { return }

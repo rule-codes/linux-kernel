@@ -19,29 +19,32 @@
             destinationFd: Int32,
             length: ISO.`9945`.Kernel.File.Size
         ) throws(Linux.Kernel.File.Clone.Error.Syscall) {
-            var remaining = length.underlying
             var srcOffset = ISO.`9945`.Kernel.File.Offset(0)
             var dstOffset = ISO.`9945`.Kernel.File.Offset(0)
-
-            while remaining > 0 {
-                let copied: ISO.`9945`.Kernel.File.Size
+            try copy(length: length) { remaining throws(Linux.Kernel.File.Clone.Error.Syscall) in
                 do {
-                    copied = try Linux.Kernel.Copy.Range.copy(
+                    return try Linux.Kernel.Copy.Range.copy(
                         fromFd: sourceFd,
                         sourceOffset: &srcOffset,
                         toFd: destinationFd,
                         destOffset: &dstOffset,
-                        length: ISO.`9945`.Kernel.File.Size(remaining)
+                        length: remaining
                     )
                 } catch {
                     throw .platform(code: .posix(errno), operation: .copyFileRange)
                 }
+            }
+        }
 
-                if copied == .zero {
-                    break
-                }
-
-                remaining &-= copied.underlying
+        internal static func copy(
+            length: ISO.`9945`.Kernel.File.Size,
+            by step: (ISO.`9945`.Kernel.File.Size) throws(Linux.Kernel.File.Clone.Error.Syscall) -> ISO.`9945`.Kernel.File.Size
+        ) throws(Linux.Kernel.File.Clone.Error.Syscall) {
+            var remaining = length.underlying
+            while remaining > 0 {
+                let copied = try step(ISO.`9945`.Kernel.File.Size(remaining)).underlying
+                if copied == 0 { return }
+                remaining &-= copied
             }
         }
     }

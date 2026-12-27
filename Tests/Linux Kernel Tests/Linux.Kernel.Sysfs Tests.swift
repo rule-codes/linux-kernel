@@ -1,6 +1,7 @@
 #if os(Linux)
     import CPU
     import Cardinal
+    import ISO_9945_C_Library
     import Memory
     import Ordinal
     @testable import Linux_Kernel
@@ -145,6 +146,18 @@
             #expect(try capacity("MemTotal: 18446744073709551615 kB\n") == .init(_unchecked: .init(UInt.max)))
             #expect(try capacity("MemFree:  1 kB\n") == .init(_unchecked: .init(0 as UInt)))
             #expect(try capacity("MemTotal\n") == .init(_unchecked: .init(0 as UInt)))
+        }
+
+        @Test func `a file is closed once its line is read`() throws {
+            var ends: [Int32] = [-1, -1]
+            try #require(unsafe pipe(&ends) == 0)
+            defer { close(ends[1]) }
+            try #require(unsafe write(ends[1], "7\n", 2) == 2)
+            #expect(Linux.Kernel.Sysfs.line(at: Linux.Kernel.Sysfs.Path("/proc/self/fd/\(ends[0])"))?.integer == 7)
+            close(ends[0])
+            var writer = pollfd(fd: ends[1], events: Int16(POLLOUT), revents: 0)
+            #expect(unsafe poll(&writer, 1, 0) == 1)
+            #expect(writer.revents & Int16(POLLERR) != 0)
         }
 
         @Test func `a path that does not fit names no file`() throws {

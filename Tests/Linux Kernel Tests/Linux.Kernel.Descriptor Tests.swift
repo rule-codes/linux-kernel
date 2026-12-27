@@ -70,7 +70,7 @@
                 _ = try Kernel.Process.Descriptor.create(pid: .init(Int32.max))
             }
             #expect(error?.code == .posix(ESRCH))
-            #expect(error?.description.hasPrefix("process descriptor creation failed") == true)
+            #expect(error?.description == "process descriptor creation failed (\(Error::Error.Code.posix(ESRCH)))")
         }
 
         @Test func `a signal descriptor is made for a set and refuses unknown flags`() throws {
@@ -83,7 +83,7 @@
                 _ = try Kernel.Signal.Descriptor.create(mask: signals, flags: -1)
             }
             #expect(error?.code == .posix(EINVAL))
-            #expect(error?.description.hasPrefix("signal descriptor creation failed") == true)
+            #expect(error?.description == "signal descriptor creation failed (\(Error::Error.Code.posix(EINVAL)))")
         }
 
         @Test func `a timer's errors say whether it was made or armed`() throws {
@@ -92,14 +92,14 @@
                 try timer.arm(at: Kernel.Time.Specification(seconds: -1, nanoseconds: 0))
             }
             #expect(armed?.code == .posix(EINVAL))
-            #expect(armed?.description.hasPrefix("timer descriptor arm failed") == true)
+            #expect(armed?.description == "timer descriptor arm failed (\(Error::Error.Code.posix(EINVAL)))")
             timer.close()
 
             let created = #expect(throws: Kernel.Timer.Descriptor.Error.self) {
                 _ = try Kernel.Timer.Descriptor.create(flags: -1)
             }
             #expect(created?.code == .posix(EINVAL))
-            #expect(created?.description.hasPrefix("timer descriptor creation failed") == true)
+            #expect(created?.description == "timer descriptor creation failed (\(Error::Error.Code.posix(EINVAL)))")
         }
 
         @Test func `each kind of descriptor gives up its handle open`() throws {

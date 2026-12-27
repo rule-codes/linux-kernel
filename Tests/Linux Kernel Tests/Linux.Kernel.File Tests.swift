@@ -64,6 +64,20 @@
             #expect(try directory.text(of: "target") == "abcdefgh")
         }
 
+        @Test func `a whole copy goes on with what a step left, until it is all copied or a step copies nothing`() throws {
+            func asked(_ steps: [Int64]) throws -> [ISO.`9945`.Kernel.File.Size] {
+                var steps = steps
+                var asked: [ISO.`9945`.Kernel.File.Size] = []
+                try File.Clone.CopyRange.copy(length: 10) { length throws(File.Clone.Error.Syscall) in
+                    asked.append(length)
+                    return ISO.`9945`.Kernel.File.Size(steps.removeFirst())
+                }
+                return asked
+            }
+            #expect(try asked([3, 7]) == [10, 7])
+            #expect(try asked([3, 0]) == [10, 7])
+        }
+
         @Test func `a clone shares the source's bytes where the file system can, and says so where it cannot`() throws {
             let directory = try Directory()
             try directory.write("abcdefgh", to: "source")
@@ -260,8 +274,15 @@
                 }
                 #expect(refused == .posix(EPERM))
             }
+            #expect(try Extended.list(path: link.view).contains("user.rule"))
+            #expect(try !Extended.list(path: link.view, resolution: .link).contains("user.rule"))
+            #expect(try Extended.get(name: "user.rule", path: link.view) == value)
+            #expect(Self.code { try Extended.get(name: "user.rule", path: link.view, resolution: .link) } == .posix(ENODATA))
+            #expect(Self.code { try Extended.remove(name: "user.rule", path: link.view, resolution: .link) } == .posix(EPERM))
             let file = try directory.open("file")
             #expect(try Extended.get(name: "user.rule", file) == value)
+            try Extended.remove(name: "user.rule", path: link.view)
+            #expect(try !Extended.list(file).contains("user.rule"))
         }
 
         @Test func `a name without a namespace is refused at a descriptor`() throws {

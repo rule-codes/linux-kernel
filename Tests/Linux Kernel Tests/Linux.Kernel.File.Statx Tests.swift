@@ -1,5 +1,6 @@
 #if os(Linux)
     import ISO_9945
+    import ISO_9945_C_Library
     import ISO_9945_Kernel_File
     import Linux_Kernel
     import Path
@@ -33,6 +34,18 @@
             #expect(throws: Linux.Kernel.File.Statx.Error.self) {
                 try Linux.Kernel.File.Statx.get(ISO.`9945`.Kernel.Descriptor.invalid, mask: mask)
             }
+        }
+
+        @Test func `the device numbers of the null device are those stat gives`() throws {
+            let path: Path = "/dev/null"
+            let metadata = try Linux.Kernel.File.Statx.get(path: path.view)
+            var standard = stat()
+            try #require(unsafe stat("/dev/null", &standard) == 0)
+            let device = UInt64(standard.st_dev)
+            #expect(metadata.rdevMajor == 1)
+            #expect(metadata.rdevMinor == 3)
+            #expect(UInt64(metadata.deviceMajor) == (device >> 8) & 0xFFF | (device >> 32) & ~0xFFF)
+            #expect(UInt64(metadata.deviceMinor) == device & 0xFF | (device >> 12) & 0xFFFF_FF00)
         }
 
         @Test func `a missing file is not found`() throws {
