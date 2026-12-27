@@ -6,7 +6,7 @@
 
     extension ISO.`9945`.Kernel.Socket.Option.Level {
 
-        public static let udp = Self(rawValue: Int32(swift_sol_udp))
+        public static let udp = Self(rawValue: Int32(truncatingIfNeeded: swift_sol_udp))
     }
 
 #endif

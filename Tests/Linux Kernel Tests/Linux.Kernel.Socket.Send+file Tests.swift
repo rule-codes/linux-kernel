@@ -1,5 +1,6 @@
 #if os(Linux)
 
+    import Error
     @_spi(Syscall) import ISO_9945
     import ISO_9945_C_Library
     import ISO_9945_Kernel_Socket
@@ -26,6 +27,23 @@
             let received = unsafe recv(pair.second._rawValue, &bytes, bytes.count, Int32(MSG_DONTWAIT))
             try #require(received == 5)
             #expect(String(decoding: bytes[..<5], as: UTF8.self) == "world")
+        }
+
+        @Test func `an offset before the file is refused and stays`() throws {
+            let directory = try Directory()
+            try directory.write("hello", to: "file")
+            let file = try directory.open("file", O_RDONLY)
+            let pair = try ISO.`9945`.Kernel.Socket.Pair.create()
+            var offset = ISO.`9945`.Kernel.File.Offset(-1)
+
+            #expect(throws: ISO.`9945`.Kernel.Socket.Error(code: .posix(EINVAL))) {
+                try Linux.Kernel.Socket.Send.file(file, offset: &offset, count: 1, to: pair.first)
+            }
+            #expect(offset == ISO.`9945`.Kernel.File.Offset(-1))
+            offset = ISO.`9945`.Kernel.File.Offset(0)
+            #expect(throws: ISO.`9945`.Kernel.Socket.Error(code: .posix(EINVAL))) {
+                try Linux.Kernel.Socket.Send.file(file, offset: &offset, count: -1, to: pair.first)
+            }
         }
     }
 

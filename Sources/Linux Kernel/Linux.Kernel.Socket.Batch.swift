@@ -20,21 +20,21 @@
 
             internal let storage: UnsafeMutableRawBufferPointer
 
-            public init(slots: Cardinal, capacity: Cardinal) {
-                let number = Int(bitPattern: slots)
-                let size = Int(bitPattern: capacity)
+            public init(slots: Cardinal, capacity: Cardinal) throws(Linux.Kernel.Socket.Batch.Error) {
+                guard
+                    let number = Int(exactly: slots), number <= Int(Int32.max),
+                    let size = Int(exactly: capacity),
+                    case (let bytes, false) = number.multipliedReportingOverflow(by: size)
+                else { throw .size }
                 self.slots = slots
                 self.capacity = capacity
                 self.count = 0
                 unsafe headers = .allocate(capacity: number)
                 unsafe datagrams = .allocate(capacity: number)
-                unsafe storage = .allocate(byteCount: number * size, alignment: 1)
+                unsafe storage = .allocate(byteCount: bytes, alignment: 1)
                 unsafe headers.initialize(repeating: swift_mmsghdr())
                 unsafe datagrams.initialize(repeating: swift_datagram())
                 unsafe storage.initializeMemory(as: UInt8.self, repeating: 0)
-                for index in 0..<number {
-                    reset(index)
-                }
             }
 
             deinit {
@@ -47,23 +47,39 @@
 
     extension Linux.Kernel.Socket.Batch {
 
-        internal func datagram(_ index: Int) -> UnsafeMutablePointer<swift_datagram> {
+        internal func header(_ index: Int) -> UnsafeMutablePointer<swift_mmsghdr> {
+            unsafe headers.baseAddress.unsafelyUnwrapped + index
+        }
+
+        internal func vector(_ index: Int) -> UnsafeMutablePointer<iovec> {
+            unsafe datagram(index).pointer(to: \.vector).unsafelyUnwrapped
+        }
+
+        internal func address(_ index: Int) -> UnsafeMutableRawPointer {
+            unsafe UnsafeMutableRawPointer(datagram(index).pointer(to: \.address).unsafelyUnwrapped)
+        }
+
+        internal func control(_ index: Int) -> UnsafeMutableRawPointer {
+            unsafe UnsafeMutableRawPointer(datagram(index).pointer(to: \.control).unsafelyUnwrapped)
+        }
+
+        private func datagram(_ index: Int) -> UnsafeMutablePointer<swift_datagram> {
             unsafe datagrams.baseAddress.unsafelyUnwrapped + index
         }
 
         internal func reset(_ index: Int) {
             let size = Int(bitPattern: capacity)
-            let vector = unsafe datagram(index).pointer(to: \.vector).unsafelyUnwrapped
-            unsafe vector.pointee.iov_base = storage.baseAddress.map { unsafe $0 + index * size }
+            let vector = unsafe vector(index)
+            unsafe vector.pointee.iov_base = storage.baseAddress.map { unsafe $0 + index &* size }
             unsafe vector.pointee.iov_len = size
             var header = unsafe msghdr()
             unsafe header.msg_iov = vector
             unsafe header.msg_iovlen = 1
-            unsafe headers[index] = swift_mmsghdr(header: header, length: 0)
+            unsafe self.header(index).pointee = swift_mmsghdr(header: header, length: 0)
         }
 
-        internal func position(_ index: Cardinal) -> Int {
-            precondition(index < count, "datagram index out of range")
+        internal func position(_ index: Cardinal) throws(Linux.Kernel.Socket.Batch.Error) -> Int {
+            guard index < count else { throw .index }
             return Int(bitPattern: index)
         }
 

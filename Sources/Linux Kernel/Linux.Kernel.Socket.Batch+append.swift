@@ -21,19 +21,18 @@
             }
             let index = Int(bitPattern: count)
             reset(index)
-            let datagram = unsafe datagram(index)
+            let vector = unsafe vector(index)
             bytes.withUnsafeBytes { source in
-                if let target = unsafe datagram.pointee.vector.iov_base {
+                if let target = unsafe vector.pointee.iov_base {
                     unsafe UnsafeMutableRawBufferPointer(start: target, count: source.count).copyMemory(from: source)
                 }
             }
-            unsafe datagram.pointee.vector.iov_len = bytes.count
+            unsafe vector.pointee.iov_len = bytes.count
             if size > 0 {
-                let control = unsafe UnsafeMutableRawPointer(datagram.pointer(to: \.control).unsafelyUnwrapped)
-                    .assumingMemoryBound(to: UInt64.self)
-                unsafe swift_udp_segment_set(&headers[index].header, control, size)
+                let control = unsafe control(index).assumingMemoryBound(to: UInt64.self)
+                unsafe swift_udp_segment_set(&header(index).pointee.header, control, size)
             }
-            count += 1
+            count = Cardinal(UInt(bitPattern: index &+ 1))
         }
 
         public mutating func append(
@@ -42,14 +41,16 @@
             length: ISO.`9945`.Kernel.Socket.Address.Length,
             segment: Cardinal? = nil
         ) throws(Linux.Kernel.Socket.Batch.Error) {
+            guard length <= ISO.`9945`.Kernel.Socket.Address.Storage.size else { throw .address }
             let index = Int(bitPattern: count)
             try append(bytes, segment: segment)
-            let name = unsafe UnsafeMutableRawPointer(datagram(index).pointer(to: \.address).unsafelyUnwrapped)
+            let name = unsafe self.address(index)
             unsafe address.withUnsafeBytes { source, size in
                 unsafe name.copyMemory(from: source, byteCount: Int(size))
             }
-            unsafe headers[index].header.msg_name = name
-            unsafe headers[index].header.msg_namelen = socklen_t(Int(bitPattern: length.underlying))
+            let header = unsafe header(index)
+            unsafe header.pointee.header.msg_name = name
+            unsafe header.pointee.header.msg_namelen = socklen_t(truncatingIfNeeded: Int(bitPattern: length))
         }
     }
 

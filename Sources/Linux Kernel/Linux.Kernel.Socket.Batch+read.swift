@@ -9,34 +9,34 @@
     extension Linux.Kernel.Socket.Batch {
 
         @_lifetime(borrow self)
-        public func bytes(at index: Cardinal) -> Swift::Span<Byte> {
-            let vector = unsafe datagrams[position(index)].vector
+        public func bytes(at index: Cardinal) throws(Linux.Kernel.Socket.Batch.Error) -> Swift::Span<Byte> {
+            let vector = unsafe vector(try position(index)).pointee
             let start = unsafe vector.iov_base.unsafelyUnwrapped.assumingMemoryBound(to: Byte.self)
-            let span = unsafe Swift::Span(_unsafeStart: start, count: vector.iov_len)
+            let span = unsafe Swift::Span(_unsafeStart: start, count: max(0, vector.iov_len))
             return unsafe _overrideLifetime(span, borrowing: self)
         }
 
         public func address(
             at index: Cardinal
-        ) -> (address: ISO.`9945`.Kernel.Socket.Address.Storage, length: ISO.`9945`.Kernel.Socket.Address.Length) {
-            let position = position(index)
-            let length = unsafe Int(headers[position].header.msg_namelen)
+        ) throws(Linux.Kernel.Socket.Batch.Error) -> (
+            address: ISO.`9945`.Kernel.Socket.Address.Storage, length: ISO.`9945`.Kernel.Socket.Address.Length
+        ) {
+            let header = unsafe header(try position(index)).pointee.header
             var address = ISO.`9945`.Kernel.Socket.Address.Storage()
-            if let name = unsafe headers[position].header.msg_name {
+            if let name = unsafe header.msg_name {
                 unsafe address.withUnsafeMutableBytes { destination, size in
-                    unsafe destination.copyMemory(from: name, byteCount: min(length, Int(size)))
+                    unsafe destination.copyMemory(from: name, byteCount: Int(min(header.msg_namelen, size)))
                 }
             }
-            return (address, ISO.`9945`.Kernel.Socket.Address.Length(UInt(length)))
+            return unsafe (address, ISO.`9945`.Kernel.Socket.Address.Length(UInt(header.msg_namelen)))
         }
 
-        public func isTruncated(at index: Cardinal) -> Bool {
-            unsafe headers[position(index)].header.msg_flags & Int32(MSG_TRUNC) != 0
+        public func isTruncated(at index: Cardinal) throws(Linux.Kernel.Socket.Batch.Error) -> Bool {
+            unsafe header(try position(index)).pointee.header.msg_flags & Int32(truncatingIfNeeded: MSG_TRUNC) != 0
         }
 
-        public func segment(at index: Cardinal) -> Cardinal? {
-            let position = position(index)
-            let size = unsafe swift_udp_segment_received(&headers[position].header)
+        public func segment(at index: Cardinal) throws(Linux.Kernel.Socket.Batch.Error) -> Cardinal? {
+            let size = unsafe swift_udp_segment_received(&header(try position(index)).pointee.header)
             return size > 0 ? Cardinal(UInt(size)) : nil
         }
     }

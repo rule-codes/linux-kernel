@@ -19,8 +19,8 @@
             let queued = Int(bitPattern: count)
             let result = unsafe swift_sendmmsg(
                 socket._rawValue,
-                headers.baseAddress.unsafelyUnwrapped + first,
-                UInt32(queued - first),
+                header(first),
+                UInt32(truncatingIfNeeded: queued &- first),
                 Int32(options)
             )
             guard result >= 0 else {
@@ -34,33 +34,28 @@
             options: ISO.`9945`.Kernel.Socket.Message.Options = []
         ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
             count = 0
-            let number = Int(bitPattern: slots)
-            for index in 0..<number {
+            for index in unsafe headers.indices {
                 reset(index)
-                let datagram = unsafe datagram(index)
-                unsafe headers[index].header.msg_name = UnsafeMutableRawPointer(
-                    datagram.pointer(to: \.address).unsafelyUnwrapped
-                )
-                unsafe headers[index].header.msg_namelen = socklen_t(MemoryLayout<sockaddr_storage>.size)
-                unsafe headers[index].header.msg_control = UnsafeMutableRawPointer(
-                    datagram.pointer(to: \.control).unsafelyUnwrapped
-                )
-                unsafe headers[index].header.msg_controllen = numericCast(
-                    MemoryLayout<(UInt64, UInt64, UInt64, UInt64)>.size
+                let header = unsafe header(index)
+                unsafe header.pointee.header.msg_name = address(index)
+                unsafe header.pointee.header.msg_namelen = .init(truncatingIfNeeded: MemoryLayout<sockaddr_storage>.size)
+                unsafe header.pointee.header.msg_control = control(index)
+                unsafe header.pointee.header.msg_controllen = .init(
+                    truncatingIfNeeded: MemoryLayout<(UInt64, UInt64, UInt64, UInt64)>.size
                 )
             }
             let result = unsafe swift_recvmmsg(
                 socket._rawValue,
-                headers.baseAddress.unsafelyUnwrapped,
-                UInt32(number),
+                headers.baseAddress,
+                UInt32(truncatingIfNeeded: headers.count),
                 Int32(options)
             )
             guard result >= 0 else {
                 throw ISO.`9945`.Kernel.Socket.Error(code: .posix(errno))
             }
-            for index in 0..<Int(result) {
-                unsafe datagram(index).pointee.vector.iov_len = min(
-                    Int(headers[index].length),
+            for index in unsafe headers.indices.prefix(Int(result)) {
+                unsafe vector(index).pointee.iov_len = min(
+                    Int(header(index).pointee.length),
                     Int(bitPattern: capacity)
                 )
             }

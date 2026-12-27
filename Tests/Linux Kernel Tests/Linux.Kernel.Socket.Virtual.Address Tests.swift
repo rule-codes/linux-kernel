@@ -25,6 +25,13 @@
         @Test func `the storage of another family is no address`() {
             #expect(Address(ISO.`9945`.Kernel.Socket.Address.IPv4.loopback(port: 1).storage) == nil)
         }
+
+        @Test func `the kernel's reserved contexts and port have their numbers`() {
+            typealias Virtual = Linux.Kernel.Socket.Virtual
+            let contexts: [Virtual.Context] = [.any, .hypervisor, .local, .host]
+            #expect(contexts.map { UInt32($0) } == [0xFFFF_FFFF, 0, 1, 2])
+            #expect(UInt32(Virtual.Port.any) == 0xFFFF_FFFF)
+        }
     }
 
 #endif

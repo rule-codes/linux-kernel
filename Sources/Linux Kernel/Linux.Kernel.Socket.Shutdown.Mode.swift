@@ -15,11 +15,11 @@
 
     extension Linux.Kernel.Socket.Shutdown.Mode {
 
-        public static let read = Self(rawValue: Int32(SHUT_RD))
+        public static let read = Self(rawValue: Int32(truncatingIfNeeded: SHUT_RD))
 
-        public static let write = Self(rawValue: Int32(SHUT_WR))
+        public static let write = Self(rawValue: Int32(truncatingIfNeeded: SHUT_WR))
 
-        public static let both = Self(rawValue: Int32(SHUT_RDWR))
+        public static let both = Self(rawValue: Int32(truncatingIfNeeded: SHUT_RDWR))
     }
 
 #endif

@@ -23,27 +23,25 @@
 
     extension Linux.Kernel.Inotify.Event {
 
-        private static var header: Int { 16 }
-
         public static func decode(_ bytes: Span<UInt8>) throws(Linux.Kernel.Inotify.Error) -> [Self] {
             var events: [Self] = []
-            var offset = 0
-            while offset < bytes.count {
-                guard bytes.count - offset >= header else { throw .truncated }
-                let descriptor = Int32(bitPattern: word(bytes, at: offset))
-                let mask = word(bytes, at: offset + 4)
-                let cookie = word(bytes, at: offset + 8)
-                let length = Int(word(bytes, at: offset + 12))
-                offset += header
-                guard bytes.count - offset >= length else { throw .truncated }
+            var rest = bytes
+            while !rest.isEmpty {
+                guard rest.count >= 16 else { throw .truncated }
+                let descriptor = Int32(bitPattern: word(rest, at: 0))
+                let mask = word(rest, at: 4)
+                let cookie = word(rest, at: 8)
+                let length = Int(word(rest, at: 12))
+                rest = rest.extracting(droppingFirst: 16)
+                guard rest.count >= length else { throw .truncated }
                 var name: [UInt8] = []
                 name.reserveCapacity(length)
-                for index in offset..<(offset + length) {
-                    let byte = bytes[index]
+                for index in rest.indices.prefix(length) {
+                    let byte = rest[index]
                     if byte == 0 { break }
                     name.append(byte)
                 }
-                offset += length
+                rest = rest.extracting(droppingFirst: length)
                 events.append(
                     Self(
                         watch: descriptor < 0 ? nil : Linux.Kernel.Inotify.Watch(rawValue: descriptor),

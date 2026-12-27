@@ -16,9 +16,9 @@
 
     extension Linux.Kernel.Inotify.Options {
 
-        public static let cloexec = Self(rawValue: Int32(IN_CLOEXEC))
+        public static let cloexec = Self(rawValue: Int32(truncatingIfNeeded: IN_CLOEXEC))
 
-        public static let nonblock = Self(rawValue: Int32(IN_NONBLOCK))
+        public static let nonblock = Self(rawValue: Int32(truncatingIfNeeded: IN_NONBLOCK))
     }
 
     extension Int32 {

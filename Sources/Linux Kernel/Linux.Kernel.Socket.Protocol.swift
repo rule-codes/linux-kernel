@@ -19,13 +19,13 @@
 
         public static let auto = Self(rawValue: 0)
 
-        public static let tcp = Self(rawValue: Int32(IPPROTO_TCP))
+        public static let tcp = Self(rawValue: Int32(truncatingIfNeeded: IPPROTO_TCP))
 
-        public static let udp = Self(rawValue: Int32(IPPROTO_UDP))
+        public static let udp = Self(rawValue: Int32(truncatingIfNeeded: IPPROTO_UDP))
 
-        public static let raw = Self(rawValue: Int32(IPPROTO_RAW))
+        public static let raw = Self(rawValue: Int32(truncatingIfNeeded: IPPROTO_RAW))
 
-        public static let sctp = Self(rawValue: Int32(IPPROTO_SCTP))
+        public static let sctp = Self(rawValue: Int32(truncatingIfNeeded: IPPROTO_SCTP))
     }
 
 #endif

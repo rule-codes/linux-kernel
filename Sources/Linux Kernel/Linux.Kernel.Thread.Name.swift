@@ -34,20 +34,19 @@ extension Linux.Kernel.Thread.Name {
     public static var capacity: Int { 15 }
 
     public var bytes: [UInt8] {
-        (0..<count).map { storage[$0] }
+        storage.indices.prefix { storage[$0] != 0 }.map { storage[$0] }
     }
 }
 
 extension Linux.Kernel.Thread.Name: Equatable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.count == rhs.count && (0..<lhs.count).allSatisfy { lhs.storage[$0] == rhs.storage[$0] }
+        lhs.storage.indices.allSatisfy { lhs.storage[$0] == rhs.storage[$0] }
     }
 }
 
 extension Linux.Kernel.Thread.Name: Hashable {
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(count)
-        for index in 0..<count { hasher.combine(storage[index]) }
+        for index in storage.indices { hasher.combine(storage[index]) }
     }
 }
 

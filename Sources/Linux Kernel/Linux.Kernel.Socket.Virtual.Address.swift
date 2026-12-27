@@ -27,7 +27,7 @@
 
         public var storage: ISO.`9945`.Kernel.Socket.Address.Storage {
             var value = sockaddr_vm()
-            value.svm_family = sa_family_t(AF_VSOCK)
+            value.svm_family = sa_family_t(truncatingIfNeeded: AF_VSOCK)
             value.svm_cid = UInt32(context)
             value.svm_port = UInt32(port)
             var result = ISO.`9945`.Kernel.Socket.Address.Storage()

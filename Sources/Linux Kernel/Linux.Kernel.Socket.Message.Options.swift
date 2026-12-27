@@ -6,9 +6,9 @@
 
     extension ISO.`9945`.Kernel.Socket.Message.Options {
 
-        public static let more = Self(rawValue: Int32(MSG_MORE))
+        public static let more = Self(rawValue: Int32(truncatingIfNeeded: MSG_MORE))
 
-        public static let confirm = Self(rawValue: Int32(MSG_CONFIRM))
+        public static let confirm = Self(rawValue: Int32(truncatingIfNeeded: MSG_CONFIRM))
 
         public static let waitForOne = Self(rawValue: 0x10000)
     }

@@ -17,39 +17,14 @@ extension Linux.Kernel.Thread {
             tid: Int32 = 0,
             cores: Set<Int>
         ) throws(Linux.Kernel.Thread.Affinity.Error) {
-            var mask = cpu_set_t()
-
-            withUnsafeMutablePointer(to: &mask) { ptr in
-                let rawPtr = UnsafeMutableRawPointer(ptr)
-                unsafe rawPtr.initializeMemory(
-                    as: UInt8.self,
-                    repeating: 0,
-                    count: MemoryLayout<cpu_set_t>.size
-                )
+            var mask = InlineArray<16, UInt64>(repeating: 0)
+            for core in cores {
+                guard core >= 0, core < 1024 else { throw .platform(.posix(EINVAL)) }
+                mask[core / 64] |= 1 << UInt64(core % 64)
             }
-
-            for cpu in cores {
-                withUnsafeMutablePointer(to: &mask) { maskPtr in
-                    let cpusPerLong = MemoryLayout<UInt>.size * 8
-                    let index = cpu / cpusPerLong
-                    let offset = cpu % cpusPerLong
-                    unsafe maskPtr.withMemoryRebound(
-                        to: UInt.self,
-                        capacity: MemoryLayout<cpu_set_t>.size / MemoryLayout<UInt>.size
-                    ) { longs in
-                        unsafe longs[index] |= UInt(1) << offset
-                    }
-                }
+            let result = mask.span.withUnsafeBytes { bytes in
+                unsafe swift_sched_setaffinity(tid, bytes.count, bytes.baseAddress)
             }
-
-            let result = withUnsafePointer(to: &mask) { maskPtr -> Int32 in
-                unsafe swift_sched_setaffinity(
-                    tid,
-                    MemoryLayout<cpu_set_t>.size,
-                    UnsafeRawPointer(maskPtr)
-                )
-            }
-
             guard result == 0 else {
                 throw .platform(.posix(errno))
             }
@@ -58,38 +33,25 @@ extension Linux.Kernel.Thread {
         public static func cores(
             tid: Int32 = 0
         ) throws(Linux.Kernel.Thread.Affinity.Error) -> Set<Int> {
-            let bitsPerWord = MemoryLayout<UInt>.size * 8
-            let capacity = MemoryLayout<cpu_set_t>.size / MemoryLayout<UInt>.size
-            var mask = cpu_set_t()
-
-            let written = withUnsafeMutablePointer(to: &mask) { maskPtr -> Int32 in
-                unsafe swift_sched_getaffinity(
-                    tid,
-                    MemoryLayout<cpu_set_t>.size,
-                    UnsafeMutableRawPointer(maskPtr)
-                )
+            var mask = InlineArray<16, UInt64>(repeating: 0)
+            var span = mask.mutableSpan
+            let written = span.withUnsafeMutableBytes { bytes in
+                unsafe swift_sched_getaffinity(tid, bytes.count, bytes.baseAddress)
             }
-
             guard written >= 0 else {
                 throw .platform(.posix(errno))
             }
-
-            let words = Swift::min(Int(written) / MemoryLayout<UInt>.size, capacity)
-            return withUnsafeMutablePointer(to: &mask) { maskPtr in
-                unsafe maskPtr.withMemoryRebound(to: UInt.self, capacity: capacity) { longs in
-                    var count = 0
-                    for index in 0..<words { count += unsafe longs[index].nonzeroBitCount }
-                    var cores = Set<Int>(minimumCapacity: count)
-                    for index in 0..<words {
-                        var word = unsafe longs[index]
-                        while word != 0 {
-                            cores.insert(index * bitsPerWord + word.trailingZeroBitCount)
-                            word &= word - 1
-                        }
-                    }
-                    return cores
+            var count = 0
+            for index in mask.indices { count &+= mask[index].nonzeroBitCount }
+            var cores = Set<Int>(minimumCapacity: count)
+            for index in mask.indices {
+                var word = mask[index]
+                while word != 0 {
+                    cores.insert(index &* 64 &+ word.trailingZeroBitCount)
+                    word &= word - 1
                 }
             }
+            return cores
         }
     }
 

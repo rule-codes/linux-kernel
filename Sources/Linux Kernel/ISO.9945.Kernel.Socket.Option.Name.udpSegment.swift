@@ -6,9 +6,9 @@
 
     extension ISO.`9945`.Kernel.Socket.Option.Name {
 
-        public static let udpSegment = Self(rawValue: Int32(swift_udp_segment))
+        public static let udpSegment = Self(rawValue: Int32(truncatingIfNeeded: swift_udp_segment))
 
-        public static let udpReceiveOffload = Self(rawValue: Int32(swift_udp_gro))
+        public static let udpReceiveOffload = Self(rawValue: Int32(truncatingIfNeeded: swift_udp_gro))
     }
 
 #endif

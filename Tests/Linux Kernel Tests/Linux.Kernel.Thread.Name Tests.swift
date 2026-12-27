@@ -17,6 +17,15 @@ extension Linux.Kernel.Thread.Name.Test.Unit {
         let name = try Linux.Kernel.Thread.Name("worker")
         #expect(name.count == 6)
         #expect(name.description == "worker")
+        #expect(name.bytes == Array("worker".utf8))
+    }
+
+    @Test func `names are equal when their bytes are`() throws {
+        let name = try Linux.Kernel.Thread.Name("worker")
+        let names = try Set(["worker", "workes", "work", ""].map { try Linux.Kernel.Thread.Name($0) })
+        #expect(names.count == 4)
+        #expect(names.contains(name))
+        #expect(try name != Linux.Kernel.Thread.Name("worker-2"))
     }
 
     #if os(Linux)
@@ -34,6 +43,7 @@ extension Linux.Kernel.Thread.Name.Test.`Edge Case` {
     @Test func `15 bytes is accepted`() throws {
         let name = try Linux.Kernel.Thread.Name("123456789012345")
         #expect(name.count == 15)
+        #expect(name.description == "123456789012345")
     }
 
     @Test func `16 bytes is refused`() {
