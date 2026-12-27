@@ -49,6 +49,14 @@
             #expect(fixed.line(at: UInt(line.start), loadedAt: 4096) != nil)
             #expect(moved.line(at: UInt(line.start) + 4096, loadedAt: 4096) != nil)
 
+            #expect(moved.lines.allSatisfy { $0.start < $0.end })
+            let isolated = zip(moved.lines, moved.lines.dropFirst()).first { line, next in
+                line.number > 0 && line.end < next.start
+            }
+            let end = try #require(isolated).0.end
+            #expect(moved.line(at: UInt(end) - 1, loadedAt: 0) != nil)
+            #expect(moved.line(at: UInt(end), loadedAt: 0) == nil)
+
             #expect(moved.function(at: 0, loadedAt: 0) == nil)
             #expect(moved.line(at: 0, loadedAt: 0) == nil)
             let last = try #require(moved.functions.last)
