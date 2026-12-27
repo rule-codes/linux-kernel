@@ -25,7 +25,7 @@
         }
 
         public func register(emptyFiles count: File.Count) throws(Error) {
-            let empty = [Int32](repeating: -1, count: Int(clamping: min(UInt(count), Self.refusedFiles)))
+            let empty = [Int32](repeating: -1, count: Int(UInt32(clamping: min(UInt(count), Self.refusedFiles))))
             try self.register(files: empty.span)
         }
 

@@ -1,0 +1,114 @@
+[
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Event.Descriptor.swift init unseen",
+    "digest": "a4cfa03a49acf653-6271289f780d0b22",
+    "claim": "safe",
+    "reason": "eventfd(2) takes every initial value and every flag set, handed over as two numbers; what it refuses it answers with -1, and guard fd >= 0 on the next line gives nil.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Event.Descriptor.swift read unseen",
+    "digest": "74ae2ec2bada0d30-25369ded6410e6f6",
+    "claim": "safe",
+    "reason": "read(2) takes every descriptor number and answers a wrong one with -1. It writes at most the MemoryLayout<UInt64>.size bytes named in the call, into the local value of that type, and the guard after it throws for any other count.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Event.Descriptor.swift add unseen",
+    "digest": "b644a582239bc692-d193fcc29271957e",
+    "claim": "safe",
+    "reason": "write(2) takes every descriptor number and answers a wrong one with -1. It reads the MemoryLayout<UInt64>.size bytes named in the call from the local var value of that type.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift create unseen",
+    "digest": "1c90bea33a74b9c7-3bfdc7fa70c3a0c3",
+    "claim": "safe",
+    "reason": "epoll_create1(2) takes every flag set, handed over as a number; what it refuses it answers with -1, and guard epfd >= 0 on the next line throws.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift ctl unseen",
+    "digest": "f47f1ae878ed1481-2f0ec87dde0f599b",
+    "claim": "safe",
+    "reason": "epoll_ctl(2) takes every number for the descriptors and the operation and answers a wrong one with -1, on which the guard around the call throws. The event is the local var cEvent, which lives through the call.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift wait unseen",
+    "digest": "aa720d8632fb7468-c0e4e8e6f09e24da",
+    "claim": "safe",
+    "reason": "A capacity below 0 is what it does not take. count is the smaller of events.count, which guard !events.isEmpty makes at least 1, and 1024 / MemoryLayout<epoll_event>.stride, a positive constant.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift wait unseen",
+    "digest": "67fa095130f9e5ed-c0e4e8e6f09e24da",
+    "claim": "safe",
+    "reason": "epoll_wait(2) takes every descriptor number and every timeout and answers a wrong one with -1, on which the guard around the call throws. It writes at most Int32(clamping: count) events, and the buffer is made with the capacity count.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift wait index",
+    "digest": "ae15b49922afd7da-c0e4e8e6f09e24da",
+    "claim": "safe",
+    "reason": "index comes from events.indices in the head of the loop, and the loop only replaces elements, so events keeps its count.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring+Probe.swift supports unseen",
+    "digest": "2f3ece55572bbf04-edb98ba97bde86e7",
+    "claim": "safe",
+    "reason": "The function of Linux Kernel Shims takes every descriptor number and all 256 values of the opcode: its table has room for 256 operations, and it gives -1 where the kernel refuses, on which guard result >= 0 leaves.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.Mapping.swift init unseen",
+    "digest": "728c8207a86eea4c-365a53bcc43bf1b3",
+    "claim": "safe",
+    "reason": "mmap(2) takes every size, flag set, descriptor number and offset and answers what it refuses with MAP_FAILED, on which the guard around the call throws. The address is nil, so no mapping is replaced.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.Mapping.swift deinit unseen",
+    "digest": "3fda7470f4f04a26-39506932dfb5092f",
+    "claim": "safe",
+    "reason": "munmap(2) answers a range it refuses with -1. base and size are written only in init, by the mmap that made this mapping, and the type is ~Copyable, so its deinit runs once.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.Submission.Queue.Entry.swift init unseen",
+    "digest": "67bd146fc8d2b8f9-c1716396b58c9c86",
+    "claim": "safe",
+    "reason": "It does not take a source longer than the destination. The source is the parameter bytes, an InlineArray of 64 UInt8, and the destination is cValue, an io_uring_sqe, which the kernel's interface and the struct in Linux Kernel Shims make 64 bytes.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.swift setup unseen",
+    "digest": "7ca9390b909e3f0a-a709956412ecc6b3",
+    "claim": "safe",
+    "reason": "io_uring_setup(2) takes every number of entries and every parameter and answers what it refuses with -1, on which guard fd >= 0 throws. cParams is a local var of the kernel's struct.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.swift enter unseen",
+    "digest": "b159f37af025fe46-09e842c7c1405af5",
+    "claim": "safe",
+    "reason": "io_uring_enter(2) takes every descriptor number, count and flag set and answers what it refuses with -1, which submitted(_:) throws. The signal mask is nil with the size 0.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.swift enter unseen",
+    "digest": "0bbb3b3e852df67e-b429767ed7a91148",
+    "claim": "safe",
+    "reason": "io_uring_enter(2) takes every descriptor number, count, flag set and time and answers what it refuses with -1, which submitted(_:) throws. The function of Linux Kernel Shims keeps the time in a struct of its own.",
+    "writer": 10156
+  },
+  {
+    "place": "Sources/Linux Kernel/Linux.Kernel.IO.Uring.swift register unseen",
+    "digest": "c87678e2053a9d99-bb6744a94773c589",
+    "claim": "safe",
+    "reason": "io_uring_register(2) takes every descriptor number, opcode, address and count and answers what it refuses, an address it cannot read included, with -1, on which guard result >= 0 throws.",
+    "writer": 10156
+  }
+]

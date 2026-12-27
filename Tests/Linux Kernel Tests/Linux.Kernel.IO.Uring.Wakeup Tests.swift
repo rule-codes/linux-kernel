@@ -389,6 +389,13 @@
             #expect((distance == (Int(raw.cq_off.head) - Int(raw.sq_off.head)) / 4) == isShared)
         }
 
+        @Test func `a ring is not made with parameters no ring reported`() throws {
+            var params = Uring.Params()
+            let descriptor = try Uring.setup(entries: 2, params: &params)
+            let refused = refusal(of: descriptor, params: .init())
+            #expect(refused == .setup(.EINVAL))
+        }
+
         @Test func `a ring of the largest numbers is refused`() throws {
             var raw = io_uring_params()
             let descriptor = unsafe swift_io_uring_setup(2, &raw)
