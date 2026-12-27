@@ -6,7 +6,7 @@ extension Swift.Array {
         while let middle = rest.dropFirst(rest.count / 2).first {
             if start(middle) <= value {
                 found = middle
-                rest = rest.dropFirst(rest.count / 2 &+ 1)
+                rest = rest.dropFirst(rest.count / 2).dropFirst()
             } else {
                 rest = rest.prefix(rest.count / 2)
             }

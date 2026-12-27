@@ -48,14 +48,15 @@ extension Linux.Control.Group.Hierarchy {
         let point = mount.point == "/" ? "" : mount.point
         var directories: [Path] = []
         directories.reserveCapacity(names.count + 1)
-        for depth in (0...names.count).reversed() {
-            let directory = point + names.prefix(depth).map { "/" + $0 }.joined()
+        var rest = names[...]
+        repeat {
+            let directory = point + rest.map { "/" + $0 }.joined()
             do throws(Path.Error) {
                 directories.append(try Path(validating: directory.isEmpty ? "/" : directory))
             } catch {
                 continue
             }
-        }
+        } while rest.popLast() != nil
         self.init(isUnified: mount.isUnified, directories: directories)
     }
 }
