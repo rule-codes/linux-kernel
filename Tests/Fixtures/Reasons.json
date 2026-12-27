@@ -638,42 +638,42 @@
   },
   {
     "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Module.Line.swift all precondition",
-    "digest": "0e338be72c25173b-648f0ad8c3baa803",
+    "digest": "e976d7a82718d9a0-1b2ac9721c076083",
     "claim": "safe",
     "reason": "A number below 0 is what it does not take. file.directory is unsigned, and Int(clamping:) of it is 0 or more; a number past the end gives no directory.",
     "writer": 10162
   },
   {
     "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Module.Line.swift all precondition",
-    "digest": "99a802e448c0ed50-648f0ad8c3baa803",
+    "digest": "a6647dfe50e5a08e-1b2ac9721c076083",
     "claim": "safe",
     "reason": "A number below 0 is what it does not take. row.file is unsigned, and Int(clamping:) of it is 0 or more; a number past the end gives no path.",
     "writer": 10162
   },
   {
     "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift names unseen",
-    "digest": "b702567c961906c9-30b9513c3517d97d",
+    "digest": "25b42ff1bc6c5c16-51c99aca82a5a379",
     "claim": "safe",
     "reason": "dladdr(3) takes every address and answers one of no module with 0, on which guard found != 0 goes on. It writes only into the five local vars declared above the call.",
     "writer": 10162
   },
   {
     "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
-    "digest": "76530cb4c838f203-e410095814f191bf",
+    "digest": "76530cb4c838f203-18a324aac19f00c7",
     "claim": "safe",
     "reason": "fopen(3) takes every path that ends in 0 and answers what it cannot open with NULL, on which the guard around the call gives no bytes.",
     "writer": 10162
   },
   {
     "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
-    "digest": "93514edaa5890b57-e410095814f191bf",
+    "digest": "93514edaa5890b57-18a324aac19f00c7",
     "claim": "safe",
     "reason": "stream is what fopen gave, not NULL by the guard above, and the defer closes it once, when the function ends.",
     "writer": 10162
   },
   {
     "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
-    "digest": "a3aa69dbedec6ddb-e410095814f191bf",
+    "digest": "a3aa69dbedec6ddb-18a324aac19f00c7",
     "claim": "safe",
     "reason": "fread(3) writes at most the $0.count bytes named in the call into block, the local array whose bytes these are; stream is open until the defer above runs.",
     "writer": 10162
