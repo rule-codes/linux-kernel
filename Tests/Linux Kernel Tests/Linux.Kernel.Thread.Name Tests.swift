@@ -1,3 +1,4 @@
+import ISO_9945_Kernel_Thread
 import Linux_Kernel
 import Testing
 
@@ -35,6 +36,14 @@ extension Linux.Kernel.Thread.Name.Test.Unit {
             let name = try Linux.Kernel.Thread.Name("rule-codes-test")
             try Linux.Kernel.Thread.Name.set(name)
             #expect(try Linux.Kernel.Thread.Name.current() == name)
+        }
+
+        @Test func `the name of a thread is read by its identity`() throws {
+            let previous = try Linux.Kernel.Thread.Name.current()
+            defer { try? Linux.Kernel.Thread.Name.set(previous) }
+            let name = try Linux.Kernel.Thread.Name("identity-test")
+            try Linux.Kernel.Thread.Name.set(name)
+            #expect(try Linux.Kernel.Thread.Name(of: .current) == name)
         }
     #endif
 }
