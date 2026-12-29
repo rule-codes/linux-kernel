@@ -1,6 +1,7 @@
 #if os(Linux)
 
     import ISO_9945
+    import ISO_9945_C_Library
     import ISO_9945_Kernel_Socket
     import Linux_Kernel
     import Testing
@@ -24,6 +25,16 @@
 
         @Test func `the storage of another family is no address`() {
             #expect(Address(ISO.`9945`.Kernel.Socket.Address.IPv4.loopback(port: 1).storage) == nil)
+        }
+
+        @Test func `the machine's own context is read where the kernel has vsock`() {
+            typealias Virtual = Linux.Kernel.Socket.Virtual
+            do throws(ISO.`9945`.Kernel.Socket.Error) {
+                #expect(try Virtual.Context.current() != .hypervisor)
+            } catch {
+                let isReadable = unsafe access("/dev/vsock", R_OK) == 0
+                #expect(!isReadable)
+            }
         }
 
         @Test func `the kernel's reserved contexts and port have their numbers`() {

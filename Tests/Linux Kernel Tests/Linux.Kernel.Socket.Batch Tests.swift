@@ -4,6 +4,7 @@
     import Error
     import ISO_9945
     import ISO_9945_C_Library
+    import ISO_9945_Kernel_File
     import ISO_9945_Kernel_Socket
     import Linux_Kernel
     import Testing
@@ -75,6 +76,59 @@
             let first = try incoming.bytes(at: 1)[0]
             #expect(length == 4)
             #expect(first == Self.bytes("e")[0])
+        }
+
+        @Test func `messages in the caller's memory are sent and received in one call each`() throws {
+            typealias Header = Socket.Message.Header
+            let link = try Link()
+            try Socket.Connect.connect(link.sender, address: link.address, length: link.length)
+            var outgoing: [UInt8] = [1, 2, 3]
+            let sent = try outgoing.withUnsafeMutableBytes { bytes in
+                var segments = unsafe [
+                    ISO.`9945`.Kernel.IO.Vector.Segment(UnsafeMutableRawBufferPointer(rebasing: bytes[..<2])),
+                    ISO.`9945`.Kernel.IO.Vector.Segment(UnsafeMutableRawBufferPointer(rebasing: bytes[2...])),
+                ]
+                return try segments.withUnsafeMutableBufferPointer { segments in
+                    var messages = (0..<2).map { index in
+                        var header = Header()
+                        header.vectors = unsafe .init(pointer: segments.baseAddress! + index, count: 1)
+                        return Batch.Message(header: header)
+                    }
+                    return try messages.withUnsafeMutableBufferPointer {
+                        try unsafe Batch.send($0, on: link.sender)
+                    }
+                }
+            }
+            #expect(sent == 2)
+            var incoming = [UInt8](repeating: 0, count: 8)
+            var names = [Socket.Address.Storage(), Socket.Address.Storage()]
+            let lengths = try incoming.withUnsafeMutableBytes { bytes in
+                var segments = unsafe [
+                    ISO.`9945`.Kernel.IO.Vector.Segment(UnsafeMutableRawBufferPointer(rebasing: bytes[..<4])),
+                    ISO.`9945`.Kernel.IO.Vector.Segment(UnsafeMutableRawBufferPointer(rebasing: bytes[4...])),
+                ]
+                return try segments.withUnsafeMutableBufferPointer { segments in
+                    try names.withUnsafeMutableBufferPointer { names in
+                        var messages = (0..<2).map { index in
+                            var header = Header()
+                            header.name = unsafe .init(
+                                pointer: UnsafeMutableRawPointer(names.baseAddress! + index),
+                                length: Socket.Address.Storage.size
+                            )
+                            header.vectors = unsafe .init(pointer: segments.baseAddress! + index, count: 1)
+                            return Batch.Message(header: header)
+                        }
+                        let count = try messages.withUnsafeMutableBufferPointer {
+                            try unsafe Batch.receive($0, on: link.receiver, options: .waitForOne)
+                        }
+                        #expect(count == 2)
+                        return messages.map(\.length)
+                    }
+                }
+            }
+            #expect(lengths == [2, 1])
+            #expect(incoming == [1, 2, 0, 0, 3, 0, 0, 0])
+            #expect(names.allSatisfy { $0.family == .inet })
         }
 
         @Test func `a batch refuses what does not fit`() throws {

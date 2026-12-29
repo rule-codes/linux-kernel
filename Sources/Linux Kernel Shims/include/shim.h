@@ -11,7 +11,10 @@
 #include <sys/syscall.h>
 #include <stdint.h>
 
+#include <errno.h>
 #include <fcntl.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
 
 #ifndef AT_EMPTY_PATH
 #define AT_EMPTY_PATH 0x1000
@@ -434,6 +437,18 @@ static inline int swift_sendmmsg(int fd, struct swift_mmsghdr *messages, unsigne
 
 static inline int swift_recvmmsg(int fd, struct swift_mmsghdr *messages, unsigned int count, int flags) {
     return (int)syscall(SYS_recvmmsg, fd, messages, count, flags, (void *)0);
+}
+
+static inline int swift_vsock_local_context(uint32_t *context) {
+    int fd = open("/dev/vsock", O_RDONLY | O_CLOEXEC);
+    if (fd < 0) {
+        return -1;
+    }
+    int result = ioctl(fd, _IO(7, 0xb9), context);
+    int error = errno;
+    close(fd);
+    errno = error;
+    return result;
 }
 
 static inline void swift_udp_segment_set(struct msghdr *message, uint64_t *control, uint16_t size) {
