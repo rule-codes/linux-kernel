@@ -1,10 +1,10 @@
 # linux-kernel
 
-Use this package when you need what only Linux offers beyond POSIX: eventfd, epoll, io_uring, signalfd, timerfd and pidfd, reflink clones and copy_file_range, renameat2, statx, openat2, extended attributes, thread affinity, and reading CPU and memory topology from sysfs.
+Use this package when you need what only Linux offers beyond POSIX: eventfd, epoll, io_uring, signalfd, timerfd and pidfd, reflink clones and copy_file_range, renameat2, statx, openat2, extended attributes, getrandom, thread affinity, and reading CPU and memory topology from sysfs.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -20,19 +20,11 @@ Module `Either` here has the same name as the one of pointfreeco/swift-prelude; 
 
 `.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
 
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
-
 Module `Path` here has the same name as the one of mxcl/path.swift; to use both, write:
 
 `.product(name: "Path", package: "path.swift", moduleAliases: ["Path": "MXPath"])`
 
 Module `Path` here has the same name as the one of mxcl/swift-sh, and no alias is known to build both into one app.
-
-Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
-
-`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 
@@ -249,6 +241,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Linux.Kernel.Socket` (enum)
 - `Linux.Kernel.Socket.Batch` (struct)
 - `Linux.Kernel.Socket.Batch.Error` (enum)
+- `Linux.Kernel.Socket.Batch.Message` (struct)
 - `Linux.Kernel.Socket.Protocol` (struct)
 - `Linux.Kernel.Socket.Send` (enum)
 - `Linux.Kernel.Socket.Shutdown` (enum)
@@ -308,6 +301,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Linux.Process.Mapping.Backing.Region` (enum)
 - `Linux.Process.Mapping.Device` (struct)
 - `Linux.Process.Mapping.Permissions` (struct)
+- `Linux.Process.Rollup` (struct)
 - `Linux.Process.Status` (struct)
 - `Linux.Process.Transfer` (struct)
 - `Linux.Process.Transfer.Bytes` (struct)
