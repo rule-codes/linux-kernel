@@ -41,7 +41,7 @@
                     throw .exists
 
                 case ENOSYS, EINVAL, EOPNOTSUPP:
-                    throw .notSupported
+                    throw .notSupported(code)
 
                 case EPERM, EACCES:
                     throw .permission(code)

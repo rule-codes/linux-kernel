@@ -185,7 +185,7 @@
             let directory = try Directory()
             try directory.write("one", to: "a")
             let a = "\(directory.path)/a"
-            #expect(throws: ISO.`9945`.Kernel.File.Rename.Error.notSupported) {
+            #expect(throws: ISO.`9945`.Kernel.File.Rename.Error.notSupported(.posix(EINVAL))) {
                 try unsafe File.Rename.renameat2(
                     oldDirFD: AT_FDCWD,
                     oldPath: a,
