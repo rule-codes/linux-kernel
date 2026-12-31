@@ -11,3 +11,17 @@ int swift_pthread_getname(uintptr_t thread, char *name, size_t size) {
     return pthread_getname_np((pthread_t)thread, name, size);
 }
 #endif
+
+#if defined(__linux__)
+/* mimalloc is the allocator of the static Linux SDK, and only its own thread can give back a heap. */
+#if !defined(__GLIBC__) && __has_include(<mimalloc.h>)
+#include <mimalloc.h>
+#define SWIFT_LINUX_MIMALLOC 1
+#endif
+
+void swift_linux_memory_collect(void) {
+#if defined(SWIFT_LINUX_MIMALLOC)
+    mi_collect(true);
+#endif
+}
+#endif

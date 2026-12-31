@@ -577,6 +577,8 @@ static inline void *swift_RTLD_NEXT(void) {
 #endif
 }
 
+void swift_linux_memory_collect(void);
+
 #endif
 
 #endif

@@ -1,4 +1,4 @@
-public import Linux_Kernel
+public import Linux
 
 extension Linux.Memory {
 
