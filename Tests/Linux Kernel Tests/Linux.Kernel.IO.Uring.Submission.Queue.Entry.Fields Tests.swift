@@ -1,4 +1,5 @@
 #if os(Linux)
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import ISO_9945_C_Library
@@ -326,7 +327,7 @@
     }
 
     extension Linux.Kernel.IO.Uring.Submission.Queue.Entry.`Fields Tests` {
-        @Test(.timeLimit(.minutes(1))) func `epoll control and epoll wait carry the event's address`() throws {
+        @Test(.hang) func `epoll control and epoll wait carry the event's address`() throws {
             let watched = try Kernel.Event.Descriptor.create()
             var entry = Entry()
             unsafe entry.epoll(

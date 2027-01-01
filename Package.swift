@@ -183,6 +183,7 @@ let package = Package(
                 .product(name: "Path", package: "path"),
                 .product(name: "DWARF", package: "dwarf"),
                 .product(name: "TIS ELF", package: "tis-elf"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -216,6 +217,7 @@ let package = Package(
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
                 .product(name: "Path", package: "path"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -250,6 +252,7 @@ let package = Package(
                 .product(name: "ISO 9945 Kernel System", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Socket", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Socket Address", package: "iso-9945"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ],

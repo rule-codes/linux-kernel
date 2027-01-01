@@ -2,6 +2,7 @@ import Error
 import ISO_9945_Kernel_File
 import ISO_9945_Kernel_Process
 import Path
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Linux_Kernel_Process
@@ -215,7 +216,7 @@ extension `Linux.Process.Map Tests`.Test.`Edge Case` {
             #expect(map.mappings == map.mappings.sorted { $0.range.lowerBound < $1.range.lowerBound })
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [0, 16383, 16384, 16385, 100_000])
+        @Test(.hang, arguments: [0, 16383, 16384, 16385, 100_000])
         func `a text of any length is read whole`(length: Int) throws {
             let name = "/tmp/linux-kernel-text-\(getpid())-\(length)"
             let bytes = (0..<length).map { UInt8(ascii: "a") + UInt8($0 % 26) }

@@ -1,6 +1,7 @@
 import ISO_9945_Kernel_File
 import ISO_9945_Kernel_Process
 import Path
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Linux_Kernel_Process
@@ -112,7 +113,7 @@ extension `Linux.Mount Tests`.Test.`Edge Case` {
             #expect((mount.kind == "proc") == (name != "/"))
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a descriptor lies on the mount its path lies on`() throws {
+        @Test(.hang) func `a descriptor lies on the mount its path lies on`() throws {
             let table = try Linux.Mount.Table(of: .current)
             let raw = unsafe open("/proc/self/stat", O_RDONLY | O_CLOEXEC)
             try #require(raw >= 0)

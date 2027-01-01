@@ -1,4 +1,5 @@
 #if os(Linux)
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Error
     import Memory
@@ -44,7 +45,7 @@
     }
 
     extension Kernel.IO.Uring.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `setup with invalid entries throws`() throws {
             var params = Kernel.IO.Uring.Params()
 
@@ -59,7 +60,7 @@
 
     extension Kernel.IO.Uring.Test.Integration {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `nop round-trip through Slot coroutine`() throws {
 
             var params = Kernel.IO.Uring.Params()
@@ -98,7 +99,7 @@
             #expect(receivedResult == 0)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `batch nop submission via Slot`() throws {
             var params = Kernel.IO.Uring.Params()
             let fd = try Kernel.IO.Uring.setup(
@@ -135,7 +136,7 @@
             #expect(received == Set(tags))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `repeated next access without advance writes same slot`() throws {
             var params = Kernel.IO.Uring.Params()
             let fd = try Kernel.IO.Uring.setup(
@@ -169,7 +170,7 @@
             #expect(receivedData == secondData)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Slot.entry _modify writes through to mmap'd memory`() throws {
             var params = Kernel.IO.Uring.Params()
             let fd = try Kernel.IO.Uring.setup(

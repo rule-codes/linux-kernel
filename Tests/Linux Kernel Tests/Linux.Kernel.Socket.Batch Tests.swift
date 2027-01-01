@@ -7,10 +7,11 @@
     import ISO_9945_Kernel_File
     import ISO_9945_Kernel_Socket
     import Linux_Kernel
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension Linux.Kernel.Socket.Batch {
-        @Suite(.timeLimit(.minutes(1))) struct Test {}
+        @Suite(.hang) struct Test {}
     }
 
     extension Linux.Kernel.Socket.Batch.Test {

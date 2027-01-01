@@ -9,6 +9,7 @@
         import Linux_Kernel_Shims
     #endif
     import Linux_Kernel_Reference_Shims
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension Linux.Kernel.IO.Uring {
@@ -167,14 +168,14 @@
     }
 
     extension Linux.Kernel.IO.Uring.`Ring Tests` {
-        @Test(.timeLimit(.minutes(1))) func `a wait ends at its time limit`() throws {
+        @Test(.hang) func `a wait ends at its time limit`() throws {
             let uring = try ring()
             #expect(throws: Uring.Error.expired) {
                 try uring.enter(toSubmit: 0, minComplete: 1, timeout: .milliseconds(20), flags: [])
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a wait with a time limit ends by a completion`() throws {
+        @Test(.hang) func `a wait with a time limit ends by a completion`() throws {
             var uring = try ring()
             var delay = nanoseconds(20_000_000)
             try withUnsafePointer(to: &delay) { pointer in
@@ -187,7 +188,7 @@
             #expect(taken(uring) == [7])
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a call that submits says how much, not that its time ended`() throws {
+        @Test(.hang) func `a call that submits says how much, not that its time ended`() throws {
             var uring = try ring()
             submitNops(&uring, [1])
             let submitted = try uring.enter(
@@ -423,7 +424,7 @@
             #expect(throws: Uring.Error.self) { try uring.unregister(group: 3) }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a count past 32 bits asks for all there is`() throws {
+        @Test(.hang) func `a count past 32 bits asks for all there is`() throws {
             var params = Uring.Params()
             #expect(throws: Uring.Error.setup(.EINVAL)) {
                 _ = try Uring.setup(entries: .init(_unchecked: Cardinal(UInt.max)), params: &params)
@@ -475,7 +476,7 @@
             #expect(taken?.errorCode == .EINVAL)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a descriptor that is no ring is refused by the kernel`() throws {
+        @Test(.hang) func `a descriptor that is no ring is refused by the kernel`() throws {
             let uring = try ring()
             let null = ISO.`9945`.Kernel.Descriptor(_rawValue: unsafe open("/dev/null", O_RDONLY))
             try #require(dup2(null._rawValue, uring.ringDescriptor._rawValue) >= 0)
@@ -485,7 +486,8 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a signal interrupts a wait`() async {
+        @Test(.hang, .bug("https://github.com/rule-codes/Issues/issues/445"))
+        func `a signal interrupts a wait`() async {
             await #expect(processExitsWith: .success) {
                 signal(SIGALRM) { _ in }
                 var alarm = sigset_t()
@@ -511,7 +513,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a process without room for descriptors has no ring and no wakeup`() async {
+        @Test(.hang) func `a process without room for descriptors has no ring and no wakeup`() async {
             await #expect(processExitsWith: .success) {
                 let uring = try ring()
                 var supported = true
@@ -551,7 +553,7 @@
             #expect(fcntl(counter.descriptor._rawValue, F_GETFD) == FD_CLOEXEC)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `closing a descriptor ends its pipe`() throws {
+        @Test(.hang) func `closing a descriptor ends its pipe`() throws {
             let pipe = try Linux.Kernel.Pipe.pipe2(flags: .closeOnExec) as (read: Int32, write: Int32)
             let reader = ISO.`9945`.Kernel.Descriptor(_rawValue: pipe.read)
             Uring.close(ISO.`9945`.Kernel.Descriptor(_rawValue: pipe.write))

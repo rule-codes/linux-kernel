@@ -3,6 +3,7 @@
     import ISO_9945_C_Library
     @_spi(Syscall) import ISO_9945
     @_spi(Syscall) @testable import Linux_Kernel
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension Linux.Kernel.Event.Descriptor {
@@ -45,7 +46,7 @@
             Descriptor.signal(rawDescriptor: -1)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a signal to a descriptor that became another file is dropped`() {
+        @Test(.hang) func `a signal to a descriptor that became another file is dropped`() {
             let full = ISO.`9945`.Kernel.Descriptor(_rawValue: unsafe open("/dev/full", O_WRONLY))
             Descriptor.signal(rawDescriptor: full._rawValue)
         }

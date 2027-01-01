@@ -1,6 +1,7 @@
 #if os(Linux)
     import ISO_9945_C_Library
 
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import Error
@@ -41,7 +42,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `wait case stores error code`() {
             let code = Error::Error.Code.posix(EFAULT)
             let error = Kernel.Event.Poll.Error.wait(code)
@@ -78,7 +79,7 @@
             #expect(error.description.contains("epoll_ctl failed"))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `wait description format`() {
             let code = Error::Error.Code.posix(EFAULT)
             let error = Kernel.Event.Poll.Error.wait(code)

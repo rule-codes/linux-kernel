@@ -1,4 +1,5 @@
 #if os(Linux)
+    import Standard_Library_Extensions_Test_Support
     import Testing
     @testable import Linux_Kernel
 
@@ -51,7 +52,7 @@
             return result
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a pipe is written and read through registered buffers`() throws {
             var uring = try Self.ring()
             let storage = UnsafeMutableRawPointer.allocate(byteCount: Self.size * 2, alignment: Self.size)
@@ -100,7 +101,7 @@
             try uring.unregisterBuffers()
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a buffer index that is not registered fails with EFAULT`() throws {
             var uring = try Self.ring()
             let storage = UnsafeMutableRawPointer.allocate(byteCount: Self.size, alignment: Self.size)

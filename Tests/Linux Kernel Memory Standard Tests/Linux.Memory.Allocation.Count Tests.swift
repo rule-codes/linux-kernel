@@ -5,6 +5,7 @@
     import Linux_Kernel
     import Linux_Kernel_Memory_Standard
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     enum `Linux.Memory.Allocation.Count Tests` {}
@@ -81,7 +82,7 @@
             #expect(count.bytes >= 4096)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an allocation on another thread is in capture and not in measure`() {
             let before = Linux.Memory.Allocation.Count.capture()
             let count = Linux.Memory.Allocation.Count.measure {
