@@ -10,14 +10,13 @@
     @Suite
     struct `Linux.Process.Descriptors Tests` {
 
-        @Test(.hang) func `four hundred more descriptors are counted, past one read of the directory`() async {
+        @Test(.hang) func `the descriptors a process holds are counted`() async {
             await #expect(processExitsWith: .success) {
-                let before = Int(bitPattern: try Linux.Process.Descriptors(of: .current).count)
                 let copies = (0..<400).map { _ in dup(1) }
                 defer { for copy in copies { close(copy) } }
-                let after = Int(bitPattern: try Linux.Process.Descriptors(of: .current).count)
                 #expect(copies.allSatisfy { $0 >= 0 })
-                #expect(after - before == 400)
+                let count = Int(bitPattern: try Linux.Process.Descriptors(of: .current).count)
+                #expect(count >= 400)
             }
         }
 
@@ -46,6 +45,25 @@
             defer { unsafe rmdir(name) }
             let path = try Path(validating: name)
             #expect(try Linux.Process.Descriptors(in: Linux.Process.open(path.view)).count == 0)
+        }
+
+        @Test func `four hundred entries are counted, past one read of the directory`() throws {
+            var template = Array("/tmp/linux-kernel-full-XXXXXX".utf8CString)
+            let made = template.withUnsafeMutableBufferPointer { unsafe mkdtemp($0.baseAddress!) != nil }
+            try #require(made)
+            let name = String(decoding: template.dropLast().map(UInt8.init(bitPattern:)), as: UTF8.self)
+            let files = (0..<400).map { "\(name)/\($0)" }
+            defer {
+                for file in files { unsafe unlink(file) }
+                unsafe rmdir(name)
+            }
+            for file in files {
+                let descriptor = unsafe creat(file, 0o600)
+                try #require(descriptor >= 0)
+                close(descriptor)
+            }
+            let path = try Path(validating: name)
+            #expect(try Linux.Process.Descriptors(in: Linux.Process.open(path.view)).count == 400)
         }
     }
 #endif
