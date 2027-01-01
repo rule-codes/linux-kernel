@@ -40,7 +40,6 @@
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
             @Suite(.enabled(if: try probeIOUringSupported())) struct Integration {}
-            @Suite(.serialized) struct Performance {}
         }
     }
 

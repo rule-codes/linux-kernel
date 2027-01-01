@@ -5,6 +5,10 @@ import Testing
 
 @testable import Linux_Kernel_Thread
 
+#if os(Linux)
+    import Linux_Kernel_Shims
+#endif
+
 enum `Linux.Thread.Stack Tests` {}
 
 extension `Linux.Thread.Stack Tests` {
@@ -12,7 +16,7 @@ extension `Linux.Thread.Stack Tests` {
     struct Test {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
-        @Suite(.serialized) struct Integration {}
+        @Suite struct Integration {}
     }
 
     typealias Mapping = Linux.Process.Mapping
@@ -183,10 +187,7 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
             init?(_ arguments: [String]) {
                 var toChild: [Int32] = [0, 0]
                 var fromChild: [Int32] = [0, 0]
-                guard unsafe pipe(&toChild) == 0, unsafe pipe(&fromChild) == 0 else { return nil }
-                for descriptor in toChild + fromChild {
-                    guard fcntl(descriptor, F_SETFD, FD_CLOEXEC) == 0 else { return nil }
-                }
+                guard unsafe swift_pipe2(&toChild, O_CLOEXEC) == 0, unsafe swift_pipe2(&fromChild, O_CLOEXEC) == 0 else { return nil }
 
                 var actions = unsafe posix_spawn_file_actions_t()
                 unsafe posix_spawn_file_actions_init(&actions)

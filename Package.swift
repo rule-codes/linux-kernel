@@ -226,6 +226,7 @@ let package = Package(
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "linux-thread-stack-fixture"),
                 .target(name: "Linux Kernel Thread"),
+                .target(name: "Linux Kernel Shims", condition: .when(platforms: [.linux])),
                 .product(name: "ISO 9945 Kernel Process", package: "iso-9945"),
                 .product(name: "Path", package: "path"),
             ]
