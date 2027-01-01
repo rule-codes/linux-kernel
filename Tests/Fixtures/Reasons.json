@@ -1,12 +1,5 @@
 [
   {
-    "place": "Sources/Linux Kernel/Linux.Kernel.Event.Descriptor.swift init unseen",
-    "digest": "c3771cf7c9c23388-7ec146351f482c1d",
-    "claim": "safe",
-    "reason": "eventfd(2) takes every initial value and every flag set, handed over as two numbers; what it refuses it answers with -1, and guard fd >= 0 on the next line gives nil.",
-    "writer": 11717
-  },
-  {
     "place": "Sources/Linux Kernel/Linux.Kernel.Event.Descriptor.swift read unseen",
     "digest": "e2387439ffeb05e8-e65e7c3273a51d84",
     "claim": "safe",
@@ -18,13 +11,6 @@
     "digest": "3edadeaadb4169d2-41f05f38b801188b",
     "claim": "safe",
     "reason": "write(2) takes every descriptor number and answers a wrong one with -1. It reads the MemoryLayout<UInt64>.size bytes named in the call from the local var value of that type.",
-    "writer": 11717
-  },
-  {
-    "place": "Sources/Linux Kernel/Linux.Kernel.Event.Poll.swift create unseen",
-    "digest": "a334784d4035b7b6-9b678c7f2d9eaf16",
-    "claim": "safe",
-    "reason": "epoll_create1(2) takes every flag set, handed over as a number; what it refuses it answers with -1, and guard epfd >= 0 on the next line throws.",
     "writer": 11717
   },
   {
@@ -151,13 +137,6 @@
     "digest": "7844662a4d146115-5719d5c294ef1d6d",
     "claim": "safe",
     "reason": "dup3(2) takes every pair of descriptor numbers and every flag set and answers what it refuses with -1, on which guard result >= 0 throws.",
-    "writer": 11717
-  },
-  {
-    "place": "Sources/Linux Kernel/Linux.Kernel.File.Attributes.Extended.swift withCName unseen",
-    "digest": "ae3fe5a952aae98f-b5cd5e7f29ecc0e0",
-    "claim": "safe",
-    "reason": "withCString takes every string. The closure hands the pointer to body only while the call lasts and catches what body throws, so nothing leaves it but the value of outcome.",
     "writer": 11717
   },
   {
@@ -337,23 +316,9 @@
   },
   {
     "place": "Sources/Linux Kernel/Linux.Kernel.Sysfs.swift line unseen",
-    "digest": "7e2416f12725edfd-b0807416477faf99",
-    "claim": "safe",
-    "reason": "close(2) takes every number. guard descriptor >= 0 stands before it, and the descriptor is the one opened in this function, closed once by its defer.",
-    "writer": 11717
-  },
-  {
-    "place": "Sources/Linux Kernel/Linux.Kernel.Sysfs.swift line unseen",
     "digest": "52cd90160f3a8dc5-b0807416477faf99",
     "claim": "safe",
     "reason": "read(2) answers what it refuses with -1, on which guard count > 0 leaves. The address and the count are the two parts of the one buffer of line.bytes, so it writes only there.",
-    "writer": 11717
-  },
-  {
-    "place": "Sources/Linux Kernel/Linux.Kernel.Timer.Descriptor.swift create unseen",
-    "digest": "24beda2972b230b5-296701a87c74f237",
-    "claim": "safe",
-    "reason": "timerfd_create(2) takes every clock number and flag set and answers what it refuses with -1, on which guard fd >= 0 throws.",
     "writer": 11717
   },
   {
@@ -371,24 +336,10 @@
     "writer": 10161
   },
   {
-    "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift create unseen",
-    "digest": "dd445ed268f4c732-aefe3b06c9e3e1f2",
-    "claim": "safe",
-    "reason": "inotify_init1(2) takes every flag set, handed over as a number; what it refuses it answers with -1, and guard fd >= 0 on the next line throws.",
-    "writer": 11717
-  },
-  {
     "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift add unseen",
     "digest": "4784d350222793fd-dbaeaf18b61e1742",
     "claim": "safe",
     "reason": "inotify_add_watch(2) takes every descriptor number, path and mask and answers what it refuses with -1, on which guard wd >= 0 throws. The path is borrowed for the whole call.",
-    "writer": 11717
-  },
-  {
-    "place": "Sources/Linux Kernel/Linux.Kernel.Inotify.swift remove unseen",
-    "digest": "991a3355edd3a8f4-eacff5168ed2b88e",
-    "claim": "safe",
-    "reason": "inotify_rm_watch(2) takes every descriptor number and every watch number and answers a wrong one with -1, on which the guard around the call throws.",
     "writer": 11717
   },
   {
@@ -553,20 +504,6 @@
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Loader/Linux.Loader.Section.Slot.swift is unseen",
-    "digest": "4192bd6ef80e3ce5-b10f9ff8c427dda7",
-    "claim": "safe",
-    "reason": "StaticString.withUTF8Buffer takes every string: it lends the bytes in place, or a copy where the string is one scalar. The names are literals of Slot.all and of the package loader.",
-    "writer": 11717
-  },
-  {
-    "place": "Sources/Linux Kernel Loader/Linux.Loader.Section.Slot.swift is unseen",
-    "digest": "3da209bf28dbf79b-b10f9ff8c427dda7",
-    "claim": "safe",
-    "reason": "StaticString.withUTF8Buffer takes every string and lends its bytes for the call; elementsEqual on the next word only compares them.",
-    "writer": 11717
-  },
-  {
     "place": "Sources/Linux Kernel Loader/Loader.Symbol+Linux.swift dlsymHandle unseen",
     "digest": "f87decb3b68317a0-591649e857e9e348",
     "claim": "safe",
@@ -718,13 +655,6 @@
     "digest": "013dfa868e047c83-553e09d340c6a7b7",
     "claim": "safe",
     "reason": "A count below 0 is what it does not take. wanted is Int(clamping:) of an unsigned number that min keeps at 4096 or less, so wanted &* 8 lies between 0 and 32768.",
-    "writer": 11717
-  },
-  {
-    "place": "Sources/Linux Kernel Process/Swift.Collection.swift isPrefixed unseen",
-    "digest": "af4bf6a3644db7b2-6e43d53e9c89ec08",
-    "claim": "safe",
-    "reason": "StaticString.withUTF8Buffer takes every string and lends its bytes for the call; starts(with:) only compares them.",
     "writer": 11717
   },
   {
