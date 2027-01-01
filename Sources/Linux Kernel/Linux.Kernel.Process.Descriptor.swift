@@ -57,4 +57,6 @@
         }
     }
 
+    extension Linux.Kernel.Process.Descriptor: Swift.Equatable {}
+    extension Linux.Kernel.Process.Descriptor: Swift.Hashable {}
 #endif

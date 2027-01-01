@@ -62,4 +62,6 @@
         }
     }
 
+    extension Linux.Kernel.Signal.Descriptor: Swift.Equatable {}
+    extension Linux.Kernel.Signal.Descriptor: Swift.Hashable {}
 #endif

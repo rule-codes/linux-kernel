@@ -16,4 +16,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Clock: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Clock: Swift.Hashable {}
 #endif

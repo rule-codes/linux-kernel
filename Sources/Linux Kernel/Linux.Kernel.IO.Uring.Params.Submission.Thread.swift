@@ -37,4 +37,5 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Params.Submission.Thread: Swift.Hashable {}
 #endif

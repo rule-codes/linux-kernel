@@ -16,4 +16,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Sync: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Sync: Swift.Hashable {}
 #endif

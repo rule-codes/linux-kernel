@@ -15,3 +15,5 @@ extension Linux.Memory.Allocation.Trace {
         }
     }
 }
+
+extension Linux.Memory.Allocation.Trace.Call: Swift.Hashable {}

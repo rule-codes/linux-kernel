@@ -21,4 +21,5 @@
         public static let incremental = Self(rawValue: 1 << 1)
     }
 
+    extension Linux.Kernel.IO.Uring.Buffer.Ring.Options: Swift.Hashable {}
 #endif

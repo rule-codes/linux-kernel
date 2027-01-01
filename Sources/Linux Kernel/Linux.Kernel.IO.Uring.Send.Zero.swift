@@ -12,4 +12,6 @@
         public static let msg = Linux.Kernel.IO.Uring.Opcode(rawValue: 48)
     }
 
+    extension Linux.Kernel.IO.Uring.Send.Zero: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Send.Zero: Swift.Hashable {}
 #endif

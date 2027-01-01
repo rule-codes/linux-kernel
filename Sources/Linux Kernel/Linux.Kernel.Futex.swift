@@ -10,4 +10,6 @@
         @frozen public struct Futex {}
     }
 
+    extension Linux.Kernel.Futex: Swift.Equatable {}
+    extension Linux.Kernel.Futex: Swift.Hashable {}
 #endif

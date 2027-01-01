@@ -10,4 +10,6 @@
         public static let sparse: UInt32 = 1
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Resource: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Resource: Swift.Hashable {}
 #endif

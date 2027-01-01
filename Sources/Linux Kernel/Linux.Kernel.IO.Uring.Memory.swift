@@ -16,4 +16,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Memory: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Memory: Swift.Hashable {}
 #endif

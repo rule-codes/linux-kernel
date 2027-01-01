@@ -367,4 +367,5 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Submission.Queue.Entry: Swift.Sendable {}
 #endif

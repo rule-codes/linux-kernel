@@ -146,4 +146,6 @@
         }
     }
 
+    extension Linux.Kernel.Event.Poll: Swift.Equatable {}
+    extension Linux.Kernel.Event.Poll: Swift.Hashable {}
 #endif

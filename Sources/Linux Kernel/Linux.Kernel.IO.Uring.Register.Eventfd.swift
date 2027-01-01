@@ -20,4 +20,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Eventfd: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Eventfd: Swift.Hashable {}
 #endif

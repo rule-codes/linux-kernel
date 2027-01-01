@@ -6,4 +6,6 @@
         @frozen public struct Transfer {}
     }
 
+    extension Linux.Kernel.IO.Uring.Socket.Transfer: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Socket.Transfer: Swift.Hashable {}
 #endif

@@ -16,4 +16,5 @@
         public static let none = Linux.Kernel.IO.Uring.Wait.Options([])
     }
 
+    extension Linux.Kernel.IO.Uring.Wait.Options: Swift.Hashable {}
 #endif

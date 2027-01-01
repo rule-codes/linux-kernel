@@ -12,4 +12,6 @@
         public static let unregister = Linux.Kernel.IO.Uring.Register.Opcode(rawValue: 21)
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Rings.Descriptor: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Rings.Descriptor: Swift.Hashable {}
 #endif

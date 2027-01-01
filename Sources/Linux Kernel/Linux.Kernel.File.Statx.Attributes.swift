@@ -34,4 +34,5 @@
         public static let dax = Self(rawValue: UInt64(truncatingIfNeeded: STATX_ATTR_DAX))
     }
 
+    extension Linux.Kernel.File.Statx.Attributes: Swift.Hashable {}
 #endif

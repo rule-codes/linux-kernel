@@ -27,4 +27,5 @@
         public static let cqeSkipSuccess = Linux.Kernel.IO.Uring.Submission.Queue.Entry.Options(rawValue: 1 << 6)
     }
 
+    extension Linux.Kernel.IO.Uring.Submission.Queue.Entry.Options: Swift.Hashable {}
 #endif

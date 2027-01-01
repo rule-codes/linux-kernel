@@ -16,4 +16,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Cancel: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Cancel: Swift.Hashable {}
 #endif

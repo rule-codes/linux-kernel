@@ -25,4 +25,5 @@
         public static let waitAfter = Self(rawValue: UInt32(truncatingIfNeeded: SYNC_FILE_RANGE_WAIT_AFTER))
     }
 
+    extension Linux.Kernel.File.Sync.Range.Options: Swift.Hashable {}
 #endif

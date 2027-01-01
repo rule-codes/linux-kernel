@@ -26,4 +26,5 @@
         public static let bundle = Self(rawValue: 1 << 4)
     }
 
+    extension Linux.Kernel.IO.Uring.Socket.Transfer.Options: Swift.Hashable {}
 #endif

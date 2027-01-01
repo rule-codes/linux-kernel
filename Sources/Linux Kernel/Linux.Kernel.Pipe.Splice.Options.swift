@@ -25,4 +25,5 @@
         public static let more = Self(rawValue: UInt32(truncatingIfNeeded: SPLICE_F_MORE))
     }
 
+    extension Linux.Kernel.Pipe.Splice.Options: Swift.Hashable {}
 #endif

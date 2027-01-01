@@ -18,4 +18,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Worker: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Worker: Swift.Hashable {}
 #endif

@@ -20,4 +20,5 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Completion.Queue.Mask: Swift.Hashable {}
 #endif

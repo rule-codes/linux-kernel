@@ -55,3 +55,5 @@ extension Linux.Memory.Allocation.Count {
         }
     }
 #endif
+
+extension Linux.Memory.Allocation.Count: Swift.Hashable {}

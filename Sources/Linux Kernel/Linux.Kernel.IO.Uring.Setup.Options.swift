@@ -49,4 +49,5 @@
         public static let noSubmissionArray = Self(rawValue: 1 << 16)
     }
 
+    extension Linux.Kernel.IO.Uring.Setup.Options: Swift.Hashable {}
 #endif

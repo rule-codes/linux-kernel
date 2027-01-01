@@ -19,4 +19,5 @@
         public static let noCloseOnExec = Self(rawValue: _IORING_FIXED_FD_NO_CLOEXEC)
     }
 
+    extension Linux.Kernel.IO.Uring.Fixed.Install.Options: Swift.Hashable {}
 #endif

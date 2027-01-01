@@ -25,4 +25,5 @@
         public static let absoluteTimer = Linux.Kernel.IO.Uring.Enter.Options(rawValue: 1 << 5)
     }
 
+    extension Linux.Kernel.IO.Uring.Enter.Options: Swift.Hashable {}
 #endif

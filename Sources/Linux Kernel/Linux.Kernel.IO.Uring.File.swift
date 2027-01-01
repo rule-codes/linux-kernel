@@ -38,4 +38,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.File: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.File: Swift.Hashable {}
 #endif

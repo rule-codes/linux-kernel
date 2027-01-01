@@ -40,4 +40,5 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Poll.Options: Swift.Hashable {}
 #endif

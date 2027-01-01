@@ -22,4 +22,5 @@
         public static let pollFirst = Self(rawValue: 1 << 2)
     }
 
+    extension Linux.Kernel.IO.Uring.Accept.Options: Swift.Hashable {}
 #endif

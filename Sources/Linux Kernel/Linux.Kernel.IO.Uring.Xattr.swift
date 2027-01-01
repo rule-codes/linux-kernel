@@ -22,4 +22,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Xattr: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Xattr: Swift.Hashable {}
 #endif

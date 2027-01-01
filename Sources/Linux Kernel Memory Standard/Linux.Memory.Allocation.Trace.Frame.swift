@@ -21,3 +21,5 @@ extension Linux.Memory.Allocation.Trace {
         public let line: Cardinal?
     }
 }
+
+extension Linux.Memory.Allocation.Trace.Frame: Swift.Hashable {}

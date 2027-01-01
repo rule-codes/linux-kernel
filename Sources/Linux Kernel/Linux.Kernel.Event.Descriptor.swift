@@ -102,4 +102,6 @@
         }
     }
 
+    extension Linux.Kernel.Event.Descriptor: Swift.Equatable {}
+    extension Linux.Kernel.Event.Descriptor: Swift.Hashable {}
 #endif

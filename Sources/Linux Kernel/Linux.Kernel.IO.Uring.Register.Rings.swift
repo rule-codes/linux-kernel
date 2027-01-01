@@ -18,4 +18,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Rings: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Rings: Swift.Hashable {}
 #endif

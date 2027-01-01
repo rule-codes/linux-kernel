@@ -60,4 +60,5 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Submission.Queue.Offsets: Swift.Hashable {}
 #endif

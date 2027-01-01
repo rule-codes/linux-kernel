@@ -14,4 +14,6 @@
         public static let status = Linux.Kernel.IO.Uring.Register.Opcode(rawValue: 26)
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Buffers.Provided: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Buffers.Provided: Swift.Hashable {}
 #endif

@@ -20,4 +20,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Timeout: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Timeout: Swift.Hashable {}
 #endif

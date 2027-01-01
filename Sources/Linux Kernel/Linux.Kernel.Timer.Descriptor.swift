@@ -78,4 +78,6 @@
         }
     }
 
+    extension Linux.Kernel.Timer.Descriptor: Swift.Equatable {}
+    extension Linux.Kernel.Timer.Descriptor: Swift.Hashable {}
 #endif

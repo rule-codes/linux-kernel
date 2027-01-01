@@ -56,4 +56,5 @@
         }
     }
 
+    extension Linux.Kernel.File.Statx.Mask: Swift.Hashable {}
 #endif

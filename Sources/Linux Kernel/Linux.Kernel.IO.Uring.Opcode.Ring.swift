@@ -16,4 +16,6 @@
         public static let cmd128 = Linux.Kernel.IO.Uring.Opcode(rawValue: 64)
     }
 
+    extension Linux.Kernel.IO.Uring.Opcode.Ring: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Opcode.Ring: Swift.Hashable {}
 #endif

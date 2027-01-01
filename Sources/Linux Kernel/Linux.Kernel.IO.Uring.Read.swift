@@ -22,4 +22,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Read: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Read: Swift.Hashable {}
 #endif

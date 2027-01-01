@@ -16,4 +16,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Wait: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Wait: Swift.Hashable {}
 #endif

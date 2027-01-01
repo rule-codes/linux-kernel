@@ -25,4 +25,5 @@
         public static let bufferMore = Self(rawValue: 1 << 4)
     }
 
+    extension Linux.Kernel.IO.Uring.Completion.Queue.Entry.Options: Swift.Hashable {}
 #endif

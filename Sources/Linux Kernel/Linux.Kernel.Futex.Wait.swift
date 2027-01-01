@@ -6,4 +6,6 @@
         @frozen public struct Wait {}
     }
 
+    extension Linux.Kernel.Futex.Wait: Swift.Equatable {}
+    extension Linux.Kernel.Futex.Wait: Swift.Hashable {}
 #endif

@@ -26,4 +26,5 @@
         public static let direct = Self(rawValue: O_DIRECT)
     }
 
+    extension Linux.Kernel.Pipe.Options: Swift.Hashable {}
 #endif

@@ -32,4 +32,5 @@
         public static let linkUpdate = Linux.Kernel.IO.Uring.Timeout.Options(rawValue: UInt32(IORING_LINK_TIMEOUT_UPDATE))
     }
 
+    extension Linux.Kernel.IO.Uring.Timeout.Options: Swift.Hashable {}
 #endif

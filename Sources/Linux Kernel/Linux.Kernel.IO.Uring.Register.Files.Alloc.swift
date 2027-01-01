@@ -10,4 +10,6 @@
         public static let range = Linux.Kernel.IO.Uring.Register.Opcode(rawValue: 25)
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Files.Alloc: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Files.Alloc: Swift.Hashable {}
 #endif

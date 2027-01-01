@@ -20,4 +20,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Send: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Send: Swift.Hashable {}
 #endif

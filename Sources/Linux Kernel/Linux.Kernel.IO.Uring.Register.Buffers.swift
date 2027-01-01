@@ -28,4 +28,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Buffers: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Buffers: Swift.Hashable {}
 #endif

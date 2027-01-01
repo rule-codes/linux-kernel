@@ -12,4 +12,6 @@
         public static let fixed = Linux.Kernel.IO.Uring.Opcode(rawValue: 60)
     }
 
+    extension Linux.Kernel.IO.Uring.Read.Vectored: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Read.Vectored: Swift.Hashable {}
 #endif

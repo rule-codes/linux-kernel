@@ -20,4 +20,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Futex: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Futex: Swift.Hashable {}
 #endif

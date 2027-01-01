@@ -34,4 +34,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Socket: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Socket: Swift.Hashable {}
 #endif

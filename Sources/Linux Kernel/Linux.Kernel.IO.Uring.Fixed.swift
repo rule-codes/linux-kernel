@@ -16,4 +16,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Fixed: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Fixed: Swift.Hashable {}
 #endif

@@ -13,4 +13,5 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Params.Submission: Swift.Hashable {}
 #endif

@@ -18,4 +18,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Register.NAPI: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.NAPI: Swift.Hashable {}
 #endif

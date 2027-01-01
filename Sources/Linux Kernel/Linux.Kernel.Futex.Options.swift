@@ -21,4 +21,5 @@
         public static let clockRealtime = Self(rawValue: 256)
     }
 
+    extension Linux.Kernel.Futex.Options: Swift.Hashable {}
 #endif

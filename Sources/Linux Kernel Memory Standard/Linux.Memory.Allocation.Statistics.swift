@@ -94,3 +94,5 @@ extension Linux.Memory.Allocation.Statistics {
         }
     }
 #endif
+
+extension Linux.Memory.Allocation.Statistics: Swift.Hashable {}

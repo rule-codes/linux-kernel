@@ -33,4 +33,6 @@
         }
     }
 
+    extension Linux.Kernel.File.Attributes.Extended.Error: Swift.Equatable {}
+    extension Linux.Kernel.File.Attributes.Extended.Error: Swift.Hashable {}
 #endif

@@ -22,4 +22,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Pipe: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Pipe: Swift.Hashable {}
 #endif

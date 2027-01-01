@@ -18,4 +18,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Register.Personality: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Register.Personality: Swift.Hashable {}
 #endif

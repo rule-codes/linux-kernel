@@ -18,4 +18,6 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Epoll: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Epoll: Swift.Hashable {}
 #endif

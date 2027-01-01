@@ -12,4 +12,6 @@
         public static let range = Linux.Kernel.IO.Uring.Opcode(rawValue: 8)
     }
 
+    extension Linux.Kernel.IO.Uring.Sync.File: Swift.Equatable {}
+    extension Linux.Kernel.IO.Uring.Sync.File: Swift.Hashable {}
 #endif

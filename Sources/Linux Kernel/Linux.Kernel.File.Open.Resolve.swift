@@ -32,4 +32,5 @@
         public static let cached = Self(rawValue: UInt64(truncatingIfNeeded: RESOLVE_CACHED))
     }
 
+    extension Linux.Kernel.File.Open.Resolve: Swift.Hashable {}
 #endif

@@ -27,4 +27,5 @@
         }
     }
 
+    extension Linux.Kernel.File.Statx.Error: Swift.Hashable {}
 #endif

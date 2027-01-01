@@ -23,4 +23,5 @@
         public static let flagsPass = Self(rawValue: _IORING_MSG_RING_FLAGS_PASS)
     }
 
+    extension Linux.Kernel.IO.Uring.Message.Options: Swift.Hashable {}
 #endif
