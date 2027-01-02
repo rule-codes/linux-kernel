@@ -71,4 +71,5 @@
         }
     }
 
+    extension Linux.Kernel.IO.Uring.Params: Swift.Hashable {}
 #endif
