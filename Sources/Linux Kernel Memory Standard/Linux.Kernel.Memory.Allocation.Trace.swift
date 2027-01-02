@@ -5,7 +5,7 @@ public import Linux_Kernel
     import Linux_Kernel_Memory_Shims
 #endif
 
-extension Linux.Memory.Allocation {
+extension Linux.Kernel.Memory.Allocation {
 
     public struct Trace: Equatable, Sendable {
 
@@ -20,7 +20,7 @@ extension Linux.Memory.Allocation {
     }
 }
 
-extension Linux.Memory.Allocation.Trace {
+extension Linux.Kernel.Memory.Allocation.Trace {
 
     public static func record<Failure: Swift.Error>(
         depth: Cardinal,
@@ -70,4 +70,4 @@ extension Linux.Memory.Allocation.Trace {
     #endif
 }
 
-extension Linux.Memory.Allocation.Trace: Swift.Hashable {}
+extension Linux.Kernel.Memory.Allocation.Trace: Swift.Hashable {}

@@ -3,7 +3,7 @@ public import Linux_Kernel
 public import Path
 import Product_Macro
 
-extension Linux.Memory.Allocation.Trace {
+extension Linux.Kernel.Memory.Allocation.Trace {
 
     @Memberwise
     public struct Frame: Equatable, Sendable {
@@ -22,4 +22,4 @@ extension Linux.Memory.Allocation.Trace {
     }
 }
 
-extension Linux.Memory.Allocation.Trace.Frame: Swift.Hashable {}
+extension Linux.Kernel.Memory.Allocation.Trace.Frame: Swift.Hashable {}

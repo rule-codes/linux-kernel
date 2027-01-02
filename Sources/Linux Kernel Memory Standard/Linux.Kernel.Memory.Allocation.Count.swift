@@ -5,7 +5,7 @@ public import Linux_Kernel
     import Linux_Kernel_Memory_Shims
 #endif
 
-extension Linux.Memory.Allocation {
+extension Linux.Kernel.Memory.Allocation {
 
     @frozen public struct Count: Equatable {
 
@@ -20,7 +20,7 @@ extension Linux.Memory.Allocation {
     }
 }
 
-extension Linux.Memory.Allocation.Count {
+extension Linux.Kernel.Memory.Allocation.Count {
 
     public static func capture() -> Self {
         #if os(Linux)
@@ -41,7 +41,7 @@ extension Linux.Memory.Allocation.Count {
 
     private static func thread() -> Self {
         #if os(Linux)
-            Self(unsafe Linux.Memory.Allocation.counters.pointee.called)
+            Self(unsafe Linux.Kernel.Memory.Allocation.counters.pointee.called)
         #else
             Self()
         #endif
@@ -49,11 +49,11 @@ extension Linux.Memory.Allocation.Count {
 }
 
 #if os(Linux)
-    extension Linux.Memory.Allocation.Count {
+    extension Linux.Kernel.Memory.Allocation.Count {
         private init(_ count: tracking_call_count) {
             self.init(calls: Cardinal(UInt(count.calls)), bytes: Cardinal(UInt(count.bytes)))
         }
     }
 #endif
 
-extension Linux.Memory.Allocation.Count: Swift.Hashable {}
+extension Linux.Kernel.Memory.Allocation.Count: Swift.Hashable {}

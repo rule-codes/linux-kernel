@@ -9,7 +9,7 @@ internal import TIS_ELF
     import Linux_Kernel_Memory_Shims
 #endif
 
-extension Linux.Memory.Allocation.Trace {
+extension Linux.Kernel.Memory.Allocation.Trace {
 
     public static func frames(_ addresses: some Swift.Sequence<UInt>) -> [UInt: Frame] {
         unrecorded { names(addresses) }
@@ -52,7 +52,7 @@ extension Linux.Memory.Allocation.Trace {
 }
 
 #if os(Linux)
-    extension Linux.Memory.Allocation.Trace {
+    extension Linux.Kernel.Memory.Allocation.Trace {
 
         struct Module {
 
@@ -81,7 +81,7 @@ extension Linux.Memory.Allocation.Trace {
         }
     }
 
-    extension Linux.Memory.Allocation.Trace.Module {
+    extension Linux.Kernel.Memory.Allocation.Trace.Module {
 
         func function(at address: UInt, loadedAt base: UInt) -> (name: Swift::String, start: UInt)? {
             let bias = relative ? base : 0

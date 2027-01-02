@@ -10,8 +10,8 @@
     import TIS_ELF
 
     @Suite
-    struct `Linux.Memory.Allocation.Trace.Module Tests` {
-        typealias Trace = Linux.Memory.Allocation.Trace
+    struct `Linux.Kernel.Memory.Allocation.Trace.Module Tests` {
+        typealias Trace = Linux.Kernel.Memory.Allocation.Trace
 
         struct Stop: Swift.Error {}
 

@@ -518,105 +518,105 @@
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Count.swift capture unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Count.swift capture unseen",
     "digest": "9d166998fd3d9b2b-aa29bd9444c1afa2",
     "claim": "safe",
     "reason": "A function of Linux Kernel Memory Shims without parameters: it loads two static counters and gives them by value.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Statistics.swift counters unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Statistics.swift counters unseen",
     "digest": "f21d731bb9cbcbdd-0d0ace8e9a28473c",
     "claim": "safe",
     "reason": "A function of Linux Kernel Memory Shims without parameters: it gives the address of the calling thread's own static counters.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift names unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.Symbolication.swift names unseen",
     "digest": "d8c91daf8ed30806-30a095209abf0395",
     "claim": "safe",
     "reason": "dladdr(3) takes every address and answers one of no module with 0, on which guard found != 0 goes on. It writes only into the five local vars declared above the call.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
     "digest": "897534593f702421-28c266c47004a433",
     "claim": "safe",
     "reason": "fopen(3) takes every path that ends in 0 and answers what it cannot open with NULL, on which the guard around the call gives no bytes.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
     "digest": "4bc344a4e055c7d3-28c266c47004a433",
     "claim": "safe",
     "reason": "stream is what fopen gave, not NULL by the guard above, and the defer closes it once, when the function ends.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.Symbolication.swift bytes unseen",
     "digest": "d6f74436a6e17a80-28c266c47004a433",
     "claim": "safe",
     "reason": "fread(3) writes at most the $0.count bytes named in the call into block, the local array whose bytes these are; stream is open until the defer above runs.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift record unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.swift record unseen",
     "digest": "ac0b0f52353c707d-07c76c96fa597f85",
     "claim": "safe",
     "reason": "A function of Linux Kernel Memory Shims that takes every depth and capacity: it cuts the depth at 128 and answers a size that does not fit, or that mmap refuses, with NULL, on which the guard around the call gives nil.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift record unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.swift record unseen",
     "digest": "4bec764c942284fa-07c76c96fa597f85",
     "claim": "safe",
     "reason": "trace is what allocation_trace_start gave, not NULL by the guard above. The defer unmaps it once, after the read in the return below has ended.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift record unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.swift record unseen",
     "digest": "aa2a8c4f3859e054-07c76c96fa597f85",
     "claim": "safe",
     "reason": "trace is what allocation_trace_start gave, not NULL by the guard above. The defer runs before the one that frees it.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift unrecorded unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.swift unrecorded unseen",
     "digest": "52fa458289930838",
     "claim": "safe",
     "reason": "It takes every number: it sets the calling thread's flag and gives the flag of before.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift unrecorded unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.swift unrecorded unseen",
     "digest": "db8bd3ffe8505e2c",
     "claim": "safe",
     "reason": "It takes every number; paused is what the call two lines above gave.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift init unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.swift init unseen",
     "digest": "93a4c87f193fb39b-bc51a463f234c6d8",
     "claim": "safe",
     "reason": "It only reads trace, which record starts, stops before this read and frees after it.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift init unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.swift init unseen",
     "digest": "5e149302d4428ace-bc51a463f234c6d8",
     "claim": "safe",
     "reason": "It takes an index below the count. index comes from the stride to count in the head of the loop, and count is what allocation_trace_count gave for the same stopped trace; length and size are local vars.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift init precondition",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.swift init precondition",
     "digest": "b3e9879555cf28cb-bc51a463f234c6d8",
     "claim": "safe",
     "reason": "A count below 0 is what it does not take. length is what allocation_trace_call on the line above wrote: the length of a stack, cut at the depth, which allocation_trace_start keeps at 128 or less.",
     "writer": 11717
   },
   {
-    "place": "Sources/Linux Kernel Memory Standard/Linux.Memory.Allocation.Trace.swift init unseen",
+    "place": "Sources/Linux Kernel Memory Standard/Linux.Kernel.Memory.Allocation.Trace.swift init unseen",
     "digest": "b55b9290043f384a-bc51a463f234c6d8",
     "claim": "safe",
     "reason": "It only reads trace, which record starts, stops before this read and frees after it.",

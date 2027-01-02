@@ -1,6 +1,6 @@
 public import Linux
 
-extension Linux.Memory {
+extension Linux.Kernel.Memory {
 
     public enum Allocation: Sendable {}
 }

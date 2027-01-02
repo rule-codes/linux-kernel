@@ -1,7 +1,7 @@
 public import Cardinal
 public import Linux_Kernel
 
-extension Linux.Memory.Allocation.Trace {
+extension Linux.Kernel.Memory.Allocation.Trace {
 
     public struct Call: Equatable, Sendable {
 
@@ -16,4 +16,4 @@ extension Linux.Memory.Allocation.Trace {
     }
 }
 
-extension Linux.Memory.Allocation.Trace.Call: Swift.Hashable {}
+extension Linux.Kernel.Memory.Allocation.Trace.Call: Swift.Hashable {}

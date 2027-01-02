@@ -8,9 +8,9 @@
     import Standard_Library_Extensions_Test_Support
     import Testing
 
-    enum `Linux.Memory.Allocation.Count Tests` {}
+    enum `Linux.Kernel.Memory.Allocation.Count Tests` {}
 
-    extension `Linux.Memory.Allocation.Count Tests` {
+    extension `Linux.Kernel.Memory.Allocation.Count Tests` {
         @Suite
         struct Test {
             @Suite struct Unit {}
@@ -30,16 +30,16 @@
         return unsafe block
     }
 
-    extension `Linux.Memory.Allocation.Count Tests`.Test.Unit {
+    extension `Linux.Kernel.Memory.Allocation.Count Tests`.Test.Unit {
         @Test
         func `an empty body makes no allocation call`() {
-            let count = Linux.Memory.Allocation.Count.measure {}
+            let count = Linux.Kernel.Memory.Allocation.Count.measure {}
             #expect(count == .init())
         }
 
         @Test
         func `every allocation entry point is counted, a freed block included`() {
-            let count = Linux.Memory.Allocation.Count.measure {
+            let count = Linux.Kernel.Memory.Allocation.Count.measure {
                 unsafe free(keep(malloc(16)))
                 unsafe free(keep(calloc(4, 8)))
                 unsafe free(keep(realloc(keep(malloc(8)), 4096)))
@@ -66,7 +66,7 @@
         @Test
         func `an array kept past its body is counted`() {
             var kept: [Int] = []
-            let count = Linux.Memory.Allocation.Count.measure {
+            let count = Linux.Kernel.Memory.Allocation.Count.measure {
                 kept = keep([Int](repeating: 7, count: 64))
             }
             #expect(count.calls >= 1)
@@ -75,7 +75,7 @@
 
         @Test
         func `the bytes of an allocation are counted`() {
-            let count = Linux.Memory.Allocation.Count.measure {
+            let count = Linux.Kernel.Memory.Allocation.Count.measure {
                 unsafe free(keep(malloc(4096)))
             }
             #expect(count.calls >= 1)
@@ -84,8 +84,8 @@
 
         @Test(.hang)
         func `an allocation on another thread is in capture and not in measure`() {
-            let before = Linux.Memory.Allocation.Count.capture()
-            let count = Linux.Memory.Allocation.Count.measure {
+            let before = Linux.Kernel.Memory.Allocation.Count.capture()
+            let count = Linux.Kernel.Memory.Allocation.Count.measure {
                 released.store(false, ordering: .releasing)
                 var thread = pthread_t()
                 let created = unsafe pthread_create(
@@ -106,7 +106,7 @@
                 while !released.load(ordering: .acquiring) { sched_yield() }
                 pthread_join(thread, nil)
             }
-            let after = Linux.Memory.Allocation.Count.capture()
+            let after = Linux.Kernel.Memory.Allocation.Count.capture()
             #expect(count.calls < 100)
             #expect(count.bytes < 8192)
             #expect(after.calls.subtract.saturating(before.calls) >= 3000)

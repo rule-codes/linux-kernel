@@ -4,7 +4,7 @@ internal import Path
 internal import TIS_ELF
 
 #if os(Linux)
-    extension Linux.Memory.Allocation.Trace.Module {
+    extension Linux.Kernel.Memory.Allocation.Trace.Module {
 
         struct Line {
 
@@ -18,7 +18,7 @@ internal import TIS_ELF
         }
     }
 
-    extension Linux.Memory.Allocation.Trace.Module.Line {
+    extension Linux.Kernel.Memory.Allocation.Trace.Module.Line {
 
         static func all(in file: TIS.ELF.File) -> [Self] {
             func contents(_ name: String) -> [UInt8] {

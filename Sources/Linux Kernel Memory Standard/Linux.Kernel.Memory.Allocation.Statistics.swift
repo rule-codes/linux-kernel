@@ -5,7 +5,7 @@ public import Linux_Kernel
     import Linux_Kernel_Memory_Shims
 #endif
 
-extension Linux.Memory.Allocation {
+extension Linux.Kernel.Memory.Allocation {
 
     @frozen public struct Statistics: Equatable {
 
@@ -23,11 +23,11 @@ extension Linux.Memory.Allocation {
     }
 }
 
-extension Linux.Memory.Allocation.Statistics {
+extension Linux.Kernel.Memory.Allocation.Statistics {
 
     public static func capture() -> Self {
         #if os(Linux)
-            let counters = unsafe Linux.Memory.Allocation.counters.pointee
+            let counters = unsafe Linux.Kernel.Memory.Allocation.counters.pointee
             return counters.stopped != 0 ? Self(counters.stop) : Self(counters.counted, since: counters.start)
         #else
             return Self()
@@ -36,7 +36,7 @@ extension Linux.Memory.Allocation.Statistics {
 
     public static func startTracking() {
         #if os(Linux)
-            let counters = unsafe Linux.Memory.Allocation.counters
+            let counters = unsafe Linux.Kernel.Memory.Allocation.counters
             unsafe counters.pointee.start = counters.pointee.counted
             unsafe counters.pointee.stopped = 0
         #endif
@@ -44,7 +44,7 @@ extension Linux.Memory.Allocation.Statistics {
 
     public static func stopTracking() -> Self {
         #if os(Linux)
-            let counters = unsafe Linux.Memory.Allocation.counters
+            let counters = unsafe Linux.Kernel.Memory.Allocation.counters
             if unsafe counters.pointee.stopped == 0 {
                 unsafe counters.pointee.stop = Self.difference(counters.pointee.counted, since: counters.pointee.start)
                 unsafe counters.pointee.stopped = 1
@@ -57,7 +57,7 @@ extension Linux.Memory.Allocation.Statistics {
 
     public static func resetTracking() {
         #if os(Linux)
-            let counters = unsafe Linux.Memory.Allocation.counters
+            let counters = unsafe Linux.Kernel.Memory.Allocation.counters
             if unsafe counters.pointee.stopped == 0 {
                 unsafe counters.pointee.start = counters.pointee.counted
             } else {
@@ -68,11 +68,11 @@ extension Linux.Memory.Allocation.Statistics {
 }
 
 #if os(Linux)
-    extension Linux.Memory.Allocation {
+    extension Linux.Kernel.Memory.Allocation {
         static var counters: UnsafeMutablePointer<tracking_counters> { unsafe tracking_thread_counters() }
     }
 
-    extension Linux.Memory.Allocation.Statistics {
+    extension Linux.Kernel.Memory.Allocation.Statistics {
         init(_ statistics: tracking_statistics) {
             self.init(
                 allocations: Cardinal(UInt(statistics.allocations)),
@@ -95,4 +95,4 @@ extension Linux.Memory.Allocation.Statistics {
     }
 #endif
 
-extension Linux.Memory.Allocation.Statistics: Swift.Hashable {}
+extension Linux.Kernel.Memory.Allocation.Statistics: Swift.Hashable {}
