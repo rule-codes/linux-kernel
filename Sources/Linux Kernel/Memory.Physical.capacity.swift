@@ -10,7 +10,7 @@
 
         internal static func capacity(in path: Linux.Kernel.Sysfs.Path) -> Memory.Capacity {
             guard let kibibytes = Linux.Kernel.Sysfs.line(at: path)?.value(named: "MemTotal:") else {
-                return Memory.Capacity(_unchecked: Cardinal(0 as UInt))
+                return Memory.Capacity(_unchecked: Cardinal.zero)
             }
             let (bytes, overflow) = kibibytes.multipliedReportingOverflow(by: 1024)
             return Memory.Capacity(_unchecked: Cardinal(overflow ? UInt.max : bytes))

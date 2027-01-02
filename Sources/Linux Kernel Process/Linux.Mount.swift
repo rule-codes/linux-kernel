@@ -125,7 +125,7 @@ extension Path {
 
     private init?(plain bytes: some Swift.Collection<UInt8>) {
         guard !bytes.isEmpty, !bytes.contains(0) else { return nil }
-        self = unsafe Path(count: Cardinal(UInt(bytes.count))) { base in
+        self = unsafe Path(count: Cardinal(counting: bytes)) { base in
             for (offset, byte) in bytes.enumerated() { unsafe (base + offset).initialize(to: byte) }
         }
     }

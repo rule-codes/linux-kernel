@@ -10,7 +10,7 @@
             var path = directory
             path.append("/online")
             guard let online = Linux.Kernel.Sysfs.line(at: path) else {
-                return Count(_unchecked: Cardinal(1 as UInt))
+                return Count(_unchecked: Cardinal.one)
             }
 
             var listed = 0

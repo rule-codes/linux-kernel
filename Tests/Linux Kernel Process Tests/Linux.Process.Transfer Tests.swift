@@ -16,10 +16,10 @@ struct `Linux.Process.Transfer Tests` {
 
     @Test func `the bytes of calls and of storage are read from their lines`() throws {
         let transfer = try Linux.Process.Transfer(parsing: Self.text)
-        #expect(transfer.calls.read == Cardinal(UInt(323_934_931)))
-        #expect(transfer.calls.written == Cardinal(UInt(323_929_600)))
-        #expect(transfer.storage.read == Cardinal(UInt(4096)))
-        #expect(transfer.storage.written == Cardinal(UInt(323_932_160)))
+        #expect(transfer.calls.read == Cardinal(323_934_931))
+        #expect(transfer.calls.written == Cardinal(323_929_600))
+        #expect(transfer.storage.read == Cardinal(4096))
+        #expect(transfer.storage.written == Cardinal(323_932_160))
     }
 
     @Test func `a text without one of the lines is malformed after its end`() {

@@ -28,7 +28,7 @@ extension `Linux.Process.Status Tests`.Test {
         #expect(status.resident == Cardinal(UInt(250_000 * 1024)))
         #expect(status.peak == Cardinal(UInt(301_212 * 1024)))
         #expect(status.virtual == Cardinal(UInt(900_000 * 1024)))
-        #expect(status.threads == Cardinal(UInt(14)))
+        #expect(status.threads == Cardinal(14))
     }
 
     @Test func `a status without its virtual line is malformed`() {
@@ -56,10 +56,10 @@ extension `Linux.Process.Status Tests`.Test {
     extension `Linux.Process.Status Tests`.Test {
         @Test func `the current process has memory and a thread`() throws {
             let status = try Linux.Process.Status(of: .current)
-            #expect(status.resident > Cardinal(UInt(0)))
+            #expect(status.resident > Cardinal.zero)
             #expect(status.peak >= status.resident)
             #expect(status.virtual >= status.resident)
-            #expect(status.threads >= Cardinal(UInt(1)))
+            #expect(status.threads >= Cardinal.one)
         }
     }
 #endif

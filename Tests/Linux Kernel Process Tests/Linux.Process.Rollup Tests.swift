@@ -45,7 +45,7 @@ extension `Linux.Process.Rollup Tests`.Test {
     extension `Linux.Process.Rollup Tests`.Test {
         @Test func `the current process has anonymous memory`() throws {
             let rollup = try Linux.Process.Rollup(of: .current)
-            #expect(rollup.anonymous > Cardinal(UInt(0)))
+            #expect(rollup.anonymous > Cardinal.zero)
             #expect(rollup.resident >= rollup.anonymous)
         }
     }

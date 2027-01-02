@@ -427,18 +427,18 @@
         @Test(.hang) func `a count past 32 bits asks for all there is`() throws {
             var params = Uring.Params()
             #expect(throws: Uring.Error.setup(.EINVAL)) {
-                _ = try Uring.setup(entries: .init(_unchecked: Cardinal(UInt.max)), params: &params)
+                _ = try Uring.setup(entries: .init(_unchecked: Cardinal.max), params: &params)
             }
             var uring = try ring()
             submitNops(&uring, [1, 2])
             _ = uring.flush()
-            #expect(try uring.enter(toSubmit: .init(_unchecked: Cardinal(UInt.max)), minComplete: 0, flags: []) == 2)
+            #expect(try uring.enter(toSubmit: .init(_unchecked: Cardinal.max), minComplete: 0, flags: []) == 2)
             submitNops(&uring, [3])
             _ = uring.flush()
             #expect(
                 try uring.enter(
-                    toSubmit: .init(_unchecked: Cardinal(UInt.max)),
-                    minComplete: .init(_unchecked: Cardinal(UInt.max)),
+                    toSubmit: .init(_unchecked: Cardinal.max),
+                    minComplete: .init(_unchecked: Cardinal.max),
                     timeout: .milliseconds(1),
                     flags: []
                 ) == 1
@@ -449,7 +449,7 @@
         @Test func `a table with more slots than the kernel allows is refused`() throws {
             let uring = try ring()
             #expect(throws: Uring.Error.register(.EMFILE)) {
-                try uring.register(emptyFiles: .init(_unchecked: Cardinal(UInt.max)))
+                try uring.register(emptyFiles: .init(_unchecked: Cardinal.max))
             }
             var descriptor: Int32 = -1
             withUnsafePointer(to: &descriptor) { pointer in

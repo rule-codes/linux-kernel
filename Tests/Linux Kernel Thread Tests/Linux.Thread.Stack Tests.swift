@@ -346,7 +346,7 @@ extension `Linux.Thread.Stack Tests`.Test.`Edge Case` {
 
     @Test func `pages past a quarter of the address space bring every size near`() {
         let mappings = Tests.stack(at: 0x7000_0000, size: 0x1000) + Tests.stack(at: 0x7100_0000, size: 0x80_0000)
-        let layout = Linux.Thread.Stack.Layout(Linux.Process.Map(mappings), page: Memory.Page.Size(Cardinal(UInt.max)))
+        let layout = Linux.Thread.Stack.Layout(Linux.Process.Map(mappings), page: Memory.Page.Size(Cardinal.max))
         #expect(layout.size == 0x80_0000)
         #expect(layout.mappings.count == 2)
     }
