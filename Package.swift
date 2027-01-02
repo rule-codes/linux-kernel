@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "Linux Kernel", targets: ["Linux Kernel"]),
         .library(name: "Linux Kernel Control Group", targets: ["Linux Kernel Control Group"]),
         .library(name: "Linux Kernel Loader", targets: ["Linux Kernel Loader"]),
+        .library(name: "Linux Kernel Memory Shims", targets: ["Linux Kernel Memory Shims"]),
         .library(name: "Linux Kernel Memory Standard", targets: ["Linux Kernel Memory Standard"]),
         .library(name: "Linux Kernel Process", targets: ["Linux Kernel Process"]),
         .library(name: "Linux Kernel Thread", targets: ["Linux Kernel Thread"]),
